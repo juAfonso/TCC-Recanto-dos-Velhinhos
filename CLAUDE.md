@@ -222,8 +222,13 @@ correta é o PRD + os 10 CSUs, não o resumo de proposta.
      `sage.apresentacao.tcc@gmail.com`, que também é o remetente dos
      e-mails do site da banca, para a banca não ver o e-mail do Recanto
      como login. O projeto da Vercel **não** usa a
-     integração Neon–Vercel (variáveis cadastradas à mão) e define
-     `EMAIL_MODO=console`, para não mandar e-mail pelo Gmail do Recanto.
+     integração Neon–Vercel (variáveis cadastradas à mão). ~~Define
+     `EMAIL_MODO=console`.~~ **Desde 2026-11-27 o site da banca envia
+     e-mail de verdade** pelo Gmail de teste (`GMAIL_USER` e
+     `GMAIL_APP_PASSWORD` próprios do projeto, sem `EMAIL_MODO`), para a
+     banca ver a confirmação chegar; nunca pelo Gmail do Recanto. Os e-mails
+     das pessoas fictícias terminam em `.invalid` e caem em "E-mails que não
+     chegaram".
      **Faixa "Site de demonstração"**: aparece no pé de todas as telas
      quando o banco está marcado `demo` (`GET /api/public/ambiente`, lida em
      `utils.js`). Vem do banco, não de variável da Vercel, então não tem como

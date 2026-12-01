@@ -221,7 +221,10 @@ correta é o PRD + os 10 CSUs, não o resumo de proposta.
      (`DEMONSTRACAO_USUARIO_PAINEL`): o grupo usa o Gmail de teste
      `sage.apresentacao.tcc@gmail.com`, que também é o remetente dos
      e-mails do site da banca, para a banca não ver o e-mail do Recanto
-     como login. O projeto da Vercel **não** usa a
+     como login. O e-mail da doadora com senha (Helena) também pode ser
+     escolhido (`DEMONSTRACAO_EMAIL_DOADORA`, 2026-12-01), para a banca
+     ver chegar o "esqueci minha senha"; sem a variável, fica o fictício
+     `.invalid`. O `--so-senhas` aplica a troca. O projeto da Vercel **não** usa a
      integração Neon–Vercel (variáveis cadastradas à mão). ~~Define
      `EMAIL_MODO=console`.~~ **Desde 2026-11-27 o site da banca envia
      e-mail de verdade** pelo Gmail de teste (`GMAIL_USER` e
@@ -229,12 +232,15 @@ correta é o PRD + os 10 CSUs, não o resumo de proposta.
      banca ver a confirmação chegar; nunca pelo Gmail do Recanto. Os e-mails
      das pessoas fictícias terminam em `.invalid` e caem em "E-mails que não
      chegaram".
-     **Faixa "Site de demonstração"**: aparece no pé de todas as telas
+     ~~**Faixa "Site de demonstração"**: aparece no pé de todas as telas
      quando o banco está marcado `demo` (`GET /api/public/ambiente`, lida em
-     `utils.js`). Vem do banco, não de variável da Vercel, então não tem como
-     aparecer no site do Recanto (marcado `producao`); aparece também na
-     `dev`, de propósito. Depois da banca, apagar o projeto e a branch, ou
-     mantê-los se o grupo quiser seguir mostrando o sistema.
+     `utils.js`).~~ **[Reversão] A faixa saiu em 2026-12-01**, com a rota
+     `/api/public/ambiente` e o CSS dela: presa no pé da tela, atrapalhava a
+     navegação no site da banca. Custo aceito: nada na tela diz que os dados
+     são fictícios; quem apresenta avisa a banca. A marca `demo`/`producao`
+     do banco continua, porque o seed e o `npm run demonstracao` dependem
+     dela para não misturar bancos. Depois da banca, apagar o projeto e a
+     branch, ou mantê-los se o grupo quiser seguir mostrando o sistema.
      **Vender o sistema a outras instituições foi levantado pelo grupo em
      2026-11-27 e não está decidido.** Fica fora do escopo do TCC (Inegociável:
      PRD antes); exigiria tirar o Recanto fixo do HTML (logo, termo de adesão,

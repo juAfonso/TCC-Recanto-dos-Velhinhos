@@ -4,7 +4,7 @@
 · **Fase**: 1 (Design & Contracts) · **Banco**: Neon (PostgreSQL)
 
 Fonte: Key Entities do [spec.md](./spec.md) e o DER conceitual
-(`docs/der-conceitual-recanto.drawio`). Decisões técnicas citadas como D1–D18 estão em
+(`docs/der-sage.drawio`). Decisões técnicas citadas como D1–D18 estão em
 [research.md](./research.md).
 
 ---

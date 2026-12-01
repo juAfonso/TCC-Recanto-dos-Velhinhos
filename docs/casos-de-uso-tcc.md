@@ -757,7 +757,7 @@ Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — C
 
 # Apêndice A — Rastreabilidade entre casos de uso e entidades do DER
 
-Mostra em que caso de uso cada entidade do DER (`docs/der-conceitual-recanto.drawio`) é criada ou alterada
+Mostra em que caso de uso cada entidade do DER (`docs/der-sage.drawio`) é criada ou alterada
 (**M**, de mantida) ou apenas consultada (**C**). Os casos de uso usam os nomes de negócio; esta tabela faz a
 ligação com o modelo de dados. Toda entidade do DER aparece em pelo menos um caso de uso.
 
@@ -777,18 +777,27 @@ ligação com o modelo de dados. Toda entidade do DER aparece em pelo menos um c
 | recurso | | M | | | | | | M | | | | | | | |
 | noticia | | | M | | | | | | | | | | | | |
 | conteudo_institucional | | | | | | | | | | | M | | | | |
+| conteudo_institucional_imagem | | | | | | | | | | | M | | | | |
 | chave_pix_institucional | C | | | | | | | | | | | M | | | |
 | item_necessario | | | | | | | M | | | | | | | | |
 | anonimizacao | | | | M | M | M | | M | | | | | | | |
+| conta_institucional | | | | | | | | | | | | | | | C |
+| registro_auditoria | | | | | | | | | | | | | | | C |
 
 Relacionamentos do DER e onde aparecem: **realiza** (pessoa–doação) no CSU01; **pertence** (pessoa–papel) no
 CSU04; **efetiva** (candidatura–pessoa) na aprovação dos CSU05 e CSU06; **aceita** (consentimento com pessoa,
 candidatura ou solicitação externa) nos CSU01, CSU05, CSU06, CSU08 e CSU09; **referencia**
 (consentimento–aviso) em todo aceite; **arrecada** (campanha–recurso) no CSU02; **decorre**
-(solicitação–evento ou campanha) no CSU08, fluxo alternativo 02.
+(solicitação–evento ou campanha) no CSU08, fluxo alternativo 02; **origina** (anonimização–anonimização) na
+anonimização do CSU04; **contém** (página institucional–imagem da galeria) no CSU11; **executa** (pessoa ou
+conta institucional–registro de auditoria) em toda ação registrada, consultada no CSU15.
+
+O registro de auditoria é gravado automaticamente em toda ação do Painel e do autoatendimento; a conta
+institucional é a pré-condição dos casos de uso do Painel (o login não é caso de uso). As duas entraram no
+DER por orientação do professor (27/11/2026).
 
 Funcionalidades sem entidade no DER: o CSU10 consulta entidades de outros casos de uso; o CSU14
-(configurações) e o CSU15 (auditoria e e-mails não entregues) tratam de dados de operação do sistema, que
+(configurações) e a parte de e-mails não entregues do CSU15 tratam de dados de operação do sistema, que
 não fazem parte do modelo conceitual.
 
 ---

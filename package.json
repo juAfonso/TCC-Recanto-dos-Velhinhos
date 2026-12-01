@@ -12,6 +12,9 @@
     "migrate": "node --env-file-if-exists=.env.local db/migrate.js",
     "seed": "node --env-file-if-exists=.env.local db/seed.js",
     "demonstracao": "node --env-file-if-exists=.env.local db/demonstracao.js",
+    "criar-banco": "node --env-file-if-exists=.env.local db/criar-banco.js",
+    "backup": "node --env-file-if-exists=.env.local db/backup.js",
+    "restaurar": "node --env-file-if-exists=.env.local db/restaurar.js",
     "test": "node --env-file-if-exists=.env.local --test --test-concurrency=1 \"tests/**/*.test.js\""
   },
   "dependencies": {

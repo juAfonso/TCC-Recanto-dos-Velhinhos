@@ -60,6 +60,27 @@ em qualquer computador com Node, sem instalar nem logar no Vercel CLI.
   protótipo (`admin`/`admin123`) não podem existir fora do ambiente local.
 - Aplicação em `http://localhost:3000`.
 
+### Criação do banco, backup e restauração (2026-11-26)
+
+- **Criar banco novo de uma vez:** `npm run criar-banco` executa `db/criar-banco.sql` (o estado
+  final das migrações 001–010, num arquivo só) e registra essas migrações em `schema_migrations`.
+  Só roda em banco **vazio**; banco existente continua sendo atualizado com `npm run migrate`.
+  `--teste` e `--producao` escolhem o banco, como no migrate (`--producao` já marca o ambiente).
+- **Backup (`pg_dump`):** `npm run backup` (dev) ou `npm run backup -- --producao` (main) gera
+  `backups/sage-<banco>-<data>-<hora>.dump` com estrutura e dados. Equivale a
+  `pg_dump "<url>" --format=custom --no-owner --file=<arquivo>`. **Precisa do PostgreSQL
+  (cliente) instalado**, com `pg_dump` na versão do Neon ou mais nova. A pasta `backups/` está
+  no `.gitignore`.
+- **Restaurar (`pg_restore`):** num banco **vazio** (branch nova do Neon, sem rodar
+  `criar-banco` nem `migrate` antes, porque o backup já traz a estrutura):
+  `npm run restaurar -- backups/<arquivo>.dump` (com `--teste` ou `--producao` para escolher o
+  destino). Backup da produção só é restaurado na produção.
+- **LGPD:** o backup da produção tem dados pessoais reais. Guardar só em local da instituição com
+  acesso restrito, nunca em e-mail, grupo ou repositório, e apagar os antigos. Anonimizações feitas
+  depois do backup não estão nele.
+- O teste `tests/criar-banco.test.js` confere que `criar-banco.sql` e as migrações produzem o mesmo
+  banco. **Migração nova → atualizar `db/criar-banco.sql`.**
+
 ---
 
 ## Cenários de validação

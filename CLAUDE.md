@@ -652,7 +652,9 @@ Passo a passo de comandos e validação em
      ao Candidato (1) e ao Doador_Associado (1 ou mais, um por versão do
      aviso aceita); cada consentimento pertence a exatamente uma delas
      (Restrição 4 do DER). Como atributo, perderia o histórico de aceites do
-     doador. O DER está versionado em `docs/der-conceitual-recanto.drawio`.
+     doador. O DER vigente está em `docs/der-sage.drawio` (alinhado ao
+     banco); o `der-conceitual-recanto.drawio` antigo saiu do repositório
+     em 2026-12-01 e continua no histórico do Git.
   Pendente no DER: explicar no texto que a Restrição 1 (todo mundo tem um
   papel) vale para a união das duas especializações parciais.
   **Admissão continua (0,1) do lado de `Cand_Voluntario` (2026-10-06).**
@@ -731,9 +733,39 @@ Passo a passo de comandos e validação em
   o texto completo fica no Apêndice B, como apoio. Nenhuma funcionalidade
   nova: é reorganização. Session 2026-11-11 do spec.md.
   Pendente: atualizar o diagrama de casos de uso no documento do TCC
-  (`docs/diagrama-casos-de-uso.puml` já atualizado) e conferir com o
-  orientador se `conta_institucional`, `registro_auditoria` e `configuracao`
-  devem entrar no DER.
+  (`docs/diagrama-casos-de-uso.puml` já atualizado).
+- **Conta institucional e auditoria entram no DER; configuração não
+  (decidido em 2026-11-27, pelo orientador).** O DER e o diagrama de classes
+  de domínio mostravam só as entidades de negócio (17 das 25 tabelas). O
+  orientador pediu que `conta_institucional` e `registro_auditoria` entrem
+  nos dois; `configuracao` fica de fora por ser "algo apenas de sistema",
+  como as outras tabelas técnicas (`arquivo`, `token_senha`,
+  `historico_alteracao`, `falha_email`, `limite_tentativa`). O DER passa a
+  ter 19 tabelas. Relacionamento **executa**: `pessoa` (0,1) e
+  `conta_institucional` (0,1), cada uma com (0,N) `registro_auditoria`,
+  com a Restrição 6 (no máximo um autor; sistema e visitante sem login não
+  têm). É o segundo relacionamento do DER sem chave estrangeira, depois do
+  **contém**: o autor fica em `autor_tipo` + `autor_id`, e o código liga as
+  tabelas (o id vem da sessão validada; a tela faz o JOIN conforme o tipo).
+  No diagrama de projeto, o mesmo vínculo continua como dependência
+  tracejada, agora com o nome `executa`. **O banco não mudou.** Descartado
+  trocar o autor por um arco exclusivo, como o do consentimento: o gatilho
+  da auditoria recusa o `UPDATE` que converteria as linhas antigas.
+- **Diagramas de classes com os nomes do banco, aprovados pelo orientador
+  (decidido em 2026-11-29, aprovado em 2026-12-01).** No domínio e no
+  projeto, a classe tem o nome da tabela, o atributo o nome da coluna
+  (`data_nascimento`, `motivo_nao_localizada`) e o valor de enumeração é o
+  valor gravado (`nao_localizada`, `encerrada_titular`). O domínio mostra
+  tipos conceituais (`Texto`, `DataHora`, `Dinheiro`) e as enumerações; o
+  projeto, tipos de programação (`String`, `Timestamp`, `Decimal`); métodos
+  em camelCase, porque são funções do código JavaScript. No domínio saíram o
+  `«datatype» endereco` (o banco tem cinco colunas) e o `status_triagem`
+  (cada candidatura tem o seu status). **A versão aprovada é a dos PNGs
+  `docs/diagrama-classes-dominio.png` e `-projeto.png`.** Testadas e
+  descartadas no mesmo período, por não serem a versão aprovada: domínio sem
+  tipos e sem enumerações, e nomenclatura em PascalCase/camelCase com
+  triângulo de leitura (sugeridas pelo PDF de aula do orientador, slides 29
+  e 41). Não reabrir sem pedido do orientador.
 - **Formulário de voluntário (decidido em 2026-10-06, fase 6).** Obrigatórios:
   identificação, endereço, contato e tipo de serviço; escolaridade, profissão,
   objetivos e dias/horários são opcionais (a equipe completa na entrevista).
@@ -820,6 +852,30 @@ Passo a passo de comandos e validação em
   Painel (triagem e cadastro direto). Reverte a impressão pelo voluntário de
   2026-10-06. Como consequência, o Portal deixou de guardar os dados do
   cadastro no navegador.
+- **Script de criação do banco e backup com `pg_dump` (decidido em
+  2026-11-26).** `db/criar-banco.sql` é o banco inteiro no estado das
+  migrações 001–010, num arquivo só, para criar banco novo
+  (`npm run criar-banco`, só em banco vazio) e para o TCC. **As migrações
+  continuam sendo a fonte da verdade**: banco existente se atualiza com
+  `npm run migrate`, e **migração nova exige atualizar o `criar-banco.sql`**
+  — o `tests/criar-banco.test.js` falha se os dois divergirem.
+  **Backup com `pg_dump`** (`--format=custom --no-owner`), restauração com
+  `pg_restore --no-owner`, num banco vazio. `npm run backup` (`-- --producao`
+  para a main) e `npm run restaurar` só chamam essas ferramentas com a URL do
+  `.env.local`, passando a senha por variável de ambiente e usando a conexão
+  direta do Neon (sem `-pooler`). **Exige o PostgreSQL (cliente) instalado**,
+  com `pg_dump` na versão do Neon ou mais nova. Mantém as permissões (sem
+  `--no-privileges`), porque o `REVOKE` da auditoria é uma das proteções.
+  Descartado um backup próprio em Node (INSERTs), feito no mesmo dia: o grupo
+  preferiu a ferramenta padrão do PostgreSQL, que é o que o TCC descreve.
+  **LGPD:** `backups/` está no `.gitignore`; backup da produção
+  (`sage-producao-*`) só se restaura na produção (o script recusa dev e
+  teste); guardar em local restrito da instituição e apagar os antigos;
+  backup antigo não tem as anonimizações feitas depois dele. A restauração
+  do próprio Neon continua sendo a primeira opção para desfazer um erro
+  recente; o backup em arquivo é a cópia fora do Neon. O `script-banco.sql`
+  da raiz (junção das migrações de outubro) ficou obsoleto e foi removido
+  (2026-12-01); nunca chegou a ser commitado.
 - **Relatório de doações para imprimir ou salvar em PDF (decidido em
   2026-11-10).** Tela `admin/relatorio-doacoes.html`, aberta pelo botão da
   tela de Doações, com o mesmo papel timbrado do termo de adesão (cabeçalho,
@@ -874,9 +930,11 @@ Passo a passo de comandos e validação em
      de consulta com todos os dados, recursos, arrecadação e quem fez cada
      coisa — como a consulta de pessoas. Antes, o encerrado não se editava e
      também não se consultava.
-  Pendentes: atualizar o DER (`recurso` ganhou quantidade arrecadada e
-  unidade; `solicitacao_externa`, os itens), levar ao PRD e à seção 19 do
-  TCC. **Depois do merge, rodar `npm run migrate` na `dev` e
+  O DER não muda: ele só tem entidades e relacionamentos, sem atributos
+  (corrigido em 2026-11-11). Os campos novos estão nos diagramas de classes
+  (`docs/diagrama-classes-dominio.drawio` e `-projeto.drawio`) e no
+  diagrama Bachman (`docs/Sagedb_bachman2roxo.png`). Pendente: levar ao PRD
+  e à seção 19 do TCC. **Depois do merge, rodar `npm run migrate` na `dev` e
   `npm run migrate -- --producao` na `main`**: até lá, quem estiver com a
   `main` antiga no `npm run dev` contra a `dev` migrada vai ver erro em
   campanhas (coluna `descricao` não existe mais).

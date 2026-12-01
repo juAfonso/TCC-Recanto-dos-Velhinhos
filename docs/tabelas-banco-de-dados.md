@@ -1,8 +1,10 @@
 # SAGE — Tabelas do Banco de Dados
 
-> Banco: **Neon (PostgreSQL)**. Fonte: migrações `db/migrations/001` a `006`
-> (estado de 06/10/2026). Dicionário de dados conferido contra o SQL, não só contra o
-> `data-model.md`.
+> Banco: **Neon (PostgreSQL)**. Fonte: migrações `db/migrations/001` a `010`
+> (estado de 26/11/2026). Dicionário de dados conferido contra o SQL, não só contra o
+> `data-model.md`. São **26 tabelas**: 25 do sistema e a `schema_migrations`, tabela de
+> controle da ferramenta de migração (seção 6.7), que aparece no Bachman e na lista de tabelas
+> mas não no DER nem nos diagramas de classes, porque não faz parte do modelo de dados.
 
 **Convenções**
 
@@ -32,35 +34,69 @@
 | 7 | `solicitacao_externa` | Submissões | Pedido externo de evento ou campanha | CSU08 |
 | 8 | `aviso_privacidade` | LGPD | Versões do aviso de privacidade | CSU13, FR-053 |
 | 9 | `consentimento` | LGPD | Aceite do aviso, com data, finalidade e revogação | CSU01, CSU04–CSU06, CSU08, FR-051 |
-| 10 | `chave_pix_institucional` | Doação | Chave Pix da instituição usada para gerar o QR code | CSU12, FR-007 |
-| 11 | `doacao` | Doação | Declaração "Já fiz o Pix" e sua conferência | CSU01 |
-| 12 | `item_necessario` | Conteúdo | Itens de que a instituição precisa | CSU07 |
-| 13 | `evento` | Conteúdo | Eventos divulgados no Portal | CSU02 |
-| 14 | `campanha` | Conteúdo | Campanhas de arrecadação | CSU02 |
-| 15 | `recurso` | Conteúdo | O que cada campanha arrecada | CSU02 |
-| 16 | `noticia` | Conteúdo | Notícias do Portal | CSU03 |
-| 17 | `conteudo_institucional` | Conteúdo | Textos da página institucional (linha única) | CSU11, FR-001a |
-| 18 | `conteudo_institucional_imagem` | Conteúdo | Imagens da página institucional | CSU11, FR-001a |
-| 19 | `arquivo` | Operação | Ponteiro para arquivos no Vercel Blob | FR-017, FR-032b |
-| 20 | `registro_auditoria` | Operação | Quem fez o quê e quando (somente inclusão) | CSU15, FR-035, FR-047 |
-| 21 | `historico_alteracao` | Operação | Valor anterior de cada edição | FR-037 |
-| 22 | `falha_email` | Operação | E-mails que não puderam ser enviados | CSU15, FR-049a |
-| 23 | `configuracao` | Operação | Valores editáveis (prazos, contato) | CSU14, FR-028, FR-056 |
-| 24 | `limite_tentativa` | Operação | Contador técnico contra tentativas repetidas | research D13 |
+| 10 | `anonimizacao` | LGPD | Registro de cada anonimização (somente inclusão) | CSU04, FR-055 |
+| 11 | `chave_pix_institucional` | Doação | Chave Pix da instituição usada para gerar o QR code | CSU12, FR-007 |
+| 12 | `doacao` | Doação | Declaração "Já fiz o Pix" e sua conferência | CSU01 |
+| 13 | `item_necessario` | Conteúdo | Itens de que a instituição precisa | CSU07 |
+| 14 | `evento` | Conteúdo | Eventos divulgados no Portal | CSU02 |
+| 15 | `campanha` | Conteúdo | Campanhas de arrecadação | CSU02 |
+| 16 | `recurso` | Conteúdo | O que cada campanha arrecada | CSU02 |
+| 17 | `noticia` | Conteúdo | Notícias do Portal | CSU03 |
+| 18 | `conteudo_institucional` | Conteúdo | Textos da página institucional (linha única) | CSU11, FR-001a |
+| 19 | `conteudo_institucional_imagem` | Conteúdo | Imagens da página institucional | CSU11, FR-001a |
+| 20 | `arquivo` | Operação | Ponteiro para arquivos no Vercel Blob | FR-017, FR-032b |
+| 21 | `registro_auditoria` | Operação | Quem fez o quê e quando (somente inclusão) | CSU15, FR-035, FR-047 |
+| 22 | `historico_alteracao` | Operação | Valor anterior de cada edição | FR-037 |
+| 23 | `falha_email` | Operação | E-mails que não puderam ser enviados | CSU15, FR-049a |
+| 24 | `configuracao` | Operação | Valores editáveis (prazos, contato) | CSU14, FR-028, FR-056 |
+| 25 | `limite_tentativa` | Operação | Contador técnico contra tentativas repetidas | research D13 |
+| 26 | `schema_migrations` | Controle | Migrações já aplicadas ao banco (usada só pelo `db/migrate.js`) | research D7 |
 
-**Relacionamentos principais**
+**Relacionamentos (chaves estrangeiras)**
 
-```
-pessoa 1 ── N papel                   pessoa 1 ── N token_senha
-pessoa 1 ── N doacao (associativa)    pessoa 1 ── N consentimento (doador, um por versão)
-cand_voluntario N ── 0..1 pessoa  cand_funcionario N ── 0..1 pessoa
-cand_voluntario 1 ── 1 consentimento
-candidatura         1 ── 1 consentimento     candidatura 0..1 ── 0..1 arquivo (currículo)
-solicitacao_externa 1 ── 1 consentimento     solicitacao_externa 0..1 ── 0..1 evento | campanha
-aviso_privacidade 1 ── N consentimento
-campanha 1 ── N recurso
-noticia 0..1 ── 0..1 arquivo          conteudo_institucional_imagem 0..1 ── 1 arquivo
-```
+As 17 chaves estrangeiras do banco. O nome do relacionamento é o do DER (`docs/der-sage.drawio`)
+ou, para as tabelas que não estão no DER, o dos diagramas de classes. A cardinalidade segue a
+mesma leitura do DER: o número junto de uma tabela diz quantas linhas dela se ligam a **uma**
+linha da outra. Nenhuma FK tem `ON DELETE CASCADE`: apagar uma linha com dependentes é recusado.
+
+| Relacionamento | Cardinalidade | Coluna (FK) | Nulo? | Única? |
+|---|---|---|---|---|
+| pertence | `pessoa` (1,1) — (1,N) `papel` | `papel.pessoa_id` | não | não |
+| realiza | `pessoa` (0,1) — (0,N) `doacao` | `doacao.pessoa_id` | sim | não |
+| efetiva | `pessoa` (0,1) — (0,N) `cand_funcionario` | `cand_funcionario.pessoa_id` | sim | não |
+| efetiva | `pessoa` (0,1) — (0,N) `cand_voluntario` | `cand_voluntario.pessoa_id` | sim | não |
+| aceita | `pessoa` (0,1) — (0,N) `consentimento` | `consentimento.pessoa_id` | sim | com `aviso_versao` |
+| aceita | `cand_funcionario` (0,1) — (0,1) `consentimento` | `consentimento.cand_funcionario_id` | sim | sim |
+| aceita | `cand_voluntario` (0,1) — (0,1) `consentimento` | `consentimento.cand_voluntario_id` | sim | sim |
+| aceita | `solicitacao_externa` (0,1) — (0,1) `consentimento` | `consentimento.solicitacao_externa_id` | sim | sim |
+| referencia | `aviso_privacidade` (1,1) — (0,N) `consentimento` | `consentimento.aviso_versao` | não | não |
+| arrecada | `campanha` (1,1) — (0,N) `recurso` | `recurso.campanha_id` | não | não |
+| decorre | `solicitacao_externa` (0,1) — (0,1) `campanha` | `campanha.solicitacao_origem_id` | sim | sim |
+| decorre | `solicitacao_externa` (0,1) — (0,1) `evento` | `evento.solicitacao_origem_id` | sim | sim |
+| origina | `anonimizacao` origem (0,1) — (0,N) derivadas | `anonimizacao.origem_id` | sim | não |
+| possui | `pessoa` (1,1) — (0,N) `token_senha` | `token_senha.pessoa_id` | não | não |
+| anexa | `arquivo` (0,1) — (0,1) `cand_funcionario` | `cand_funcionario.curriculo_arquivo_id` | sim | sim |
+| exibe | `arquivo` (0,1) — (0,1) `noticia` | `noticia.imagem_arquivo_id` | sim | sim |
+| exibe | `arquivo` (1,1) — (0,1) `conteudo_institucional_imagem` | `conteudo_institucional_imagem.arquivo_id` | não | sim |
+
+O mínimo 1 junto de `papel` em **pertence** (toda pessoa tem ao menos um papel) não é garantido
+pela FK, e sim pela aplicação: a pessoa é sempre criada na mesma transação que o primeiro papel.
+Os três **aceita** de submissão e o de doador formam um arco exclusivo: o
+`CHECK (num_nonnulls(...) = 1)` de `consentimento` exige exatamente um dono.
+
+`conteudo_institucional_imagem` não tem FK para `conteudo_institucional`: essa tabela tem uma
+única linha, então toda imagem da galeria é dela. No DER esse vínculo aparece como
+**contém** — `conteudo_institucional` (1,1) — (0,N) `conteudo_institucional_imagem` —, um dos
+dois relacionamentos do DER sem chave estrangeira. O máximo de 6 imagens ativas é regra da aplicação.
+
+O outro é **executa**: `pessoa` (0,1) — (0,N) `registro_auditoria` e `conta_institucional` (0,1) —
+(0,N) `registro_auditoria` (desde 2026-11-27). O autor da ação fica em `autor_tipo` + `autor_id`,
+e uma FK só apontaria para uma das duas tabelas; ver 6.2.
+
+Referências **sem FK** (podem apontar para tabelas diferentes, indicadas por outra coluna):
+`papel.origem_id` (o `cand_voluntario` ou `cand_funcionario` que originou o papel),
+`anonimizacao.entidade_id`, `registro_auditoria.autor_id` e `entidade_id`,
+`historico_alteracao.entidade_id` e `falha_email.entidade_id`.
 
 ---
 
@@ -178,10 +214,13 @@ Só os campos do termo de adesão da Lei 9.608/1998, mais a data de nascimento.
 
 CHECK: não pode estar `aprovado` com autorização `pendente` (FR-012).
 
-No DER, esta tabela corresponde a `Cand_Voluntario` só quando `origem = portal`. A linha de
-origem `painel` existe apenas para guardar o termo de adesão de quem a equipe cadastrou direto
-(FR-023); conceitualmente, esse voluntário não passou por candidatura, e por isso a Admissão
-é (0,1) do lado de `Cand_Voluntario` (decisão de 2026-10-06).
+No DER, esta tabela é a entidade `cand_voluntario`, uma das duas especializações de
+`candidatura` (total e exclusiva). `candidatura` não tem tabela própria: foi mapeada como uma
+tabela por entidade especializada, e as colunas comuns se repetem aqui e em `cand_funcionario`.
+A linha de origem `painel` existe apenas para guardar o termo de adesão de quem a equipe
+cadastrou direto (FR-023); conceitualmente, esse voluntário não passou por candidatura. Por
+isso, em **efetiva**, a pessoa é (0,1) do lado da candidatura: há voluntários e funcionários
+sem candidatura de origem (decisão de 2026-10-06).
 
 ### 2.2 `cand_funcionario`
 
@@ -249,6 +288,30 @@ Nova versão = nova linha; versão publicada nunca é editada. Vigente = a mais 
 
 CHECK: exatamente uma das quatro FKs preenchida (Restrição 4 do DER).
 UQ `(pessoa_id, aviso_versao)`: o doador tem um consentimento por versão aceita.
+
+### 3.3 `anonimizacao`
+
+Registro de cada anonimização (migração 007): o que foi anonimizado, por qual conta, quando,
+e quais campos ficaram retidos por obrigação legal. Não guarda nenhum dado pessoal, só o
+**nome** dos campos retidos. **Somente inclusão**: o gatilho `anonimizacao_somente_inclusao`
+recusa `UPDATE` e `DELETE`, como na auditoria.
+
+| Coluna | Tipo | Restrições | Descrição |
+|---|---|---|---|
+| `id` | uuid | PK | Identificador |
+| `entidade_tipo` | text | NN, `pessoa` \| `cand_voluntario` \| `cand_funcionario` \| `curriculo` \| `solicitacao_externa` | O que foi anonimizado |
+| `entidade_id` | uuid | NN | Registro anonimizado (sem FK: a tabela é dada por `entidade_tipo`) |
+| `origem_id` | uuid | FK → `anonimizacao` | Anonimização principal que originou esta (a da pessoa alcança os cadastros dela) |
+| `campos_retidos` | text[] | NN, padrão `{}` | Nomes dos campos guardados por obrigação legal (nome, CPF, data de nascimento) |
+| `justificativa` | text | | Obrigatória quando algum campo é retido |
+| `executado_por`, `executado_em` | text, timestamptz | NN | Autoria |
+
+CHECK: `cardinality(campos_retidos) = 0 OR justificativa IS NOT NULL`.
+Índice: `anonimizacao_entidade (entidade_tipo, entidade_id)`.
+
+Nos bancos `main` e `dev`, a regra de `entidade_tipo` também aceita os nomes antigos
+`cadastro_voluntario` e `candidatura`, porque as linhas gravadas antes da renomeação de
+2026-10-28 não podem ser alteradas (ver `CLAUDE.md`). Num banco criado do zero, só os nomes novos.
 
 ---
 
@@ -430,6 +493,12 @@ Ponteiro para objeto no Vercel Blob (a Vercel não tem disco persistente).
 | `detalhe` | jsonb | NN | Contexto, nunca com dado pessoal |
 | `ocorrido_em` | timestamptz | NN | Momento da ação |
 
+No DER, o relacionamento **executa** liga esta tabela a `pessoa` (autor doador) e a
+`conta_institucional` (autor do Painel), (0,1) — (0,N), sem FK: `autor_id` aponta para uma ou
+outra conforme `autor_tipo`, e fica vazio para `sistema` e `anonimo` (Restrição 6). O código
+garante o vínculo: o id vem da sessão validada (`exigirAdmin`, `exigirDoador`), e a tela de
+auditoria faz `LEFT JOIN conta_institucional ... ON a.autor_tipo = 'conta_institucional'`.
+
 ### 6.3 `historico_alteracao`
 
 | Coluna | Tipo | Restrições | Descrição |
@@ -480,3 +549,51 @@ cron diário.
 | `chave` | text | PK (com `janela_inicio`) | SHA-256 de escopo + IP/e-mail |
 | `janela_inicio` | timestamptz | PK | Início da janela de contagem |
 | `contagem` | integer | NN, padrão 0 | Tentativas na janela |
+
+### 6.7 `schema_migrations`
+
+Tabela de controle da ferramenta de migração. O `db/migrate.js` a cria antes de aplicar a
+primeira migração e registra nela cada arquivo de `db/migrations/` aplicado, para que o
+`npm run migrate` rode só os que faltam. O `db/criar-banco.sql` também a cria e registra as
+migrações 001 a 010. **O sistema nunca a usa**: nenhuma rota lê ou grava nela. Por isso não
+está no DER nem nos diagramas de classes; aparece só no Bachman e na lista de tabelas, que
+mostram o banco inteiro. Não tem relacionamento com nenhuma outra tabela.
+
+| Coluna | Tipo | Restrições | Descrição |
+|---|---|---|---|
+| `nome` | text | PK | Nome do arquivo da migração (ex.: `010_arquivo_vinculo_unico.sql`) |
+| `aplicada_em` | timestamptz | NN, padrão `now()` | Quando foi aplicada naquele banco |
+
+---
+
+## 7. Índices
+
+Além das chaves primárias e das colunas `UNIQUE` já indicadas nas tabelas. Os **únicos
+parciais** valem só para as linhas que atendem ao `WHERE` e implementam regras de negócio; os
+demais existem para desempenho (filas do Painel, listagens do Portal, histórico).
+
+| Índice | Tabela (colunas) | Tipo | Para quê |
+|---|---|---|---|
+| `pessoa_cpf_unico` | `pessoa (cpf)` | único parcial: `WHERE anonimizado_em IS NULL` | Uma pessoa por CPF (FR-048) |
+| `pessoa_email_unico` | `pessoa (lower(email))` | único parcial: `WHERE anonimizado_em IS NULL` | E-mail sem repetição, sem diferenciar maiúsculas |
+| `papel_exclusivo_ativo` | `papel (pessoa_id)` | único parcial: `WHERE tipo IN ('funcionario','voluntario') AND status = 'ativo'` | Restrição 2 do DER |
+| `chave_pix_uma_ativa` | `chave_pix_institucional ((true))` | único parcial: `WHERE ativa` | No máximo uma chave ativa |
+| `papel_pessoa` | `papel (pessoa_id)` | comum | Papéis de uma pessoa |
+| `token_senha_pessoa` | `token_senha (pessoa_id, finalidade)` | comum | Invalidar links anteriores |
+| `cand_voluntario_fila` | `cand_voluntario (status, criado_em)` | comum | Fila de triagem |
+| `cand_funcionario_fila` | `cand_funcionario (status, criado_em)` | comum | Fila de triagem |
+| `solicitacao_externa_fila` | `solicitacao_externa (status, criado_em)` | comum | Fila de triagem |
+| `doacao_conferencia` | `doacao (status, declarada_em)` | comum | Fila de conferência |
+| `doacao_pessoa` | `doacao (pessoa_id)` | parcial: `WHERE pessoa_id IS NOT NULL` | Histórico do doador |
+| `item_necessario_portal` | `item_necessario (status, prioridade, quantidade_atualizada_em)` | comum | Lista do Portal e alerta de 30 dias |
+| `evento_portal` | `evento (status, data)` | comum | Lista do Portal |
+| `campanha_portal` | `campanha (status, periodo_fim)` | comum | Lista do Portal |
+| `recurso_campanha` | `recurso (campanha_id)` | parcial: `WHERE ativo` | Recursos ativos da campanha |
+| `noticia_portal` | `noticia (status, criado_em DESC)` | comum | Lista do Portal |
+| `anonimizacao_entidade` | `anonimizacao (entidade_tipo, entidade_id)` | comum | Anonimizações de um registro |
+| `registro_auditoria_recentes` | `registro_auditoria (ocorrido_em DESC)` | comum | Auditoria, da mais recente |
+| `historico_alteracao_entidade` | `historico_alteracao (entidade_tipo, entidade_id, alterado_em DESC)` | comum | Versões anteriores de um registro |
+| `falha_email_pendentes` | `falha_email (falhou_em DESC)` | parcial: `WHERE tratada_em IS NULL` | E-mails a tratar |
+
+O diagrama de Bachman (`docs/Sagedb_bachman2.png`, feito no dbdiagram.io) não desenha
+índices nem `CHECK`; essas regras estão nas migrações e neste arquivo.

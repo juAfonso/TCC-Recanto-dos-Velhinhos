@@ -20,7 +20,7 @@
 //     protocolo, consentimento e auditoria saírem iguais ao uso real.
 //   - Chave Pix FICTÍCIA (.invalid): quem ler o QR na banca não paga ninguém.
 //   - Senha do Painel e da doadora: as do .env.local ou aleatórias, mostradas só no fim.
-// O banco fica marcado como 'demo': o site mostra a faixa "Site de demonstração".
+// O banco fica marcado como 'demo', e o seed e este script recusam misturá-lo com a produção.
 
 import { randomBytes, randomInt } from 'node:crypto';
 import { Pool } from '@neondatabase/serverless';
@@ -59,8 +59,14 @@ const escolhidaDoadora = senhaEscolhida('DEMONSTRACAO_SENHA_DOADORA');
 // banca não ver o e-mail do Recanto como login. Sem a variável, o mesmo do site real.
 const usuarioEscolhido = (process.env.DEMONSTRACAO_USUARIO_PAINEL ?? '').trim().toLowerCase();
 if (usuarioEscolhido && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(usuarioEscolhido)) parar('DEMONSTRACAO_USUARIO_PAINEL precisa ser um e-mail.');
+// E-mail da doadora Helena (a que tem senha) na demonstração (2026-12-01): o grupo pode usar um
+// e-mail que receba de verdade, para a banca ver chegar o "esqueci minha senha". Sem a
+// variável, o fictício .invalid.
+const EMAIL_DOADORA_PADRAO = 'helena.demo@exemplo.invalid';
+const emailDoadora = (process.env.DEMONSTRACAO_EMAIL_DOADORA ?? '').trim().toLowerCase() || EMAIL_DOADORA_PADRAO;
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailDoadora)) parar('DEMONSTRACAO_EMAIL_DOADORA precisa ser um e-mail.');
 
-// --so-senhas: troca só as duas senhas, sem apagar o cenário.
+// --so-senhas: troca só as senhas (e os e-mails de login escolhidos), sem apagar o cenário.
 if (process.argv.includes('--so-senhas')) {
   const { gerarHash, gerarSenhaAleatoria } = await import('../rotas/_lib/senha.js');
   const { CONTA_INSTITUCIONAL } = await import('./seed.js');
@@ -74,13 +80,21 @@ if (process.argv.includes('--so-senhas')) {
     // O banco de demonstração tem uma conta só: ela passa a ter o usuário e a senha escolhidos.
     await pool.query('UPDATE conta_institucional SET identificador = $2, senha_hash = $1',
       [await gerarHash(painel), usuario]);
-    await pool.query(`UPDATE pessoa SET senha_hash = $1, senha_definida_em = now() WHERE email = 'helena.demo@exemplo.invalid'`,
-      [await gerarHash(doadora)]);
+    // A Helena é achada pelo nome, porque o e-mail dela pode ter sido trocado antes.
+    const { rowCount } = await pool.query(
+      `UPDATE pessoa SET senha_hash = $1, senha_definida_em = now(), email = $2
+        WHERE nome = 'Helena Vasconcelos'
+          AND EXISTS (SELECT 1 FROM papel WHERE papel.pessoa_id = pessoa.id AND papel.tipo = 'doador_associado')`,
+      [await gerarHash(doadora), emailDoadora]).catch((erro) => {
+      if (erro.code === '23505') parar(`DEMONSTRACAO_EMAIL_DOADORA (${emailDoadora}) já é de outra pessoa no banco de demonstração.`);
+      throw erro;
+    });
+    if (rowCount !== 1) parar('Doadora Helena não encontrada. Rode antes com --confirmo.');
     await pool.query('DELETE FROM limite_tentativa'); // libera quem errou a senha antes
     console.log(`Senhas trocadas.
   Painel   — usuário: ${usuario}
              senha:   ${escolhidaPainel ? '(a de DEMONSTRACAO_SENHA_PAINEL no .env.local)' : painel}
-  Doadora  — e-mail:  helena.demo@exemplo.invalid
+  Doadora  — e-mail:  ${emailDoadora}
              senha:   ${escolhidaDoadora ? '(a de DEMONSTRACAO_SENHA_DOADORA no .env.local)' : doadora}`);
   } finally { await pool.end(); }
   process.exit(0);
@@ -380,7 +394,7 @@ console.log('4 solicitações: 1 pendente, 1 aguardando contato, 1 confirmada (e
 const senhaDoadora = escolhidaDoadora ?? gerarSenhaAleatoria();
 const doadores = [];
 for (const [nome, email, comSenha] of [
-  ['Helena Vasconcelos', 'helena.demo@exemplo.invalid', true],
+  ['Helena Vasconcelos', emailDoadora, true],
   ['Roberto Nogueira', 'roberto.demo@exemplo.invalid', false],
   ['Sônia Almeida', 'sonia.demo@exemplo.invalid', false],
 ]) {

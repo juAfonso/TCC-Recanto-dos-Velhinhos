@@ -1,1 +1,21 @@
-
+{
+    // Inicia o servidor local do SAGE (npm run dev) e abre o navegador
+    // em http://localhost:3000 quando ele estiver pronto.
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "node",
+            "request": "launch",
+            "name": "SAGE (npm run dev)",
+            "runtimeExecutable": "npm.cmd",
+            "runtimeArgs": ["run", "dev"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "serverReadyAction": {
+                "pattern": "SAGE rodando em (https?://\\S+)",
+                "uriFormat": "%s",
+                "action": "openExternally"
+            }
+        }
+    ]
+}

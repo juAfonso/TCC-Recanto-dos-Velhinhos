@@ -8,3 +8,7 @@ obj/
 .env*
 !.env.example
 .vercel/
+# Backups do banco (npm run backup, pg_dump): podem ter dados pessoais reais, nunca vão para o Git (LGPD)
+backups/
+# Configuração local do Visual Studio (pessoal, não vai para o Git)
+.vs/

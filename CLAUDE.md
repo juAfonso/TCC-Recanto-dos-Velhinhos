@@ -1,6 +1,6 @@
 # SAGE — Memória do Projeto
 
-> Última atualização: 2026-11-27
+> Última atualização: 2026-12-10
 > TCC do IFRJ Campus Pinheiral — sistema web para a ILPI "Recanto dos Velhinhos
 > Francisco Gonçalves Barbosa". Repositório: `TCC-Recanto-dos-Velhinhos`
 > (GitHub, usuário juAfonso).
@@ -15,7 +15,8 @@
 
 Sistema web para apoiar a gestão da ILPI (Instituição de Longa Permanência
 para Idosos) Recanto dos Velhinhos, em Pinheiral/RJ. Escopo definido por PRD
-e 15 casos de uso (CSU01–CSU15, reorganizados em 2026-11-11 a partir do DER),
+e 16 casos de uso (CSU01–CSU15, reorganizados em 2026-11-11 a partir do DER,
+mais o CSU16 Conferir Doação, separado do CSU01 em 2026-12-10),
 cobrindo doações, campanhas, notícias e página institucional, gestão de
 pessoas (com os direitos do titular de dados, LGPD), voluntariado, vagas,
 itens necessários, solicitações externas de evento/campanha, chave Pix,
@@ -740,6 +741,34 @@ Passo a passo de comandos e validação em
   nova: é reorganização. Session 2026-11-11 do spec.md.
   Pendente: atualizar o diagrama de casos de uso no documento do TCC
   (`docs/diagrama-casos-de-uso.puml` já atualizado).
+- **Correções do orientador nos casos de uso (2026-12-10).** Vieram anotadas
+  à mão no texto do TCC (PDF "CORRECOES ASILO", fora do repositório):
+  1. **Formato essencial, sem mencionar tecnologia.** O ator informa,
+     fornece, confirma ou solicita; nada de acessar página, clicar, digitar,
+     preencher, botão, link, tela, Painel ou Portal nos fluxos. "Clica em 'Já
+     fiz o Pix'" virou "informa que realizou o pagamento". Vale para todos os
+     casos de uso descritos no TCC. Ficaram de propósito: o termo de adesão
+     "preenchido" e impresso (é papel assinado na sede) e o QR code Pix (é o
+     meio de pagamento do Banco Central, não da interface).
+  2. **A conferência da doação virou o CSU16 Conferir Doação.** Saíram do
+     CSU01 os antigos fluxos alternativos 03 e 04 e a exceção 09; os fluxos
+     restantes do CSU01 foram renumerados (exceções 03 a 07), e o CSU12 passou
+     a citar "CSU01, fluxo de exceção 03". O funcionário deixou de ser ator
+     secundário do CSU01. **Número no fim, para não renumerar** (mesmo
+     critério de 2026-11-11), mas no TCC a tabela do CSU16 vem logo depois da
+     do CSU01, como Tabela 2, junto das figuras da conferência; as demais
+     tabelas foram renumeradas de 3 a 11. Nenhuma funcionalidade nova.
+  3. **Passos em degrau na tabela do TCC.** Cada linha da tabela de fluxo leva
+     um passo do ator e o passo do sistema que vem logo depois; o passo
+     seguinte começa sempre abaixo do anterior. Isso também acaba com os
+     vazios antes das pós-condições: cada fluxo era uma linha só de tabela,
+     marcada para não quebrar entre páginas, e pulava inteira de página.
+  Os casos de uso descritos no TCC em `docs/casos-de-uso-tcc.md` seguem o
+  texto do documento corrigido. **Pendentes:** gerar de novo a figura do
+  diagrama de casos de uso a partir do `docs/diagrama-casos-de-uso.puml` (já
+  com o CSU16) e trocá-la no documento; reescrever no formato essencial os
+  casos que só estão no Apêndice B (CSU03, 07, 10, 11 e 13); levar o CSU16 ao
+  PRD.
 - **Conta institucional e auditoria entram no DER; configuração não
   (decidido em 2026-11-27, pelo orientador).** O DER e o diagrama de classes
   de domínio mostravam só as entidades de negócio (17 das 25 tabelas). O
@@ -1101,26 +1130,29 @@ Passo a passo de comandos e validação em
   de 19 para 21 histórias, incorporando os itens acima (protocolo de doação,
   redefinição de senha, controle de acesso por permissão, entre outros).
 
-## Os 15 casos de uso (referência rápida, desde 2026-11-11)
+## Os 16 casos de uso (referência rápida, desde 2026-12-10)
 
-CSU01 Doação via Pix · CSU02 Manter Campanhas e Eventos · CSU03 Manter
+CSU01 Doar via Pix · CSU02 Manter Campanhas e Eventos · CSU03 Manter
 Notícias · CSU04 **Manter Pessoas** (com painel consolidado e os pedidos do
 titular: correção, revogação e anonimização) · CSU05 Cadastrar Voluntário ·
 CSU06 Cadastrar Candidato a Vaga · CSU07 Manter Itens Necessários · CSU08
 Solicitar Evento/Campanha Externa · CSU09 Autoatendimento do Doador Associado
 · CSU10 Consultar Status de Solicitação · CSU11 Manter Página Institucional ·
 CSU12 Manter Chave Pix · CSU13 Manter Aviso de Privacidade · CSU14 Manter
-Configurações · CSU15 Consultar Auditoria.
+Configurações · CSU15 Consultar Auditoria · CSU16 Conferir Doação (a
+conferência no extrato, que até 2026-12-09 era o fluxo alternativo 03 do
+CSU01).
 
 **Atenção ao número CSU11:** até 2026-11-10 ele era "Exercício de Direitos do
 Titular (LGPD)". Documento antigo que cite "CSU11" para LGPD está falando do
 que hoje é o CSU04 (fluxos alternativos 12 e 13) e o CSU13.
 
 No documento do TCC vão descritos por inteiro só os seis principais (CSU01,
-02, 04, 05, 06 e 08); os demais entram numa lista com sumário. Ver "Casos de
-uso alinhados ao DER" em "Decisões já tomadas".
+02, 04, 05, 06 e 08) e o CSU16, que saiu do CSU01; os demais entram numa
+lista com sumário. Ver "Casos de uso alinhados ao DER" e "Correções do
+orientador nos casos de uso" em "Decisões já tomadas".
 
-Esses 15 são o recorte de alto nível do PRD. O detalhamento em
+Esses 16 são o recorte de alto nível do PRD. O detalhamento em
 FRs/cenários de aceitação (spec.md e seção 19) já passou de FR-001–FR-044
 para FR-001–FR-061 (com subitens como FR-007a e FR-049a; FR-033 e FR-059
 removidos em 2026-10-03, números reservados), com as adições listadas em
@@ -1209,7 +1241,7 @@ recente do spec.md, não esta lista resumida.
 
 ## Inegociável
 
-- Não implementar nada fora dos 15 CSUs sem antes atualizar o PRD e este
+- Não implementar nada fora dos 16 CSUs sem antes atualizar o PRD e este
   arquivo — código certo pra escopo errado é o erro mais caro de evitar aqui.
 - Não reintroduzir boleto/cartão ou exclusão física de usuário sem decisão
   explícita da equipe registrada aqui. Anonimização a pedido do titular

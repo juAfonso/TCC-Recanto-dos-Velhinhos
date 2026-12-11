@@ -1,7 +1,17 @@
 # SAGE — Casos de Uso
 
-Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — CSU01 a CSU15
+Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — CSU01 a CSU16
 
+> **Revisão de 2026-12-10: correções do orientador no texto do TCC.** (1) Os casos de uso passam a ser
+> descritos no formato essencial, sem mencionar tecnologia: o ator informa, fornece, confirma ou solicita, em vez
+> de acessar uma página, clicar, digitar ou preencher; nada de botão, link, tela, Painel ou Portal nos fluxos.
+> (2) A conferência da doação no extrato saiu do CSU01 e virou o **CSU16 — Conferir Doação**, numerado no fim
+> para não renumerar os outros, mas descrito logo depois do CSU01; os fluxos do CSU01 foram renumerados. (3) No
+> documento do TCC, cada linha da tabela de fluxo leva um passo do ator e o passo do sistema que vem logo depois,
+> para a leitura seguir a numeração de cima para baixo. As seções do CSU01, CSU02, CSU04, CSU05, CSU06, CSU08,
+> CSU09, CSU12, CSU14, CSU15 e CSU16 seguem o texto do documento do TCC; os casos que só estão no Apêndice B
+> (CSU03, CSU07, CSU10, CSU11 e CSU13) ainda não foram reescritos no formato essencial.
+>
 > **Revisão de 2026-11-11: alinhamento ao DER, a pedido do orientador.** Três critérios orientaram a revisão:
 > (1) toda entidade do DER que um ator mantém tem um caso de uso "Manter"; as entidades criadas como efeito de
 > outro fluxo — consentimento e anonimização — e as dependentes de outra — recurso, dentro da campanha — não
@@ -27,21 +37,22 @@ Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — C
 
 | Código | Nome | Ator principal | Sumário | No TCC |
 |---|---|---|---|---|
-| CSU01 | Doação via Pix | Doador | O doador doa por Pix, fora do sistema, e declara a doação; o funcionário a confere no extrato bancário. | Detalhado |
+| CSU01 | Doar via Pix | Doador | O doador doa por Pix, fora do sistema, e informa à instituição que pagou; a doação fica pendente até a conferência (CSU16). | Detalhado |
 | CSU02 | Manter Campanhas e Eventos | Funcionário | O funcionário cadastra, altera e encerra eventos e campanhas, com os recursos que cada campanha arrecada; o que vence é encerrado automaticamente. | Detalhado |
 | CSU03 | Manter Notícias | Funcionário | O funcionário publica, edita, despublica e publica novamente notícias, que o visitante lê no Portal Público. | Lista |
 | CSU04 | Manter Pessoas | Funcionário | O funcionário consulta, cadastra, altera, inativa e reativa os papéis das pessoas e atende os pedidos do titular de dados: correção, revogação do consentimento e anonimização. | Detalhado |
 | CSU05 | Cadastrar Voluntário | Visitante | O visitante se candidata a voluntário e a equipe faz a triagem, com entrevista e autorização do responsável para menores. | Detalhado |
-| CSU06 | Cadastrar Candidato a Vaga | Visitante | O visitante se candidata a uma vaga de emprego e a equipe faz a triagem, com entrevista; a aprovação efetiva o candidato como funcionário. | Detalhado |
+| CSU06 | Cadastrar Candidato à Vaga | Visitante | O visitante se candidata a uma vaga de emprego e a equipe faz a triagem, com entrevista; a aprovação efetiva o candidato como funcionário. | Detalhado |
 | CSU07 | Manter Itens Necessários | Funcionário | O funcionário mantém a lista de necessidades da instituição exibida no Portal Público. | Lista |
 | CSU08 | Solicitar Evento ou Campanha Externa | Solicitante externo | Pessoa ou organização externa propõe um evento ou uma campanha; a equipe avalia, combina e confirma, gerando o evento ou a campanha. | Detalhado |
-| CSU09 | Autoatendimento do Doador Associado | Doador associado | O doador associado consulta os próprios dados e doações confirmadas e doa sem informar os dados de novo. | Lista |
+| CSU09 | Acessar Autoatendimento do Doador Associado | Doador associado | O doador associado consulta os próprios dados e doações confirmadas e doa sem informar os dados de novo. | Lista |
 | CSU10 | Consultar Status de Solicitação | Autor da submissão | Quem enviou uma candidatura ou solicitação consulta o andamento pelo código de protocolo, sem login. | Lista |
 | CSU11 | Manter Página Institucional | Funcionário | O funcionário atualiza os textos e as imagens da página institucional, preservando as versões anteriores. | Lista |
 | CSU12 | Manter Chave Pix | Funcionário | O funcionário cadastra, troca ou retira a chave Pix da instituição usada nas doações. | Lista |
 | CSU13 | Manter Aviso de Privacidade | Funcionário | O funcionário publica uma nova versão do aviso de privacidade, sem alterar as anteriores; o visitante o consulta sem login. | Lista |
 | CSU14 | Manter Configurações | Funcionário | O funcionário ajusta os prazos e o contato da instituição usados pelo sistema. | Lista |
 | CSU15 | Consultar Auditoria | Funcionário | O funcionário consulta o histórico das ações feitas no sistema e trata os e-mails que não puderam ser entregues. | Lista |
+| CSU16 | Conferir Doação | Funcionário | O funcionário confere no extrato bancário as doações informadas e as confirma ou marca como não localizadas. | Detalhado |
 
 ---
 
@@ -49,122 +60,137 @@ Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — C
 
 ---
 
-# CSU01 — Doação via Pix
+# CSU01 — Doar via Pix
 
 | Código | CSU01 |
 |---|---|
-| Nome | Doação via Pix |
-| Sumário | Este caso de uso descreve os passos percorridos pelo doador para fazer uma doação financeira via Pix e declará-la no sistema, e pelo funcionário para conferi-la. O pagamento ocorre fora do sistema, no aplicativo bancário do doador. O sistema registra a doação a partir do clique em "Já fiz o Pix", com status pendente, e ela só se torna confirmada após conferência humana no extrato bancário da instituição. A doação não gera código de protocolo nem recibo. A chave Pix usada é mantida no CSU12. |
+| Nome | Doar via Pix |
+| Sumário | Este caso de uso descreve os passos percorridos pelo doador para fazer uma doação financeira via Pix e informá-la à instituição. A doação é registrada como pendente quando o doador informa que realizou o pagamento e só se torna confirmada depois que o funcionário a localiza no extrato bancário da instituição (CSU16). |
 | Ator Principal | Doador |
-| Ator Secundário | Funcionário |
-| Pré-condições | Doador deve estar na página pública de doações do sistema. |
+| Ator Secundário | — |
+| Pré-condições | Nenhuma. |
 
 ## Fluxo Principal
 
 | Ator (doador) | Sistema |
 |---|---|
-| 1. Acessa a página pública de doações. | |
-| | 2. Exibe os valores sugeridos (R$ 10, 20, 50 e 100), a opção de outro valor, a escolha entre doação espontânea e associativa e o aviso de que o pagamento é feito no aplicativo do próprio banco, de que sem o clique em "Já fiz o Pix" a doação não é registrada e de que a doação espontânea não pode ser acompanhada depois. |
-| 3. Mantém a modalidade espontânea e escolhe um valor sugerido ou digita outro valor, de no mínimo R$ 1. | |
-| | 4. Gera o QR code Pix estático e o código copia e cola com a chave da instituição e o valor escolhido, com opção de copiar o código. |
-| 5. Efetua o pagamento no aplicativo do seu banco, fora do sistema, e clica em "Já fiz o Pix". | |
-| | 6. Registra a doação com status pendente, com o valor do QR code e a data/hora do clique, sem nenhum dado de identificação, e a coloca na fila de conferência do Painel Administrativo. |
-| | 7. Exibe um agradecimento explicando que a equipe confere a doação manualmente. O caso de uso se encerra. |
+| 1. Informa o desejo de realizar uma doação. | |
+| | 2. Apresenta os valores sugeridos (R$ 10, 20, 50 e 100), a opção de outro valor, a escolha entre doação espontânea e associativa e os avisos de que o pagamento é feito no aplicativo do próprio banco, de que a doação só é registrada se o doador informar que realizou o pagamento e de que a doação espontânea não pode ser acompanhada depois. |
+| 3. Mantém a modalidade espontânea e informa um valor sugerido ou outro valor, de no mínimo R$ 1,00. | |
+| | 4. Gera o QR code Pix estático e o código copia e cola com a chave da instituição e o valor escolhido. |
+| 5. Efetua o pagamento no aplicativo do seu banco, fora do sistema, e informa que realizou o pagamento. | |
+| | 6. Registra a doação com status pendente, com o valor do QR code e a data/hora em que o doador informou o pagamento, sem nenhum dado de identificação, e a encaminha para a conferência do funcionário (CSU16). |
+| | 7. Apresenta um agradecimento explicando que a equipe confere a doação manualmente. O caso de uso se encerra. |
 
 ## Fluxo Alternativo 01 – Primeira doação associativa
 
 | Ator (doador) | Sistema |
 |---|---|
-| 1. No passo 3 do fluxo principal, seleciona a modalidade associativa. | |
+| 1. No passo 3 do fluxo principal, informa a modalidade associativa. | |
 | | 2. Solicita nome, CPF, e-mail e telefone, e o aceite explícito do aviso de privacidade. |
-| 3. Preenche os dados, aceita o aviso de privacidade e escolhe o valor. | |
+| 3. Fornece os dados, aceita o aviso de privacidade e informa o valor. | |
 | | 4. Gera o QR code Pix estático e o código copia e cola com o valor escolhido. |
-| 5. Efetua o pagamento no aplicativo do seu banco e clica em "Já fiz o Pix". | |
-| | 6. Registra a doação com status pendente, com valor e data/hora do clique; registra a pessoa com o papel de doador associado e vincula a doação a ela; registra o consentimento da pessoa com data/hora, finalidade e versão do aviso aceito. |
-| | 7. Envia ao e-mail informado um link para definir a senha — a conta só dá acesso ao autoatendimento depois que a senha é definida — e retorna ao passo 7 do fluxo principal. |
+| 5. Efetua o pagamento no aplicativo do seu banco e confirma que realizou o pagamento. | |
+| | 6. Registra a doação com status pendente, com valor e data/hora da confirmação; registra a pessoa com o papel de doador associado e vincula a doação a ela; registra o consentimento da pessoa com data/hora, finalidade e versão do aviso aceito. |
+| | 7. Envia ao e-mail informado as instruções para definir a senha — a conta só dá acesso ao autoatendimento depois que a senha é definida — e retorna ao passo 7 do fluxo principal. |
 
 ## Fluxo Alternativo 02 – Doador associado já cadastrado
 
 | Ator (doador associado) | Sistema |
 |---|---|
-| 1. No passo 3 do fluxo principal, estando autenticado no autoatendimento (CSU09), escolhe o valor. | |
+| 1. No passo 3 do fluxo principal, estando autenticado no autoatendimento (CSU09), informa o valor. | |
 | | 2. Identifica a pessoa com o papel de doador associado, vincula a doação a ela sem pedir os dados de identificação e gera o QR code com o valor escolhido. |
-| 3. Efetua o pagamento no aplicativo do banco e clica em "Já fiz o Pix". | |
-| | 4. Registra a doação com status pendente, com valor e data/hora do clique, vinculada à pessoa, e retorna ao passo 7 do fluxo principal. |
+| 3. Efetua o pagamento no aplicativo do banco e confirma que realizou o pagamento. | |
+| | 4. Registra a doação com status pendente, com valor e data/hora da confirmação, vinculada à pessoa, e retorna ao passo 7 do fluxo principal. |
 
-## Fluxo Alternativo 03 – Conferência: Pix localizado no extrato
-
-| Ator (funcionário) | Sistema |
-|---|---|
-| 1. A partir do passo 6 do fluxo principal, com a doação na fila, acessa a fila de conferência no Painel Administrativo. | |
-| | 2. Exibe, para cada doação pendente, o valor, a data/hora do clique e, se associativa, o nome do doador, e sinaliza doações com valor e data próximos como possível duplicidade. |
-| 3. Localiza no extrato bancário um Pix com o mesmo valor e data/hora próximos — na doação associativa, também pelo nome do doador, como critério auxiliar — e confirma a doação. | |
-| | 4. Altera o status para confirmada e registra a data da confirmação e a conta institucional na auditoria. Se a doação é associativa, passa a exibi-la no histórico do doador no autoatendimento. O caso de uso se encerra. |
-
-## Fluxo Alternativo 04 – Conferência: Pix não localizado no extrato
-
-| Ator (funcionário) | Sistema |
-|---|---|
-| 1. No passo 3 do fluxo alternativo 03, não localiza o Pix correspondente no extrato bancário. | |
-| | 2. Oferece a marcação como não localizada, com motivo opcional e, como opção pronta, o motivo padrão para pagamento recebido por depósito ou transferência que não seja Pix. |
-| 3. Informa o motivo, se quiser, e confirma a marcação. | |
-| | 4. Altera o status para não localizada, preserva o registro sem exclusão física e registra a conta, a data e, quando informado, o motivo na auditoria. O caso de uso se encerra. |
-
-## Fluxo Exceção 05 – Nenhuma chave Pix ativa
+## Fluxo Exceção 03 – Nenhuma chave Pix ativa
 
 | Ator (doador) | Sistema |
 |---|---|
-| 1. No passo 1 do fluxo principal, acessa a página pública de doações. | |
-| | 2. Verifica que não há chave Pix ativa — nunca cadastrada ou retirada do Portal pelo funcionário (CSU12) —, informa que a doação digital está temporariamente indisponível, exibe o contato da instituição e não oferece o QR code nem a declaração "Já fiz o Pix". O caso de uso se encerra. |
+| 1. No passo 1 do fluxo principal, informa o desejo de realizar uma doação. | |
+| | 2. Verifica que não há chave Pix ativa — nunca cadastrada ou retirada pelo funcionário (CSU12) —, informa que a doação via Pix está temporariamente indisponível, apresenta o contato da instituição e não gera o QR code nem aceita a informação de pagamento. O caso de uso se encerra. |
 
-## Fluxo Exceção 06 – Valor inválido
+## Fluxo Exceção 04 – Valor inválido
 
 | Ator (doador) | Sistema |
 |---|---|
-| 1. No passo 3 do fluxo principal, deixa o valor em branco ou informa valor não numérico, negativo ou menor que R$ 1. | |
+| 1. No passo 3 do fluxo principal, deixa o valor em branco ou informa valor não numérico, negativo ou menor que R$ 1,00. | |
 | | 2. Não gera o QR code, indica o erro no valor — informando o mínimo, quando for o caso — e retorna ao passo 3 do fluxo principal. |
 
-## Fluxo Exceção 07 – Dados do doador associado inválidos ou sem aceite
+## Fluxo Exceção 05 – Dados do doador associado inválidos ou sem aceite
 
 | Ator (doador) | Sistema |
 |---|---|
 | 1. No passo 3 do fluxo alternativo 01, deixa dado obrigatório em branco, informa CPF ou e-mail inválido ou não aceita o aviso de privacidade. | |
 | | 2. Impede o prosseguimento, indica cada dado a corrigir ou explica que o aceite é obrigatório, e retorna ao passo 3 do fluxo alternativo 01. |
 
-## Fluxo Exceção 08 – Doador paga e não clica em "Já fiz o Pix"
+## Fluxo Exceção 06 – Doador paga e não informa o pagamento
 
 | Ator (doador) | Sistema |
 |---|---|
-| 1. No passo 5 do fluxo principal, paga no aplicativo do banco e sai da página sem clicar em "Já fiz o Pix". | |
+| 1. No passo 5 do fluxo principal, paga no aplicativo do banco e desiste da doação sem informar que realizou o pagamento. | |
 | | 2. Não registra nenhuma doação: o pagamento existe apenas no extrato bancário e é controlado pela secretaria, fora do sistema, como os pagamentos feitos na sede. O caso de uso se encerra. |
 
-## Fluxo Exceção 09 – Tentativa de confirmação em duplicidade
-
-| Ator (funcionário) | Sistema |
-|---|---|
-| 1. No passo 3 do fluxo alternativo 03, tenta confirmar uma doação já confirmada anteriormente. | |
-| | 2. Identifica que o status já é confirmada, recusa a operação e não altera o registro. O caso de uso se encerra. |
-
-## Fluxo Exceção 10 – Associativa sem login com CPF ou e-mail já cadastrado
+## Fluxo Exceção 07 – Associativa sem autenticação com CPF ou e-mail já cadastrado
 
 | Ator (doador) | Sistema |
 |---|---|
 | 1. No passo 3 do fluxo alternativo 01, sem estar autenticado, informa CPF ou e-mail que já pertence a um doador associado. | |
-| | 2. Não gera o QR code nem registra pessoa ou doação e exibe a mesma mensagem neutra que exibiria a qualquer visitante: se já é associado, entre no autoatendimento (CSU09) ou faça a doação espontânea. Não revela se o CPF ou o e-mail está cadastrado. O caso de uso se encerra. |
+| | 2. Não gera o QR code nem registra cadastro ou doação e apresenta a mesma mensagem neutra que apresentaria a qualquer visitante: se já é associado, entre no autoatendimento (CSU09) ou faça a doação espontânea. Não revela se o CPF ou o e-mail está cadastrado. O caso de uso se encerra. |
 
 ## Pós-condições
 
-- **Fluxo principal:** A doação está registrada com status pendente, com valor e data/hora, aguardando a conferência do funcionário.
+- **Fluxo principal:** A doação está registrada com status pendente, com valor e data/hora, aguardando a conferência do funcionário (CSU16).
 - **Fluxo Alternativo 01 – Primeira doação associativa:** A pessoa está cadastrada com o papel de doador associado, com consentimento registrado, e a doação pendente está vinculada a ela.
 - **Fluxo Alternativo 02 – Doador associado já cadastrado:** A doação pendente está vinculada ao doador, sem que ele precisasse informar os dados de novo.
-- **Fluxo Alternativo 03 – Conferência: Pix localizado no extrato:** A doação consta como confirmada, com data e conta registradas; se associativa, aparece no autoatendimento do doador.
-- **Fluxo Alternativo 04 – Conferência: Pix não localizado no extrato:** A doação consta como não localizada, com o registro preservado; ela não aparece no autoatendimento.
-- **Fluxo Exceção 05 – Nenhuma chave Pix ativa:** Nenhuma doação foi registrada.
-- **Fluxo Exceção 06 – Valor inválido:** Nenhum QR code foi gerado e nenhuma doação foi registrada.
-- **Fluxo Exceção 07 – Dados do doador associado inválidos ou sem aceite:** Nenhuma pessoa nem doação foi registrada.
-- **Fluxo Exceção 08 – Doador paga e não clica em "Já fiz o Pix":** A doação não consta no sistema; por isso os totais do Painel não representam a arrecadação da instituição.
-- **Fluxo Exceção 09 – Tentativa de confirmação em duplicidade:** O registro permaneceu inalterado.
-- **Fluxo Exceção 10 – Associativa sem login com CPF ou e-mail já cadastrado:** Nenhum QR code foi gerado e nenhuma pessoa nem doação foi registrada; o visitante não ficou sabendo se o CPF ou o e-mail está cadastrado.
+- **Fluxo Exceção 03 – Nenhuma chave Pix ativa:** Nenhuma doação foi registrada.
+- **Fluxo Exceção 04 – Valor inválido:** Nenhum QR code foi gerado e nenhuma doação foi registrada.
+- **Fluxo Exceção 05 – Dados do doador associado inválidos ou sem aceite:** Nenhuma pessoa nem doação foi registrada.
+- **Fluxo Exceção 06 – Doador paga e não informa o pagamento:** A doação não consta no sistema; por isso os totais do sistema não representam a arrecadação da instituição.
+- **Fluxo Exceção 07 – Associativa sem autenticação com CPF ou e-mail já cadastrado:** Nenhum QR code foi gerado e nenhuma pessoa nem doação foi registrada; o visitante não ficou sabendo se o CPF ou o e-mail está cadastrado.
+
+---
+
+# CSU16 — Conferir Doação
+
+| Código | CSU16 |
+|---|---|
+| Nome | Conferir Doação |
+| Sumário | Este caso de uso descreve os passos percorridos pelo funcionário para conferir, no extrato bancário da instituição, as doações via Pix informadas pelos doadores (CSU01). Só essa conferência humana torna uma doação confirmada; a doação cujo Pix não é encontrado no extrato é marcada como não localizada, sem exclusão do registro. |
+| Ator Principal | Funcionário |
+| Ator Secundário | — |
+| Pré-condições | Funcionário deve estar autenticado com a conta institucional. Deve haver doação pendente registrada (CSU01). |
+
+## Fluxo Principal
+
+| Ator (funcionário) | Sistema |
+|---|---|
+| 1. Solicita as doações pendentes de conferência. | |
+| | 2. Apresenta, para cada doação pendente, o valor, a data/hora em que o doador informou o pagamento e, se associativa, o nome do doador, e sinaliza doações com valor e data/hora próximos como possível duplicidade. |
+| 3. Localiza no extrato bancário um Pix com o mesmo valor e data/hora próximos — na doação associativa, também pelo nome do doador, como critério auxiliar, porque ele pode ter pago da conta de outra pessoa — e confirma a doação. | |
+| | 4. Altera o status para confirmada e registra a data da confirmação e a conta institucional na auditoria. Se a doação é associativa, passa a apresentá-la no histórico do doador no autoatendimento (CSU09). O caso de uso se encerra. |
+
+## Fluxo Alternativo 01 – Pix não localizado no extrato
+
+| Ator (funcionário) | Sistema |
+|---|---|
+| 1. No passo 3 do fluxo principal, não localiza o Pix correspondente no extrato bancário. | |
+| | 2. Oferece a marcação como não localizada, com motivo opcional e, como opção pronta, o motivo padrão para pagamento recebido por depósito ou transferência que não seja Pix. |
+| 3. Informa o motivo, se quiser, e confirma a marcação. | |
+| | 4. Altera o status para não localizada, preserva o registro sem exclusão física e registra a conta, a data e, quando informado, o motivo na auditoria. O caso de uso se encerra. |
+
+## Fluxo Exceção 02 – Tentativa de confirmação em duplicidade
+
+| Ator (funcionário) | Sistema |
+|---|---|
+| 1. No passo 3 do fluxo principal, tenta confirmar uma doação já confirmada anteriormente. | |
+| | 2. Identifica que o status já é confirmada, recusa a operação e não altera o registro. O caso de uso se encerra. |
+
+## Pós-condições
+
+- **Fluxo principal:** A doação consta como confirmada, com data e conta registradas; se associativa, aparece no autoatendimento do doador (CSU09).
+- **Fluxo Alternativo 01 – Pix não localizado no extrato:** A doação consta como não localizada, com o registro preservado; ela não aparece no autoatendimento.
+- **Fluxo Exceção 02 – Tentativa de confirmação em duplicidade:** O registro permaneceu inalterado.
 
 ---
 
@@ -173,26 +199,26 @@ Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — C
 | Código | CSU02 |
 |---|---|
 | Nome | Manter Campanhas e Eventos |
-| Sumário | Este caso de uso descreve os passos percorridos pelo funcionário para cadastrar, alterar e encerrar eventos e campanhas institucionais — o encerramento também acontece automaticamente quando a data do evento ou o período da campanha passa —, que são publicados automaticamente no Portal Público, onde o visitante os consulta sem login. Evento e campanha são tipos diferentes, escolhidos no cadastro: o evento tem data e recursos necessários descritos em texto, e só ele passa pelo aviso de conflito de data; a campanha tem período de arrecadação, os recursos que arrecada (dinheiro ou itens) e meta em dinheiro opcional, com valor arrecadado informado pela equipe, porque as doações via Pix não são vinculadas a campanhas. A equipe também informa quanto foi arrecadado de cada recurso, mesmo depois do encerramento, e gera o relatório da campanha encerrada. Campanha originada de proposta externa (CSU08) arrecada só itens. Os recursos só existem dentro de uma campanha e são mantidos neste caso de uso. |
+| Sumário | Este caso de uso descreve os passos percorridos pelo funcionário para cadastrar, alterar e encerrar eventos e campanhas institucionais, publicados automaticamente para o público, e para registrar o que cada campanha arrecadou. O evento tem data e recursos necessários descritos em texto; a campanha tem período, recursos a arrecadar e meta em dinheiro opcional, e ambos são encerrados automaticamente quando a data ou o período termina. |
 | Ator Principal | Funcionário |
 | Ator Secundário | Visitante |
-| Pré-condições | Funcionário deve estar autenticado no Painel Administrativo pela conta institucional. |
+| Pré-condições | Funcionário deve estar autenticado com a conta institucional. |
 
 ## Fluxo Principal
 
 | Ator (funcionário) | Sistema |
 |---|---|
-| 1. Acessa a gestão de eventos e campanhas do Painel Administrativo. | |
-| | 2. Lista os eventos e as campanhas, ativos e encerrados, permitindo ver só eventos ou só campanhas, e oferece as opções cadastrar evento, cadastrar campanha, alterar, registrar arrecadação, encerrar e gerar relatório de campanha. |
+| 1. Solicita a gestão de eventos e campanhas. | |
+| | 2. Apresenta os eventos e as campanhas, ativos e encerrados, permitindo ver só eventos ou só campanhas, e oferece as opções cadastrar evento, cadastrar campanha, alterar, registrar arrecadação, encerrar e gerar relatório de campanha. |
 | 3. Escolhe cadastrar evento e informa nome, data, objetivo e recursos necessários. | |
 | | 4. Verifica se a data já tem outro evento confirmado; havendo conflito, executa o fluxo alternativo 01. |
-| | 5. Grava o evento como ativo, publica-o automaticamente no Portal Público e registra a conta e a data na auditoria. O caso de uso se encerra. |
+| | 5. Grava o evento como ativo, publica-o automaticamente e registra a conta e a data na auditoria. O caso de uso se encerra. |
 
 ## Fluxo Alternativo 01 – Conflito de data do evento
 
 | Ator (funcionário) | Sistema |
 |---|---|
-| | 1. No passo 4 do fluxo principal ou no passo 3 do fluxo alternativo 03, avisa que a data do evento coincide com outro evento já confirmado e exibe qual. |
+| | 1. No passo 4 do fluxo principal ou no passo 3 do fluxo alternativo 03, avisa que a data do evento coincide com outro evento já confirmado e informa qual. |
 | 2. Opta por alterar a data ou por prosseguir mesmo assim. | |
 | | 3. Se a data foi alterada, verifica-a de novo; se o funcionário optou por prosseguir, grava o evento. O aviso é sinalização, nunca bloqueio. |
 
@@ -201,37 +227,37 @@ Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — C
 | Ator (funcionário) | Sistema |
 |---|---|
 | 1. No passo 3 do fluxo principal, escolhe cadastrar campanha e informa nome, período de arrecadação, objetivo, os recursos a arrecadar — dinheiro ou itens, ao menos um — e, opcionalmente, meta em dinheiro. | |
-| | 2. Grava a campanha como ativa, com seus recursos, sem verificar conflito de data, publica-a automaticamente no Portal Público — sem indicação de progresso, se não houver meta em dinheiro — e registra a conta e a data. O caso de uso se encerra. |
+| | 2. Grava a campanha como ativa, com seus recursos, sem verificar conflito de data, publica-a automaticamente — sem indicação de progresso, se não houver meta em dinheiro — e registra a conta e a data. O caso de uso se encerra. |
 
 ## Fluxo Alternativo 03 – Alterar evento ou campanha
 
 | Ator (funcionário) | Sistema |
 |---|---|
 | 1. No passo 3 do fluxo principal, escolhe alterar um evento ou uma campanha existente. | |
-| | 2. Exibe os dados atuais e solicita as alterações. |
+| | 2. Apresenta os dados atuais e solicita as alterações. |
 | 3. Modifica os dados desejados e confirma; se mudou a data de um evento, o sistema executa o fluxo alternativo 01. Na campanha, os recursos são mantidos pelo fluxo alternativo 09. | |
-| | 4. Grava as alterações preservando o histórico, atualiza a publicação no Portal Público e registra a conta e a data. O caso de uso se encerra. |
+| | 4. Grava as alterações preservando o histórico, atualiza a publicação e registra a conta e a data. O caso de uso se encerra. |
 
 ## Fluxo Alternativo 04 – Registrar arrecadação
 
 | Ator (funcionário) | Sistema |
 |---|---|
 | 1. No passo 3 do fluxo principal, escolhe registrar a arrecadação de uma campanha, ativa ou encerrada, e informa, a partir do controle da secretaria, o valor arrecadado em dinheiro (se a campanha tem meta) e a quantidade arrecadada de cada recurso — com a unidade, no item; em reais, no dinheiro —, deixando em branco o que ainda não foi contado. | |
-| | 2. Grava os valores preservando os anteriores no histórico, atualiza o progresso exibido no Portal Público, se houver meta, e registra a conta e a data. O caso de uso se encerra. |
+| | 2. Grava os valores preservando os anteriores no histórico, atualiza o progresso divulgado ao público, se houver meta, e registra a conta e a data. O caso de uso se encerra. |
 
 ## Fluxo Alternativo 05 – Encerrar evento ou campanha
 
 | Ator (funcionário) | Sistema |
 |---|---|
 | 1. No passo 3 do fluxo principal, escolhe encerrar um evento ou uma campanha ativa, a qualquer momento, inclusive antes da data do evento ou do fim do período da campanha. | |
-| | 2. Altera o status para encerrado, remove-o da listagem pública sem excluir o registro e registra a conta e a data. O caso de uso se encerra. |
+| | 2. Altera o status para encerrado, retira-o da divulgação pública sem excluir o registro e registra a conta e a data. O caso de uso se encerra. |
 
 ## Fluxo Alternativo 06 – Encerramento automático por data
 
 | Ator (sistema) | Sistema |
 |---|---|
 | | 1. Ao começar o dia seguinte à data de um evento ativo, ou ao fim do período de uma campanha ativa, altera o status para encerrado, sem ação do funcionário. |
-| | 2. Remove-o da listagem pública sem excluir o registro e registra na auditoria a ação "encerrado automaticamente", com o próprio sistema como autor, e a data/hora. O Portal já não exibe o que passou da data, mesmo antes de o status mudar. O caso de uso se encerra. |
+| | 2. Retira-o da divulgação pública sem excluir o registro e registra na auditoria a ação "encerrado automaticamente", com o próprio sistema como autor, e a data/hora. O que passou da data deixa de ser divulgado mesmo antes de o status mudar. O caso de uso se encerra. |
 
 ## Fluxo Exceção 07 – Dados inválidos ou data passada
 
@@ -252,7 +278,7 @@ Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — C
 | Ator (funcionário) | Sistema |
 |---|---|
 | 1. No passo 3 do fluxo alternativo 03, sendo uma campanha, inclui um novo recurso a arrecadar (dinheiro ou item) ou desativa um recurso que a campanha deixou de arrecadar. | |
-| | 2. Grava o recurso incluído ou marca o recurso como desativado, sem excluí-lo, atualiza a campanha no Portal Público e registra a conta e a data. O caso de uso se encerra. |
+| | 2. Grava o recurso incluído ou marca o recurso como desativado, sem excluí-lo, atualiza a campanha divulgada ao público e registra a conta e a data. O caso de uso se encerra. |
 
 ## Fluxo Alternativo 10 – Gerar relatório de campanha
 
@@ -261,7 +287,7 @@ Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — C
 | 1. No passo 3 do fluxo principal, escolhe gerar o relatório de campanha. | |
 | | 2. Lista as campanhas encerradas para escolha. |
 | 3. Escolhe uma campanha. | |
-| | 4. Exibe o relatório, pronto para imprimir ou salvar em PDF, com nome, objetivo, período, data de encerramento, origem (quando veio de proposta externa), meta e valor arrecadado em dinheiro (quando houver meta) e a quantidade arrecadada de cada recurso, indicando os que ainda não foram contados e avisando que as quantidades foram informadas pela equipe. O caso de uso se encerra. |
+| | 4. Gera o relatório, para impressão, com nome, objetivo, período, data de encerramento, origem (quando veio de proposta externa), meta e valor arrecadado em dinheiro (quando houver meta) e a quantidade arrecadada de cada recurso, indicando os que ainda não foram contados e avisando que as quantidades foram informadas pela equipe. O caso de uso se encerra. |
 
 ## Fluxo Exceção 11 – Dinheiro em campanha de proposta externa
 
@@ -272,17 +298,17 @@ Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — C
 
 ## Pós-condições
 
-- **Fluxo principal:** O evento está gravado e publicado no Portal Público.
+- **Fluxo principal:** O evento está gravado e publicado.
 - **Fluxo Alternativo 01 – Conflito de data do evento:** O funcionário foi avisado do conflito e decidiu conscientemente.
-- **Fluxo Alternativo 02 – Cadastrar campanha:** A campanha está gravada, com seus recursos, e publicada no Portal Público.
+- **Fluxo Alternativo 02 – Cadastrar campanha:** A campanha está gravada, com seus recursos, e publicada.
 - **Fluxo Alternativo 03 – Alterar evento ou campanha:** Os dados foram modificados e o histórico da alteração foi preservado.
-- **Fluxo Alternativo 04 – Registrar arrecadação:** A campanha tem o valor em dinheiro e as quantidades por recurso informados pela equipe; com meta, o Portal Público exibe o progresso.
-- **Fluxo Alternativo 05 – Encerrar evento ou campanha:** O evento ou a campanha saiu da listagem pública e seu registro histórico permanece.
-- **Fluxo Alternativo 06 – Encerramento automático por data:** O evento ou a campanha vencido consta como encerrado, fora da listagem pública, com o sistema como autor na auditoria.
+- **Fluxo Alternativo 04 – Registrar arrecadação:** A campanha tem o valor em dinheiro e as quantidades por recurso informados pela equipe; com meta, o progresso é divulgado ao público.
+- **Fluxo Alternativo 05 – Encerrar evento ou campanha:** O evento ou a campanha deixou de ser divulgado e seu registro histórico permanece.
+- **Fluxo Alternativo 06 – Encerramento automático por data:** O evento ou a campanha vencido consta como encerrado, fora da divulgação pública, com o sistema como autor na auditoria.
 - **Fluxo Exceção 07 – Dados inválidos ou data passada:** Nenhuma alteração foi gravada.
 - **Fluxo Exceção 08 – Encerrar o que já está encerrado:** O registro permaneceu inalterado.
-- **Fluxo Alternativo 09 – Incluir ou desativar recurso da campanha:** A campanha exibe os recursos ativos; o recurso desativado continua registrado.
-- **Fluxo Alternativo 10 – Gerar relatório de campanha:** O relatório da campanha encerrada foi exibido para impressão; nada foi alterado.
+- **Fluxo Alternativo 09 – Incluir ou desativar recurso da campanha:** A campanha apresenta os recursos ativos; o recurso desativado continua registrado.
+- **Fluxo Alternativo 10 – Gerar relatório de campanha:** O relatório da campanha encerrada foi gerado para impressão; nada foi alterado.
 - **Fluxo Exceção 11 – Dinheiro em campanha de proposta externa:** Nenhuma alteração foi gravada.
 
 ---
@@ -292,19 +318,19 @@ Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — C
 | Código | CSU04 |
 |---|---|
 | Nome | Manter Pessoas |
-| Sumário | Este caso de uso descreve os passos percorridos pelo funcionário para consultar, cadastrar, alterar, inativar e reativar as pessoas cadastradas e os seus papéis — funcionário, voluntário e doador associado —, e para atender no sistema os pedidos do titular de dados previstos na LGPD: acesso, correção, revogação do consentimento e anonimização. Cada pessoa tem um único cadastro, pelo CPF, com um ou mais papéis; estar cadastrado não significa ter acesso ao sistema — só o doador associado tem login próprio (CSU09). O sistema não permite exclusão física: a inativação é feita papel por papel, não apaga dados e pode ser desfeita, salvo nos casos do fluxo de exceção 10; dado pessoal só deixa de ser legível por anonimização. Funcionário e voluntário são papéis exclusivos; o de doador associado pode ser acumulado com qualquer um deles e não é cadastrado pelo Painel: nasce com a primeira doação associativa (CSU01). Os pedidos do titular chegam fora do sistema, pelo contato informado no aviso de privacidade (CSU13), e o funcionário confere a identidade de quem pede antes de agir. |
+| Sumário | Este caso de uso descreve os passos percorridos pelo funcionário para consultar, cadastrar, alterar, inativar e reativar as pessoas cadastradas e os seus papéis de funcionário, voluntário e doador associado. Também descreve o atendimento, no sistema, dos pedidos do titular de dados previstos na LGPD: acesso, correção, revogação do consentimento e anonimização. |
 | Ator Principal | Funcionário |
 | Ator Secundário | Titular dos dados |
-| Pré-condições | Funcionário deve estar autenticado no Painel Administrativo pela conta institucional. |
+| Pré-condições | Funcionário deve estar autenticado com a conta institucional. |
 
 ## Fluxo Principal
 
 | Ator (funcionário) | Sistema |
 |---|---|
-| 1. Acessa a gestão de pessoas e informa o nome, o CPF ou o e-mail da pessoa que deseja consultar. | |
-| | 2. Exibe as pessoas correspondentes, incluindo as inativas, com seus papéis e situação, e a opção de cadastrar nova pessoa. |
+| 1. Solicita a gestão de pessoas e informa o nome, o CPF ou o e-mail da pessoa que deseja consultar. | |
+| | 2. Apresenta as pessoas correspondentes, incluindo as inativas, com seus papéis e situação, e a opção de cadastrar nova pessoa. |
 | 3. Indica a pessoa desejada. | |
-| | 4. Exibe todos os dados cadastrais coletados, os papéis com a situação de cada um, o histórico de correções, as candidaturas e os consentimentos vinculados à pessoa, e as opções alterar dados, adicionar papel, inativar ou reativar cada papel, registrar revogação de consentimento e anonimizar. Quando o titular pede acesso aos seus dados, são estes os dados que o funcionário lhe repassa pelo mesmo contato. O caso de uso se encerra. |
+| | 4. Apresenta todos os dados cadastrais coletados, os papéis com a situação de cada um, o histórico de correções, as candidaturas e os consentimentos vinculados à pessoa, e as opções alterar dados, adicionar papel, inativar ou reativar cada papel, registrar revogação de consentimento e anonimizar. Quando o titular pede acesso aos seus dados, são estes os dados que o funcionário lhe repassa pelo mesmo contato. O caso de uso se encerra. |
 
 ## Fluxo Alternativo 01 – Cadastrar pessoa
 
@@ -318,7 +344,7 @@ Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — C
 
 | Ator (funcionário) | Sistema |
 |---|---|
-| | 1. No passo 2 do fluxo alternativo 01, identifica que o CPF informado já pertence a uma pessoa cadastrada e exibe o cadastro existente, sem criar outro. |
+| | 1. No passo 2 do fluxo alternativo 01, identifica que o CPF informado já pertence a uma pessoa cadastrada e apresenta o cadastro existente, sem criar outro. |
 | 2. Se for o caso, opta por adicionar ao cadastro existente o papel de funcionário ou o de voluntário. | |
 | | 3. Se o papel adicionado for o de funcionário e a pessoa for voluntária ativa, avisa que o papel de voluntário será encerrado e pede confirmação. |
 | 4. Confirma. | |
@@ -360,7 +386,7 @@ Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — C
 
 | Ator (funcionário) | Sistema |
 |---|---|
-| 1. No passo 2 do fluxo alternativo 02, tenta adicionar o papel de voluntário a uma pessoa que é funcionária ativa. | |
+| 1. No passo 2 do fluxo alternativo 02, tenta adicionar o perfil de voluntário a uma pessoa que é funcionária ativa. | |
 | | 2. Impede a inclusão e informa que funcionário e voluntário são papéis exclusivos. O caso de uso se encerra. |
 
 ## Fluxo Exceção 08 – Tentativa de exclusão definitiva
@@ -374,7 +400,7 @@ Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — C
 
 | Ator (visitante ou doador associado) | Sistema |
 |---|---|
-| 1. Sem estar autenticado pela conta institucional, tenta acessar a gestão de pessoas. | |
+| 1. Sem estar autenticado com a conta institucional, tenta realizar a gestão de pessoas. | |
 | | 2. Nega o acesso sem expor detalhes internos do motivo e registra a tentativa no histórico de auditoria. O caso de uso se encerra. |
 
 ## Fluxo Exceção 10 – Reativação não permitida
@@ -389,7 +415,7 @@ Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — C
 | Ator (funcionário) | Sistema |
 |---|---|
 | 1. No passo 1 do fluxo alternativo 01 ou no passo 2 do fluxo alternativo 02, tenta cadastrar uma pessoa como doadora associada. | |
-| | 2. Não oferece esse papel e informa que o doador associado nasce com a primeira doação associativa feita no Portal (CSU01). O caso de uso se encerra. |
+| | 2. Não oferece esse papel e informa que o cadastro de doador associado nasce com a primeira doação associativa (CSU01). O caso de uso se encerra. |
 
 ## Fluxo Alternativo 12 – Registrar revogação do consentimento
 
@@ -404,7 +430,7 @@ Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — C
 | Ator (funcionário) | Sistema |
 |---|---|
 | 1. A pedido do titular, recebido fora do sistema, e depois de conferir a identidade de quem pede (fluxo de exceção 14), localiza o titular — a pessoa cadastrada ou, se ele nunca foi aprovado, a candidatura ou a solicitação externa que enviou. | |
-| | 2. Exibe os registros vinculados ao titular, incluindo as candidaturas ligadas a ele ou feitas com o mesmo CPF e, se ele é doador associado, as doações confirmadas, que serão mantidas sem nenhum dado pessoal. Avisa que a operação não pode ser desfeita. |
+| | 2. Apresenta os registros vinculados ao titular, incluindo as candidaturas ligadas a ele ou feitas com o mesmo CPF e, se ele é doador associado, as doações confirmadas, que serão mantidas sem nenhum dado pessoal. Avisa que a operação não pode ser desfeita. |
 | 3. Confirma a anonimização; se parte dos dados for exigida por obrigação legal, executa o fluxo de exceção 15. | |
 | | 4. Na mesma operação, torna ilegíveis os dados pessoais da pessoa e de todas essas candidaturas, remove o currículo e os demais documentos anexados, preserva o registro, o histórico e a auditoria sem exclusão física e registra a anonimização com a conta e a data. As doações confirmadas permanecem só com valor, data/hora, tipo e status, vinculadas a "doador anonimizado". |
 | 5. Informa o titular, pelo mesmo contato, que o pedido foi atendido. O caso de uso se encerra. | |
@@ -416,18 +442,18 @@ Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — C
 | 1. No passo 1 dos fluxos alternativos 12 ou 13, não consegue confirmar que quem pede é o titular dos dados. | |
 | | 2. Nenhuma ação é executada no sistema; o funcionário comunica a recusa pelo mesmo contato. O caso de uso se encerra. |
 
-## Fluxo Exceção 15 – Dados sujeitos a obrigação legal
+## Fluxo Exceção 15 – Dados sujeitos à obrigação legal
 
 | Ator (funcionário) | Sistema |
 |---|---|
-| 1. No passo 3 do fluxo alternativo 13, constata que parte dos dados é necessária ao cumprimento de obrigação legal ou regulatória. Não se aplica às doações confirmadas, que já são mantidas sem dado pessoal. | |
+| 1. No passo 3 do fluxo alternativo 13, constata que parte dos dados é necessária ao cumprimento de obrigação legal ou regulatória. Não se aplica às doações confirmadas, que já são mantidas sem dados pessoais. | |
 | | 2. Permite reter apenas nome, CPF e data de nascimento, um ou mais deles, e exige o registro da justificativa da retenção. Contatos, endereço, RG e currículo nunca podem ser retidos. |
 | 3. Marca os dados retidos, registra a justificativa e confirma. | |
 | | 4. Armazena a justificativa com a anonimização, anonimiza os demais dados conforme o passo 4 do fluxo alternativo 13 e retorna ao passo 5, em que o funcionário informa ao titular o que foi retido e por quê. |
 
 ## Pós-condições
 
-- **Fluxo principal:** Os dados da pessoa foram exibidos à equipe pela conta institucional.
+- **Fluxo principal:** Os dados da pessoa foram apresentados à equipe pela conta institucional.
 - **Fluxo Alternativo 01 – Cadastrar pessoa:** Uma nova pessoa foi gravada com o papel escolhido, ativo ou, se voluntária menor de idade, pendente da autorização do responsável.
 - **Fluxo Alternativo 02 – CPF já cadastrado:** Não há cadastro duplicado; se a pessoa passou de voluntária a funcionária, o papel de voluntário foi encerrado e seu histórico permanece.
 - **Fluxo Alternativo 03 – Alterar dados:** Os dados foram modificados e o histórico da alteração foi preservado.
@@ -442,7 +468,7 @@ Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — C
 - **Fluxo Alternativo 12 – Registrar revogação do consentimento:** O consentimento consta como revogado; a candidatura ou solicitação em triagem está encerrada a pedido do titular, o voluntário está inativo ou o papel de doador associado está encerrado; os dados não foram anonimizados.
 - **Fluxo Alternativo 13 – Anonimizar a pedido do titular:** Os dados pessoais do titular deixaram de ser legíveis, enquanto o registro, o histórico, a auditoria e as doações confirmadas — vinculadas a "doador anonimizado" — permanecem íntegros, e a anonimização está registrada.
 - **Fluxo Exceção 14 – Identidade do titular não comprovada:** Nenhum dado foi alterado.
-- **Fluxo Exceção 15 – Dados sujeitos a obrigação legal:** Os dados retidos possuem justificativa registrada, comunicada ao titular.
+- **Fluxo Exceção 15 – Dados sujeitos à obrigação legal:** Os dados retidos possuem justificativa registrada, comunicada ao titular.
 
 ---
 
@@ -451,20 +477,20 @@ Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — C
 | Código | CSU05 |
 |---|---|
 | Nome | Cadastrar Voluntário |
-| Sumário | Este caso de uso descreve os passos percorridos pelo visitante para se candidatar a voluntário e pela equipe para triar essa candidatura, com etapa de entrevista. Não existe autoaprovação: toda candidatura de voluntário feita pelo Portal passa por triagem humana, e só a aprovação final registra a pessoa com o papel de voluntário. Os dados coletados são os do termo de adesão ao serviço voluntário que a instituição já usa (Lei nº 9.608/1998), mais a data de nascimento, que identifica o menor de idade. A equipe imprime pelo Painel o termo já preenchido, que é assinado na sede da instituição; o voluntário não o imprime pelo Portal. O termo é um só para maior e menor: no caso de menor, o responsável legal o assina na sede, no campo próprio, e essa assinatura é a autorização. O cadastro de voluntário feito diretamente pela equipe está no CSU04. |
+| Sumário | Este caso de uso descreve os passos percorridos pelo visitante para se candidatar a voluntário, com os dados do termo de adesão ao serviço voluntário (Lei nº 9.608/1998), e pela equipe para triar essa candidatura, com etapa de entrevista. Só a aprovação final registra a pessoa como voluntária, e o termo de adesão é impresso pela equipe e assinado na sede, também pelo responsável legal no caso de menor de idade. |
 | Ator Principal | Visitante (candidato a voluntário) |
 | Ator Secundário | Funcionário |
-| Pré-condições | Visitante deve estar na página pública de voluntariado. O aviso de privacidade deve estar publicado. |
+| Pré-condições | O aviso de privacidade deve estar publicado. |
 
 ## Fluxo Principal
 
 | Ator (visitante) | Sistema |
 |---|---|
-| 1. Acessa a página de voluntariado e preenche nome, data de nascimento, RG, CPF, endereço, bairro, CEP, cidade, UF, telefone, e-mail e o tipo de serviço que vai prestar, escolhido numa lista ou descrito em "Outro"; se quiser, também escolaridade, profissão, objetivos e dias e horários disponíveis, que a equipe pode completar na entrevista. | |
-| | 2. Verifica a data de nascimento; sendo menor de idade, executa o fluxo alternativo 01. Exibe o resumo do tratamento dos dados e a opção de aceite do aviso de privacidade. |
+| 1. Informa o desejo de ser voluntário e fornece nome, data de nascimento, RG, CPF, endereço, bairro, CEP, cidade, UF, telefone, e-mail e o tipo de serviço que vai prestar, escolhido entre os tipos oferecidos ou descrito livremente; se quiser, também escolaridade, profissão, objetivos e dias e horários disponíveis, que a equipe pode completar na entrevista. | |
+| | 2. Verifica a data de nascimento; sendo menor de idade, executa o fluxo alternativo 01. Apresenta o resumo do tratamento dos dados e solicita o aceite do aviso de privacidade. |
 | 3. Aceita o aviso de privacidade e confirma o envio. | |
-| | 4. Registra a candidatura de voluntário com status pendente, registra o consentimento vinculado a ela com data/hora, finalidade e versão do aviso, gera o código de protocolo e sinaliza a candidatura no Painel Administrativo. |
-| | 5. Exibe o protocolo, orientando o visitante a anotá-lo, informa que o termo de adesão é preenchido e assinado na sede depois da aprovação e envia e-mail de confirmação informando que a análise pode levar alguns dias. O caso de uso se encerra. |
+| | 4. Registra a candidatura de voluntário com status pendente, registra o consentimento vinculado a ela com data/hora, finalidade e versão do aviso, gera o código de protocolo e sinaliza a candidatura à equipe. |
+| | 5. Apresenta o protocolo, orientando o visitante a anotá-lo, informa que o termo de adesão é preenchido e assinado na sede depois da aprovação e envia e-mail de confirmação informando que a análise pode levar alguns dias. O caso de uso se encerra. |
 
 ## Fluxo Alternativo 01 – Voluntário menor de idade
 
@@ -477,7 +503,7 @@ Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — C
 
 | Ator (funcionário) | Sistema |
 |---|---|
-| 1. A partir do passo 4 do fluxo principal, com a candidatura sinalizada no Painel, acessa a fila de triagem, avalia a candidatura pendente e chama a pessoa para entrevista. | |
+| 1. A partir do passo 4 do fluxo principal, com a candidatura sinalizada, consulta a fila de triagem, avalia a candidatura pendente e chama a pessoa para entrevista. | |
 | | 2. Altera o status para chamado para entrevista, registra a conta e a data e envia e-mail ao candidato avisando que a instituição entrará em contato. O caso de uso se encerra. |
 
 ## Fluxo Alternativo 03 – Aprovar após entrevista
@@ -521,7 +547,7 @@ Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — C
 
 | Ator (funcionário) | Sistema |
 |---|---|
-| 1. No passo 1 do fluxo alternativo 03, tenta aprovar a candidatura de um menor de idade cuja autorização ainda está pendente. | |
+| 1. No passo 1 do fluxo alternativo 03, tenta aprovar o cadastro de um menor de idade cuja autorização ainda está pendente. | |
 | | 2. Impede a aprovação e informa que a autorização do responsável legal ainda não foi recebida. O caso de uso se encerra. |
 
 ## Fluxo Exceção 09 – Pessoa que já é funcionária
@@ -535,7 +561,7 @@ Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — C
 
 | Ator (visitante) | Sistema |
 |---|---|
-| 1. No passo 3 do fluxo principal, tenta enviar a candidatura sem aceitar o aviso de privacidade. | |
+| 1. No passo 3 do fluxo principal, tenta enviar o cadastro sem aceitar o aviso de privacidade. | |
 | | 2. Impede o envio, explica que o aceite é obrigatório e retorna ao passo 3 do fluxo principal. |
 
 ## Fluxo Exceção 11 – Falha no envio de e-mail
@@ -549,10 +575,10 @@ Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — C
 
 | Ator (funcionário) | Sistema |
 |---|---|
-| 1. A partir do passo 4 do fluxo principal, em qualquer etapa da triagem, escolhe imprimir o termo de adesão da candidatura no Painel. | |
-| | 2. Exibe o termo de adesão ao serviço voluntário da instituição, o mesmo para maior e menor de idade, preenchido com os dados da candidatura e com os espaços de assinatura do voluntário, do responsável (caso o voluntário seja menor de idade), da presidente da instituição e de duas testemunhas. O termo não é armazenado pelo sistema; registra a conta e a data. |
+| 1. A partir do passo 4 do fluxo principal, em qualquer etapa da triagem, solicita o termo de adesão da candidatura. | |
+| | 2. Gera o termo de adesão ao serviço voluntário da instituição, o mesmo para maior e menor de idade, preenchido com os dados da candidatura e com os espaços de assinatura do voluntário, do responsável (caso o voluntário seja menor de idade), da presidente da instituição e de duas testemunhas, para impressão. O termo não é armazenado pelo sistema; registra a conta e a data. |
 | 3. Imprime o termo para assinatura na sede. | |
-| | 4. O caso de uso se encerra. |
+| | 4. Encerra o atendimento sem gravar nada além do registro da impressão. O caso de uso se encerra. |
 
 ## Pós-condições
 
@@ -572,31 +598,31 @@ Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — C
 
 ---
 
-# CSU06 — Cadastrar Candidato a Vaga
+# CSU06 — Cadastrar Candidato à Vaga
 
 | Código | CSU06 |
 |---|---|
-| Nome | Cadastrar Candidato a Vaga |
-| Sumário | Este caso de uso descreve os passos percorridos pelo visitante para se candidatar a uma vaga de emprego e pela equipe para avaliar a candidatura a vaga, com etapa de entrevista. Só a aprovação final registra a pessoa com o papel de funcionário, sem dar a ela acesso ao sistema. Funcionário e voluntário são papéis exclusivos: quem já é voluntário tem esse papel encerrado ao ser efetivado. |
+| Nome | Cadastrar Candidato à Vaga |
+| Sumário | Este caso de uso descreve os passos percorridos pelo visitante para se candidatar a uma vaga de emprego e pela equipe para avaliar a candidatura, com etapa de entrevista. Só a aprovação final registra a pessoa com o papel de funcionário, sem acesso ao sistema, e encerra o papel de voluntário de quem já o tinha, porque os dois papéis são exclusivos. |
 | Ator Principal | Visitante (candidato) |
 | Ator Secundário | Funcionário |
-| Pré-condições | Visitante deve estar na página pública de vagas. O aviso de privacidade deve estar publicado. |
+| Pré-condições | O aviso de privacidade deve estar publicado. |
 
 ## Fluxo Principal
 
 | Ator (visitante) | Sistema |
 |---|---|
-| 1. Acessa a página de vagas e seleciona um dos cargos: limpeza, cuidador, enfermagem ou cozinha. | |
-| | 2. Solicita nome, CPF, data de nascimento, telefone, e-mail e o currículo, em arquivo ou em descrição textual da experiência, e exibe o resumo do tratamento dos dados com a opção de aceite do aviso de privacidade. |
-| 3. Preenche os dados, fornece o currículo, aceita o aviso de privacidade e confirma o envio. | |
-| | 4. Registra a candidatura a vaga com status em análise, registra o consentimento vinculado a ela, gera o código de protocolo e sinaliza a candidatura no Painel Administrativo. |
-| | 5. Exibe o protocolo, orientando o candidato a anotá-lo, e envia e-mail de confirmação. O caso de uso se encerra. |
+| 1. Informa o desejo de se candidatar e escolhe um dos cargos: limpeza, cuidador, enfermagem ou cozinha. | |
+| | 2. Solicita nome, CPF, data de nascimento, telefone, e-mail e o currículo, como documento anexo ou descrição textual da experiência, e apresenta o resumo do tratamento dos dados com a solicitação de aceite do aviso de privacidade. |
+| 3. Fornece os dados e o currículo, aceita o aviso de privacidade e confirma o envio. | |
+| | 4. Registra a candidatura com status em análise, grava o consentimento, gera o código de protocolo e sinaliza a candidatura à equipe. |
+| | 5. Apresenta o protocolo, orientando o candidato a anotá-lo, e envia e-mail de confirmação. O caso de uso se encerra. |
 
 ## Fluxo Alternativo 01 – Chamar para entrevista
 
 | Ator (funcionário) | Sistema |
 |---|---|
-| 1. A partir do passo 4 do fluxo principal, com a candidatura sinalizada no Painel, acessa a fila de triagem, avalia a candidatura e chama o candidato para entrevista. | |
+| 1. A partir do passo 4 do fluxo principal, com a candidatura sinalizada, consulta a fila de triagem, avalia a candidatura e chama o candidato para entrevista. | |
 | | 2. Altera o status para chamado para entrevista, sem registrar o candidato como funcionário, registra a conta e a data e envia e-mail ao candidato avisando que a instituição entrará em contato. O caso de uso se encerra. |
 
 ## Fluxo Alternativo 02 – Aprovar após entrevista
@@ -627,7 +653,7 @@ Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — C
 |---|---|
 | | 1. Com prazo configurável de seis meses (CSU14), sinaliza à equipe para anonimização: a candidatura inteira, seis meses após o fluxo alternativo 04 ou após o encerramento a pedido do titular por revogação do consentimento (CSU04, fluxo alternativo 12); ou só o currículo, seis meses após a efetivação como funcionário (fluxos alternativos 02 e 03), porque a finalidade do currículo — a seleção — acabou. |
 | 2. Executa a anonimização sinalizada. | |
-| | 3. Na candidatura rejeitada ou encerrada, torna ilegíveis os dados pessoais e remove o currículo; na aprovada, remove só o currículo (arquivo ou descrição), mantendo a pessoa com o papel de funcionário. Em ambos, preserva o registro, o histórico, a auditoria e dados estatísticos não identificáveis, e registra a anonimização com a conta e a data. A anonimização a pedido do titular, antes do prazo, está no CSU04, fluxo alternativo 13. O caso de uso se encerra. |
+| | 3. Na candidatura rejeitada ou encerrada, torna ilegíveis os dados pessoais e remove o currículo; na aprovada, remove só o currículo (documento ou descrição), mantendo a pessoa com o papel de funcionário. Em ambos, preserva o registro, o histórico, a auditoria e dados estatísticos não identificáveis, e registra a anonimização com a conta e a data. A anonimização a pedido do titular, antes do prazo, está no CSU04, fluxo alternativo 13. O caso de uso se encerra. |
 
 ## Fluxo Exceção 06 – Dados inválidos
 
@@ -640,7 +666,7 @@ Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — C
 
 | Ator (visitante) | Sistema |
 |---|---|
-| 1. No passo 3 do fluxo principal, tenta enviar a candidatura sem anexar arquivo e sem descrever a experiência. | |
+| 1. No passo 3 do fluxo principal, tenta enviar a candidatura sem anexar documento e sem descrever a experiência. | |
 | | 2. Impede o envio, explica que é preciso fornecer o currículo em uma das duas formas e retorna ao passo 3 do fluxo principal. |
 
 ## Fluxo Exceção 08 – Envio sem aceite do aviso de privacidade
@@ -677,24 +703,24 @@ Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — C
 | Código | CSU08 |
 |---|---|
 | Nome | Solicitar Evento ou Campanha Externa |
-| Sumário | Este caso de uso descreve os passos percorridos por pessoa ou organização externa para propor um evento ou uma campanha à instituição, e pela equipe para avaliar essa proposta. A aprovação não publica nada: a instituição entra em contato com o solicitante e só depois de combinar os detalhes confirma a proposta, que gera um evento ou uma campanha, conforme o tipo, publicado no Portal Público. Os recursos esperados são o que o solicitante pede à instituição (espaço, equipe, horário) e ficam registrados na solicitação. Na campanha, o solicitante lista os itens que ela vai arrecadar; na confirmação, eles se tornam os recursos da campanha, ajustados pelo funcionário. Campanha proposta de fora da instituição arrecada só itens, nunca dinheiro. |
+| Sumário | Este caso de uso descreve os passos percorridos por pessoa ou organização externa para propor um evento ou uma campanha à instituição, e pela equipe para avaliar essa proposta. A aprovação não publica nada: só depois de combinar os detalhes com o solicitante a equipe confirma a proposta, que gera o evento ou a campanha divulgados ao público, e campanha proposta de fora arrecada apenas itens. |
 | Ator Principal | Solicitante externo |
 | Ator Secundário | Funcionário |
-| Pré-condições | Solicitante deve estar na página pública de solicitação de evento/campanha. O aviso de privacidade deve estar publicado. |
+| Pré-condições | O aviso de privacidade deve estar publicado. |
 
 ## Fluxo Principal
 
 | Ator (solicitante) | Sistema |
 |---|---|
-| 1. Escolhe se propõe um evento ou uma campanha e preenche nome da pessoa ou organização, e-mail e telefone, nome do evento ou da campanha, objetivo e data do evento ou período da campanha, a partir do dia seguinte; na campanha, lista os itens que ela vai arrecadar, ao menos um; se quiser, informa também os recursos que espera da instituição (como espaço, equipe ou horário), que são opcionais. Aceita o aviso de privacidade e confirma o envio. | |
-| | 2. Registra a solicitação externa com status em análise, registra o consentimento vinculado a ela, gera o código de protocolo e sinaliza a solicitação no Painel Administrativo. |
-| | 3. Exibe o protocolo, orientando o solicitante a anotá-lo, e envia e-mail de confirmação. O caso de uso se encerra. |
+| 1. Escolhe se propõe um evento ou uma campanha e informa nome da pessoa ou organização, e-mail e telefone, nome do evento ou da campanha, objetivo e data do evento ou período da campanha, a partir do dia seguinte; na campanha, lista os itens que ela vai arrecadar, ao menos um; se quiser, informa também os recursos que espera da instituição (como espaço, equipe ou horário), que são opcionais. Aceita o aviso de privacidade e confirma o envio. | |
+| | 2. Registra a solicitação externa com status em análise, registra o consentimento vinculado a ela, gera o código de protocolo e sinaliza a solicitação à equipe. |
+| | 3. Apresenta o protocolo, orientando o solicitante a anotá-lo, e envia e-mail de confirmação. O caso de uso se encerra. |
 
 ## Fluxo Alternativo 01 – Aprovar solicitação
 
 | Ator (funcionário) | Sistema |
 |---|---|
-| 1. A partir do passo 2 do fluxo principal, com a solicitação sinalizada no Painel, acessa a fila de triagem, avalia a solicitação e a aprova. | |
+| 1. A partir do passo 2 do fluxo principal, com a solicitação sinalizada, consulta a fila de triagem, avalia a solicitação e a aprova. | |
 | | 2. Na solicitação de evento, se a data pretendida coincide com evento já confirmado, avisa sobre o conflito e permite prosseguir. |
 | | 3. Altera o status para aprovada — aguardando contato, sem publicar nada, registra a conta e a data e envia e-mail ao solicitante informando que a instituição entrará em contato para combinar os detalhes. O caso de uso se encerra. |
 
@@ -704,7 +730,7 @@ Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — C
 |---|---|
 | 1. Depois do fluxo alternativo 01 e de combinar os detalhes com o solicitante, fora do sistema, confirma a proposta, ajustando os dados combinados e, na campanha, os itens a arrecadar, que já vêm da proposta. | |
 | | 2. Na solicitação de evento, se a data coincide com evento já confirmado, avisa sobre o conflito e permite prosseguir. |
-| | 3. Gera o evento ou a campanha, conforme o tipo da solicitação, com os dados combinados e vinculado à solicitação de origem, publica-o automaticamente no Portal Público (CSU02) e registra a conta e a data. O caso de uso se encerra. |
+| | 3. Gera o evento ou a campanha, conforme o tipo da solicitação, com os dados combinados e vinculado à solicitação de origem, publica-o automaticamente (CSU02) e registra a conta e a data. O caso de uso se encerra. |
 
 ## Fluxo Alternativo 03 – Rejeitar solicitação
 
@@ -746,7 +772,7 @@ Sistema web para a ILPI Recanto dos Velhinhos Francisco Gonçalves Barbosa — C
 
 - **Fluxo principal:** A solicitação externa está registrada como em análise, com consentimento e protocolo, aguardando avaliação.
 - **Fluxo Alternativo 01 – Aprovar solicitação:** A solicitação consta como aprovada — aguardando contato; nada foi publicado.
-- **Fluxo Alternativo 02 – Confirmar proposta após contato:** O evento ou a campanha foi gerado a partir da solicitação, vinculado a ela, e está publicado no Portal Público.
+- **Fluxo Alternativo 02 – Confirmar proposta após contato:** O evento ou a campanha foi gerado a partir da solicitação, vinculado a ela, e está publicado.
 - **Fluxo Alternativo 03 – Rejeitar solicitação:** A solicitação consta como rejeitada e o registro foi preservado.
 - **Fluxo Alternativo 04 – Fim do prazo de retenção:** A solicitação rejeitada ou encerrada a pedido do titular foi anonimizada ao fim do prazo de retenção.
 - **Fluxo Exceção 05 – Dados inválidos:** Nenhuma solicitação foi registrada.
@@ -761,30 +787,30 @@ Mostra em que caso de uso cada entidade do DER (`docs/der-sage.drawio`) é criad
 (**M**, de mantida) ou apenas consultada (**C**). Os casos de uso usam os nomes de negócio; esta tabela faz a
 ligação com o modelo de dados. Toda entidade do DER aparece em pelo menos um caso de uso.
 
-| Entidade do DER | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 08 | 09 | 10 | 11 | 12 | 13 | 14 | 15 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| doacao | M | | | M | | | | | C | | | | | | |
-| pessoa | M | | | M | M | M | | | C | | | | | | |
-| papel | M | | | M | M | M | | | C | | | | | | |
-| candidatura | | | | M | | | | | | C | | | | | |
-| cand_voluntario | | | | M | M | | | | | C | | | | | |
-| cand_funcionario | | | | M | | M | | | | C | | | | | |
-| consentimento | M | | | M | M | M | | M | M | | | | | | |
-| aviso_privacidade | C | | | | C | C | | C | C | | | | M | | |
-| solicitacao_externa | | | | M | | | | M | | C | | | | | |
-| evento | | M | | | | | | M | | | | | | | |
-| campanha | | M | | | | | | M | | | | | | | |
-| recurso | | M | | | | | | M | | | | | | | |
-| noticia | | | M | | | | | | | | | | | | |
-| conteudo_institucional | | | | | | | | | | | M | | | | |
-| conteudo_institucional_imagem | | | | | | | | | | | M | | | | |
-| chave_pix_institucional | C | | | | | | | | | | | M | | | |
-| item_necessario | | | | | | | M | | | | | | | | |
-| anonimizacao | | | | M | M | M | | M | | | | | | | |
-| conta_institucional | | | | | | | | | | | | | | | C |
-| registro_auditoria | | | | | | | | | | | | | | | C |
+| Entidade do DER | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 08 | 09 | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| doacao | M | | | M | | | | | C | | | | | | | M |
+| pessoa | M | | | M | M | M | | | C | | | | | | | |
+| papel | M | | | M | M | M | | | C | | | | | | | |
+| candidatura | | | | M | | | | | | C | | | | | | |
+| cand_voluntario | | | | M | M | | | | | C | | | | | | |
+| cand_funcionario | | | | M | | M | | | | C | | | | | | |
+| consentimento | M | | | M | M | M | | M | M | | | | | | | |
+| aviso_privacidade | C | | | | C | C | | C | C | | | | M | | | |
+| solicitacao_externa | | | | M | | | | M | | C | | | | | | |
+| evento | | M | | | | | | M | | | | | | | | |
+| campanha | | M | | | | | | M | | | | | | | | |
+| recurso | | M | | | | | | M | | | | | | | | |
+| noticia | | | M | | | | | | | | | | | | | |
+| conteudo_institucional | | | | | | | | | | | M | | | | | |
+| conteudo_institucional_imagem | | | | | | | | | | | M | | | | | |
+| chave_pix_institucional | C | | | | | | | | | | | M | | | | |
+| item_necessario | | | | | | | M | | | | | | | | | |
+| anonimizacao | | | | M | M | M | | M | | | | | | | | |
+| conta_institucional | | | | | | | | | | | | | | | C | |
+| registro_auditoria | | | | | | | | | | | | | | | C | |
 
-Relacionamentos do DER e onde aparecem: **realiza** (pessoa–doação) no CSU01; **pertence** (pessoa–papel) no
+Relacionamentos do DER e onde aparecem: **realiza** (pessoa–doação) no CSU01, com o status alterado na conferência do CSU16; **pertence** (pessoa–papel) no
 CSU04; **efetiva** (candidatura–pessoa) na aprovação dos CSU05 e CSU06; **aceita** (consentimento com pessoa,
 candidatura ou solicitação externa) nos CSU01, CSU05, CSU06, CSU08 e CSU09; **referencia**
 (consentimento–aviso) em todo aceite; **arrecada** (campanha–recurso) no CSU02; **decorre**
@@ -938,12 +964,12 @@ Material de apoio: estes casos de uso aparecem no documento do TCC só na lista 
 
 ---
 
-# CSU09 — Autoatendimento do Doador Associado
+# CSU09 — Acessar Autoatendimento do Doador Associado
 
 | Código | CSU09 |
 |---|---|
-| Nome | Autoatendimento do Doador Associado |
-| Sumário | Este caso de uso descreve os passos percorridos pelo doador associado para consultar, com login próprio, exclusivamente os seus próprios dados e o histórico das doações já confirmadas, e para doar sem informar os dados de novo. A área é só de consulta: a correção de dados é pedida à secretaria, que a faz no Painel (CSU04), e a troca de senha é feita por "Esqueci minha senha". O voluntário não tem autoatendimento nesta versão. |
+| Nome | Acessar Autoatendimento do Doador Associado |
+| Sumário | Este caso de uso descreve os passos percorridos pelo doador associado para consultar, com acesso próprio, exclusivamente os seus dados e o histórico das doações já confirmadas, e para doar sem informar os dados de novo. A área é só de consulta: a correção de dados é pedida à secretaria, e a troca de senha é feita pela redefinição de senha esquecida. |
 | Ator Principal | Doador associado |
 | Ator Secundário | — |
 | Pré-condições | O doador deve estar cadastrado com o papel de doador associado, criado na primeira doação associativa (CSU01). |
@@ -952,23 +978,23 @@ Material de apoio: estes casos de uso aparecem no documento do TCC só na lista 
 
 | Ator (doador associado) | Sistema |
 |---|---|
-| 1. Acessa a área de autoatendimento e informa e-mail e senha. | |
+| 1. Informa e-mail e senha para entrar no autoatendimento. | |
 | | 2. Autentica o doador. |
-| | 3. Exibe exclusivamente os seus dados cadastrais e o histórico das doações já confirmadas pelo funcionário, com valor e data, o aviso de que contribuições pagas na sede ou por depósito não aparecem ali e a opção de fazer nova doação. O caso de uso se encerra. |
+| | 3. Apresenta exclusivamente os seus dados cadastrais e o histórico das doações já confirmadas pelo funcionário, com valor e data, o aviso de que contribuições pagas na sede ou por depósito não aparecem ali e a opção de fazer nova doação. O caso de uso se encerra. |
 
 ## Fluxo Alternativo 01 – Doar sem informar os dados de novo
 
 | Ator (doador associado) | Sistema |
 |---|---|
 | 1. No passo 3 do fluxo principal, escolhe fazer uma nova doação. | |
-| | 2. Se houver versão do aviso de privacidade publicada depois do último aceite do doador (CSU13), apresenta a nova versão e pede que ele confirme que a leu e concorda antes de gerar o QR code; o aceite é registrado como mais um consentimento do doador, com data e versão. |
+| | 2. Se houver versão do aviso de privacidade publicada depois do último aceite do doador, apresenta a nova versão e pede que ele confirme que a leu e concorda antes de gerar o QR code; o aceite é registrado como mais um consentimento do doador, com data e versão. |
 | | 3. Executa o fluxo alternativo 02 do CSU01, com a doação já vinculada ao doador. O caso de uso se encerra. |
 
 ## Fluxo Alternativo 02 – Definir a senha da conta nova
 
 | Ator (doador associado) | Sistema |
 |---|---|
-| 1. Antes do passo 1 do fluxo principal, no primeiro acesso, abre o link recebido por e-mail após a primeira doação associativa e define a senha. | |
+| 1. Antes do passo 1 do fluxo principal, no primeiro acesso, segue as instruções recebidas por e-mail após a primeira doação associativa e define a senha. | |
 | | 2. Grava a senha, libera o acesso ao autoatendimento e retorna ao passo 1 do fluxo principal. |
 
 ## Fluxo Alternativo 03 – Redefinir senha esquecida
@@ -976,15 +1002,15 @@ Material de apoio: estes casos de uso aparecem no documento do TCC só na lista 
 | Ator (doador associado) | Sistema |
 |---|---|
 | 1. No passo 1 do fluxo principal, informa que esqueceu a senha e fornece o e-mail cadastrado. | |
-| | 2. Envia um link de redefinição ao e-mail cadastrado, sem intervenção de funcionário, respondendo da mesma forma mesmo para e-mail não cadastrado. |
-| 3. Acessa o link e define a nova senha. | |
-| | 4. Invalida o link, que é de uso único e tem validade curta, grava a nova senha e retorna ao passo 1 do fluxo principal. |
+| | 2. Envia as instruções de redefinição ao e-mail cadastrado, sem intervenção de funcionário, respondendo da mesma forma mesmo para e-mail não cadastrado. |
+| 3. Segue as instruções recebidas e define a nova senha. | |
+| | 4. Invalida as instruções enviadas, que são de uso único e têm validade curta, grava a nova senha e retorna ao passo 1 do fluxo principal. |
 
 ## Fluxo Exceção 04 – Credenciais inválidas
 
 | Ator (doador associado) | Sistema |
 |---|---|
-| 1. No passo 1 do fluxo principal, informa e-mail ou senha incorretos, tenta entrar antes de definir a senha pelo link recebido ou tem o papel de doador associado inativado pela equipe. | |
+| 1. No passo 1 do fluxo principal, informa e-mail ou senha incorretos, tenta entrar antes de definir a senha pelas instruções recebidas ou tem o papel de doador associado inativado pela equipe. | |
 | | 2. No passo 2, nega o acesso com a mesma mensagem em todos os casos, sem informar qual dos dados está errado, e retorna ao passo 1 do fluxo principal. Após cinco tentativas erradas seguidas, bloqueia novas tentativas por 15 minutos. |
 
 ## Fluxo Exceção 05 – Tentativa de acessar dados de terceiro
@@ -999,7 +1025,7 @@ Material de apoio: estes casos de uso aparecem no documento do TCC só na lista 
 - **Fluxo principal:** O doador consultou exclusivamente os próprios dados e doações confirmadas.
 - **Fluxo Alternativo 01 – Doar sem informar os dados de novo:** A nova doação pendente está vinculada ao doador e, se havia aviso de privacidade novo, o aceite dessa versão foi registrado.
 - **Fluxo Alternativo 02 – Definir a senha da conta nova:** A conta do doador associado está ativa para o autoatendimento.
-- **Fluxo Alternativo 03 – Redefinir senha esquecida:** A senha foi redefinida sem intervenção da equipe e o link de uso único foi invalidado.
+- **Fluxo Alternativo 03 – Redefinir senha esquecida:** A senha foi redefinida sem intervenção da equipe e as instruções de uso único foram invalidadas.
 - **Fluxo Exceção 04 – Credenciais inválidas:** O acesso foi negado.
 - **Fluxo Exceção 05 – Tentativa de acessar dados de terceiro:** O acesso foi negado e a tentativa consta na auditoria.
 
@@ -1107,21 +1133,21 @@ Material de apoio: estes casos de uso aparecem no documento do TCC só na lista 
 | Código | CSU12 |
 |---|---|
 | Nome | Manter Chave Pix |
-| Sumário | Este caso de uso descreve os passos percorridos pelo funcionário para cadastrar, trocar ou retirar a chave Pix da instituição, com o nome do recebedor e a cidade, usados para gerar o QR code de cada doação (CSU01). O sistema não acessa a conta bancária: a chave só define para onde o doador paga. A chave preferida é o CNPJ da instituição; CPF e telefone costumam ser chaves de pessoa física e ficariam expostos publicamente. Cada troca guarda a chave anterior no histórico. |
+| Sumário | Este caso de uso descreve os passos percorridos pelo funcionário para cadastrar, trocar ou retirar a chave Pix da instituição, com o nome do recebedor e a cidade, usados para gerar o QR code de cada doação (CSU01). O sistema não acessa a conta bancária, e a chave recomendada é o CNPJ da instituição, porque CPF e telefone costumam ser chaves de pessoa física e ficariam expostos publicamente. |
 | Ator Principal | Funcionário |
 | Ator Secundário | — |
-| Pré-condições | Funcionário deve estar autenticado no Painel Administrativo pela conta institucional. |
+| Pré-condições | Funcionário deve estar autenticado com a conta institucional. |
 
 ## Fluxo Principal
 
 | Ator (funcionário) | Sistema |
 |---|---|
-| 1. Acessa a gestão da chave Pix do Painel Administrativo. | |
-| | 2. Exibe a chave ativa, se houver, com o tipo, o nome do recebedor e a cidade. |
+| 1. Solicita a gestão da chave Pix. | |
+| | 2. Apresenta a chave ativa, se houver, com o tipo, o nome do recebedor e a cidade. |
 | 3. Informa o tipo da chave (CNPJ, e-mail, chave aleatória, CPF ou telefone), a chave, o nome do recebedor e a cidade. | |
-| | 4. Valida a chave conforme o tipo e gera um QR code de teste de R$ 10, para o funcionário conferir no aplicativo de um banco se o nome exibido é o da instituição, sem concluir o pagamento. |
-| 5. Confere o QR code de teste e salva a chave. | |
-| | 6. Grava a nova chave como ativa, mantém a anterior no histórico como inativa, passa a usar a nova chave nas doações do Portal Público e registra a conta e a data. O caso de uso se encerra. |
+| | 4. Valida a chave conforme o tipo e gera um QR code de teste de R$ 10, para o funcionário conferir no aplicativo de um banco se o nome apresentado é o da instituição, sem concluir o pagamento. |
+| 5. Confere o QR code de teste e confirma a chave. | |
+| | 6. Grava a nova chave como ativa, mantém a anterior no histórico como inativa, passa a usar a nova chave nas doações (CSU01) e registra a conta e a data. O caso de uso se encerra. |
 
 ## Fluxo Alternativo 01 – Chave de pessoa física
 
@@ -1131,14 +1157,14 @@ Material de apoio: estes casos de uso aparecem no documento do TCC só na lista 
 | 2. Troca a chave ou prossegue mesmo assim. | |
 | | 3. Retorna ao passo 4 do fluxo principal. |
 
-## Fluxo Alternativo 02 – Retirar a chave do Portal
+## Fluxo Alternativo 02 – Retirar a chave Pix
 
 | Ator (funcionário) | Sistema |
 |---|---|
-| 1. No passo 3 do fluxo principal, escolhe retirar a chave do Portal. | |
-| | 2. Pede confirmação, informando que a doação digital ficará indisponível até uma nova chave ser cadastrada. |
+| 1. No passo 3 do fluxo principal, escolhe retirar a chave Pix. | |
+| | 2. Pede confirmação, informando que a doação via Pix ficará indisponível até uma nova chave ser cadastrada. |
 | 3. Confirma. | |
-| | 4. Inativa a chave, sem apagá-la, deixa de oferecer a doação via Pix no Portal Público (CSU01, fluxo de exceção 05) e registra a conta e a data. O caso de uso se encerra. |
+| | 4. Inativa a chave, sem apagá-la, deixa de oferecer a doação via Pix (CSU01, fluxo de exceção 03) e registra a conta e a data. O caso de uso se encerra. |
 
 ## Fluxo Exceção 03 – Dados inválidos
 
@@ -1151,7 +1177,7 @@ Material de apoio: estes casos de uso aparecem no documento do TCC só na lista 
 
 - **Fluxo principal:** A nova chave está ativa e é usada nas doações; a anterior permanece no histórico.
 - **Fluxo Alternativo 01 – Chave de pessoa física:** O funcionário foi avisado do risco e decidiu conscientemente.
-- **Fluxo Alternativo 02 – Retirar a chave do Portal:** Não há chave ativa e o Portal informa que a doação digital está indisponível.
+- **Fluxo Alternativo 02 – Retirar a chave Pix:** Não há chave ativa, e a doação via Pix consta como indisponível.
 - **Fluxo Exceção 03 – Dados inválidos:** A chave ativa permaneceu a mesma.
 
 ---
@@ -1202,19 +1228,19 @@ Material de apoio: estes casos de uso aparecem no documento do TCC só na lista 
 | Código | CSU14 |
 |---|---|
 | Nome | Manter Configurações |
-| Sumário | Este caso de uso descreve os passos percorridos pelo funcionário para ajustar os valores que regem o funcionamento do sistema sem depender de programador: o número de dias sem atualização a partir do qual um item necessário é sinalizado (CSU07), o prazo de retenção, em meses, dos dados cuja finalidade acabou (CSU05, CSU06 e CSU08) e o contato público da instituição, exibido no Portal junto da doação e do aviso de privacidade. |
+| Sumário | Este caso de uso descreve os passos percorridos pelo funcionário para ajustar, sem depender de programador, os valores que regem o funcionamento do sistema. São eles o número de dias sem atualização a partir do qual um item necessário é sinalizado, o prazo de retenção, em meses, dos dados cuja finalidade acabou (CSU05, CSU06 e CSU08) e o contato público da instituição. |
 | Ator Principal | Funcionário |
 | Ator Secundário | — |
-| Pré-condições | Funcionário deve estar autenticado no Painel Administrativo pela conta institucional. |
+| Pré-condições | Funcionário deve estar autenticado com a conta institucional. |
 
 ## Fluxo Principal
 
 | Ator (funcionário) | Sistema |
 |---|---|
-| 1. Acessa as configurações do Painel Administrativo. | |
-| | 2. Exibe os valores atuais dos dias de alerta de item sem atualização, do prazo de retenção e do contato da instituição. |
-| 3. Altera os valores desejados e salva. | |
-| | 4. Grava os novos valores, passa a aplicá-los e registra na auditoria a conta, a data e, para os prazos, o valor anterior. Se o prazo de retenção mudou, lembra que o aviso de privacidade, que informa o prazo ao público, também precisa ser atualizado (CSU13). O caso de uso se encerra. |
+| 1. Solicita as configurações do sistema. | |
+| | 2. Apresenta os valores atuais dos dias de alerta de item sem atualização, do prazo de retenção e do contato da instituição, com o lembrete de que, se o prazo de retenção mudar, o aviso de privacidade, que informa o prazo ao público, também precisa ser atualizado. |
+| 3. Altera os valores desejados e confirma. | |
+| | 4. Grava os novos valores, passa a aplicá-los e registra na auditoria a conta, a data e, para os prazos, o valor anterior. O caso de uso se encerra. |
 
 ## Fluxo Exceção 01 – Valores inválidos
 
@@ -1235,30 +1261,31 @@ Material de apoio: estes casos de uso aparecem no documento do TCC só na lista 
 | Código | CSU15 |
 |---|---|
 | Nome | Consultar Auditoria |
-| Sumário | Este caso de uso descreve os passos percorridos pelo funcionário para consultar o histórico das ações feitas no sistema — quem fez o quê e quando —, por exemplo para esclarecer quando uma doação foi confirmada ou quem aprovou uma candidatura, e para tratar os e-mails que o sistema não conseguiu entregar. Como o acesso ao Painel é por conta institucional compartilhada, a autoria registrada é a conta usada, e não o funcionário. O histórico só recebe inclusões: nada nele pode ser alterado ou apagado. |
+| Sumário | Este caso de uso descreve os passos percorridos pelo funcionário para consultar o histórico das ações feitas no sistema (quem fez o quê e quando) e para tratar os e-mails que o sistema não conseguiu entregar. Como o acesso da equipe é por conta institucional compartilhada, a autoria registrada é a conta usada, e o histórico só recebe inclusões, sem alteração nem exclusão. |
 | Ator Principal | Funcionário |
 | Ator Secundário | — |
-| Pré-condições | Funcionário deve estar autenticado no Painel Administrativo pela conta institucional. |
+| Pré-condições | Funcionário deve estar autenticado com a conta institucional. |
 
 ## Fluxo Principal
 
 | Ator (funcionário) | Sistema |
 |---|---|
-| 1. Acessa o histórico de ações do Painel Administrativo. | |
-| | 2. Exibe as ações registradas, das mais recentes para as mais antigas, com data/hora, ação e autor (a conta usada, o doador, o público ou o próprio sistema), e oferece filtro por tipo de ação — por exemplo doações, candidaturas, pessoas, consentimentos, anonimizações e acessos negados. |
-| 3. Filtra pelo tipo de ação desejado ou inverte a ordem. | |
-| | 4. Exibe as ações correspondentes, sem permitir alterá-las nem excluí-las. O caso de uso se encerra. |
+| 1. Solicita o histórico de ações. | |
+| | 2. Apresenta as ações registradas, das mais recentes para as mais antigas, com data/hora, ação e autor (a conta usada, o doador, o público ou o próprio sistema), e oferece filtro por tipo de ação, como doações, candidaturas, pessoas, consentimentos, anonimizações e acessos negados. |
+| 3. Filtra pelo tipo de ação desejado ou solicita as ações mais antigas. | |
+| | 4. Apresenta as ações correspondentes, sem permitir alterá-las nem excluí-las. O caso de uso se encerra. |
 
 ## Fluxo Alternativo 01 – Tratar e-mail não entregue
 
 | Ator (funcionário) | Sistema |
 |---|---|
-| 1. No passo 1 do fluxo principal, consulta os e-mails que não puderam ser entregues (CSU05, CSU06 e CSU08). | |
-| | 2. Exibe cada e-mail com data, destinatário, assunto, protocolo e telefone de contato, e as opções reenviar e marcar como resolvido. |
-| 3. Reenvia o e-mail — depois de corrigir o endereço, se estava errado (CSU04, fluxo alternativo 03, ou correção na triagem) — ou, tendo avisado a pessoa por telefone, marca-o como resolvido. | |
+| 1. No passo 1 do fluxo principal, solicita os e-mails que não puderam ser entregues (CSU05, CSU06 e CSU08). | |
+| | 2. Apresenta cada e-mail com data, destinatário, assunto, protocolo e telefone de contato, e as opções reenviar e marcar como resolvido. |
+| 3. Reenvia o e-mail, depois de corrigir o endereço se estava errado (CSU04, fluxo alternativo 03, ou correção na triagem), ou, tendo avisado a pessoa por telefone, marca-o como resolvido. | |
 | | 4. Reenvia para o endereço atual ou marca a falha como resolvida, e registra a conta e a data. O caso de uso se encerra. |
 
 ## Pós-condições
 
 - **Fluxo principal:** O funcionário consultou o histórico de ações; nada foi alterado.
 - **Fluxo Alternativo 01 – Tratar e-mail não entregue:** O e-mail foi reenviado ou a falha consta como resolvida.
+

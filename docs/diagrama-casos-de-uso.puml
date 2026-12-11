@@ -1,10 +1,11 @@
 @startuml casos-de-uso
-' SAGE — Diagrama de casos de uso (CSU01 a CSU15), revisão de 2026-11-11.
+' SAGE — Diagrama de casos de uso (CSU01 a CSU16), revisão de 2026-12-10.
 ' Um só diagrama, com o sistema em duas áreas lado a lado:
 '   atores do Portal | Portal Público | Funcionário | Painel Administrativo | Titular
 ' O Funcionário fica entre as duas áreas, para se ligar às duas sem que nenhuma
-' linha atravesse a outra. Os casos de uso com triagem ou conferência (CSU01, 05,
-' 06 e 08) ficam no Portal, onde começam, e se ligam também ao Funcionário.
+' linha atravesse a outra. Os casos de uso com triagem (CSU05, 06 e 08) ficam no
+' Portal, onde começam, e se ligam também ao Funcionário. A conferência da doação
+' saiu do CSU01 e virou o CSU16, no Painel (correção do orientador, 2026-12-10).
 ' O Visitante consulta no Portal, sem login, o que é mantido no Painel; isso está
 ' na legenda, e não em linhas, para o diagrama não ficar poluído.
 left to right direction
@@ -47,6 +48,7 @@ rectangle "SAGE — Painel Administrativo" as Painel #F7F0F5 {
   usecase "CSU13\nManter Aviso\nde Privacidade" as UC13
   usecase "CSU14\nManter\nConfigurações" as UC14
   usecase "CSU15\nConsultar\nAuditoria" as UC15
+  usecase "CSU16\nConferir Doação" as UC16
 }
 
 legend bottom
@@ -63,8 +65,7 @@ Visitante -- UC10
 Solicitante -- UC08
 Associado -- UC09
 
-' Triagem e conferência do que chega pelo Portal
-UC01 -- Funcionario
+' Triagem do que chega pelo Portal
 UC05 -- Funcionario
 UC06 -- Funcionario
 UC08 -- Funcionario
@@ -79,5 +80,6 @@ Funcionario -- UC12
 Funcionario -- UC13
 Funcionario -- UC14
 Funcionario -- UC15
+Funcionario -- UC16
 UC04 -- Titular
 @enduml

@@ -840,10 +840,11 @@ Passo a passo de comandos e validação em
   pedido do próprio orientador. Os fontes já estão atualizados
   (`docs/der-sage.drawio`, os dois `.drawio` de classes, o dicionário de
   dados e o `db/criar-banco.sql`), e o `docs/sagedb.dbml` traz o esquema
-  para o dbdiagram.io. **Pendente: exportar os PNGs** (`docs/DER SAGE.png`,
-  `docs/diagrama-classes-dominio.png`, `docs/diagrama-classes-projeto.png`
-  pelo draw.io, e o `docs/Sagedb_bachman2.png` colando o `.dbml` no
-  dbdiagram.io).
+  para o dbdiagram.io. Os PNGs do DER e das classes foram exportados em
+  2026-12-12 (`docs/DER SAGE.png`, `docs/diagrama-classes-dominio.png`,
+  `docs/diagrama-classes-projeto.png`; os módulos em
+  `docs/diagramas-modulos/`). **Pendente: o `docs/Sagedb_bachman2.png`**,
+  colando o `.dbml` no dbdiagram.io.
   **Depois do merge:** `npm run migrate` na `dev` e
   `npm run migrate -- --producao` na `main` **logo depois do deploy**. A
   migração apaga as colunas antigas: até ela rodar, o site novo dá erro nas

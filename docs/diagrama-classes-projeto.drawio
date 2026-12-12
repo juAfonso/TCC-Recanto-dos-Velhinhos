@@ -741,12 +741,12 @@
     </mxGraphModel>
   </diagram>
   <diagram id="mod1" name="Módulo 1 — Pessoas e acesso">
-    <mxGraphModel dx="0" dy="0" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1040" pageHeight="1100" background="#FFFFFF" math="0" shadow="0">
+    <mxGraphModel dx="0" dy="0" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="951" pageHeight="1100" background="#FFFFFF" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="m1_titulo" parent="1" vertex="1" value="SAGE — Diagrama de Classes de Projeto · Módulo 1: Pessoas e acesso" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;">
-          <mxGeometry x="40" y="40" width="900" height="30" as="geometry" />
+          <mxGeometry x="40" y="40" width="811" height="30" as="geometry" />
         </mxCell>
         <mxCell id="m1_pessoa" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#F4D9FF;strokeColor=#9167C5;fontColor=#000000;swimlaneFillColor=#FFFFFF;" value="&lt;span style=&quot;font-weight:normal&quot;&gt;«entity»&lt;/span&gt;&lt;br&gt;pessoa" vertex="1">
           <mxGeometry height="295" width="378" x="40" y="110" as="geometry" />
@@ -852,10 +852,10 @@
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="m2_titulo" parent="1" vertex="1" value="SAGE — Diagrama de Classes de Projeto · Módulo 2: Candidaturas e triagem" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;">
-          <mxGeometry x="40" y="40" width="900" height="30" as="geometry" />
+          <mxGeometry x="40" y="40" width="912" height="30" as="geometry" />
         </mxCell>
         <mxCell id="m2_legenda" parent="1" vertex="1" value="Caixas cinza tracejadas: entidades de outro módulo, mostradas só para indicar a ligação." style="text;html=1;align=left;verticalAlign=middle;fontSize=12;">
-          <mxGeometry x="40" y="72" width="900" height="22" as="geometry" />
+          <mxGeometry x="40" y="72" width="912" height="22" as="geometry" />
         </mxCell>
         <mxCell id="m2_pessoa" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=56;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#F2F2F2;strokeColor=#808080;fontColor=#000000;swimlaneFillColor=#F2F2F2;dashed=1;fontColor=#404040;" value="&lt;span style=&quot;font-weight:normal&quot;&gt;«entity»&lt;/span&gt;&lt;br&gt;pessoa&lt;br&gt;&lt;span style=&quot;font-weight:normal;font-size:10px&quot;&gt;(ver módulo 1)&lt;/span&gt;" vertex="1">
           <mxGeometry height="56" width="378" x="43" y="110" as="geometry" />
@@ -992,10 +992,10 @@
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="m3_titulo" parent="1" vertex="1" value="SAGE — Diagrama de Classes de Projeto · Módulo 3: Doação" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;">
-          <mxGeometry x="40" y="40" width="900" height="30" as="geometry" />
+          <mxGeometry x="40" y="40" width="906" height="30" as="geometry" />
         </mxCell>
         <mxCell id="m3_legenda" parent="1" vertex="1" value="Caixas cinza tracejadas: entidades de outro módulo, mostradas só para indicar a ligação." style="text;html=1;align=left;verticalAlign=middle;fontSize=12;">
-          <mxGeometry x="40" y="72" width="900" height="22" as="geometry" />
+          <mxGeometry x="40" y="72" width="906" height="22" as="geometry" />
         </mxCell>
         <mxCell id="m3_pessoa" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=56;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#F2F2F2;strokeColor=#808080;fontColor=#000000;swimlaneFillColor=#F2F2F2;dashed=1;fontColor=#404040;" value="&lt;span style=&quot;font-weight:normal&quot;&gt;«entity»&lt;/span&gt;&lt;br&gt;pessoa&lt;br&gt;&lt;span style=&quot;font-weight:normal;font-size:10px&quot;&gt;(ver módulo 1)&lt;/span&gt;" vertex="1">
           <mxGeometry height="56" width="378" x="40" y="191" as="geometry" />
@@ -1068,10 +1068,10 @@
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="m4_titulo" parent="1" vertex="1" value="SAGE — Diagrama de Classes de Projeto · Módulo 4: Privacidade (LGPD)" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;">
-          <mxGeometry x="40" y="40" width="900" height="30" as="geometry" />
+          <mxGeometry x="40" y="40" width="912" height="30" as="geometry" />
         </mxCell>
         <mxCell id="m4_legenda" parent="1" vertex="1" value="Caixas cinza tracejadas: entidades de outro módulo, mostradas só para indicar a ligação." style="text;html=1;align=left;verticalAlign=middle;fontSize=12;">
-          <mxGeometry x="40" y="72" width="900" height="22" as="geometry" />
+          <mxGeometry x="40" y="72" width="912" height="22" as="geometry" />
         </mxCell>
         <mxCell id="m4_aviso" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#F4D9FF;strokeColor=#9167C5;fontColor=#000000;swimlaneFillColor=#FFFFFF;" value="&lt;span style=&quot;font-weight:normal&quot;&gt;«entity»&lt;/span&gt;&lt;br&gt;aviso_privacidade" vertex="1">
           <mxGeometry height="143" width="384" x="40" y="110" as="geometry" />
@@ -1208,10 +1208,10 @@
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="m5_titulo" parent="1" vertex="1" value="SAGE — Diagrama de Classes de Projeto · Módulo 5: Solicitações, eventos e campanhas" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;">
-          <mxGeometry x="40" y="40" width="900" height="30" as="geometry" />
+          <mxGeometry x="40" y="40" width="906" height="30" as="geometry" />
         </mxCell>
         <mxCell id="m5_legenda" parent="1" vertex="1" value="Caixas cinza tracejadas: entidades de outro módulo, mostradas só para indicar a ligação." style="text;html=1;align=left;verticalAlign=middle;fontSize=12;">
-          <mxGeometry x="40" y="72" width="900" height="22" as="geometry" />
+          <mxGeometry x="40" y="72" width="906" height="22" as="geometry" />
         </mxCell>
         <mxCell id="m5_solicitacao" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#F4D9FF;strokeColor=#9167C5;fontColor=#000000;swimlaneFillColor=#FFFFFF;" value="&lt;span style=&quot;font-weight:normal&quot;&gt;«entity»&lt;/span&gt;&lt;br&gt;solicitacao_externa" vertex="1">
           <mxGeometry height="323" width="308" x="75" y="110" as="geometry" />
@@ -1343,10 +1343,10 @@
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="m6_titulo" parent="1" vertex="1" value="SAGE — Diagrama de Classes de Projeto · Módulo 6: Divulgação" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;">
-          <mxGeometry x="40" y="40" width="900" height="30" as="geometry" />
+          <mxGeometry x="40" y="40" width="918" height="30" as="geometry" />
         </mxCell>
         <mxCell id="m6_legenda" parent="1" vertex="1" value="Caixas cinza tracejadas: entidades de outro módulo, mostradas só para indicar a ligação." style="text;html=1;align=left;verticalAlign=middle;fontSize=12;">
-          <mxGeometry x="40" y="72" width="900" height="22" as="geometry" />
+          <mxGeometry x="40" y="72" width="918" height="22" as="geometry" />
         </mxCell>
         <mxCell id="m6_conteudo" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#F4D9FF;strokeColor=#9167C5;fontColor=#000000;swimlaneFillColor=#FFFFFF;" value="&lt;span style=&quot;font-weight:normal&quot;&gt;«entity»&lt;/span&gt;&lt;br&gt;conteudo_institucional" vertex="1">
           <mxGeometry height="158" width="384" x="40" y="118" as="geometry" />
@@ -1470,10 +1470,10 @@
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="m7_titulo" parent="1" vertex="1" value="SAGE — Diagrama de Classes de Projeto · Módulo 7: Sistema" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;">
-          <mxGeometry x="40" y="40" width="900" height="30" as="geometry" />
+          <mxGeometry x="40" y="40" width="912" height="30" as="geometry" />
         </mxCell>
         <mxCell id="m7_legenda" parent="1" vertex="1" value="Caixas cinza tracejadas: entidades de outro módulo, mostradas só para indicar a ligação." style="text;html=1;align=left;verticalAlign=middle;fontSize=12;">
-          <mxGeometry x="40" y="72" width="900" height="22" as="geometry" />
+          <mxGeometry x="40" y="72" width="912" height="22" as="geometry" />
         </mxCell>
         <mxCell id="m7_pessoa" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=56;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#F2F2F2;strokeColor=#808080;fontColor=#000000;swimlaneFillColor=#F2F2F2;dashed=1;fontColor=#404040;" value="&lt;span style=&quot;font-weight:normal&quot;&gt;«entity»&lt;/span&gt;&lt;br&gt;pessoa&lt;br&gt;&lt;span style=&quot;font-weight:normal;font-size:10px&quot;&gt;(ver módulo 1)&lt;/span&gt;" vertex="1">
           <mxGeometry height="56" width="378" x="40" y="110" as="geometry" />

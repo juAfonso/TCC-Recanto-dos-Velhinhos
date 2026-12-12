@@ -372,12 +372,12 @@
     </mxGraphModel>
   </diagram>
   <diagram id="mod1" name="Módulo 1 — Pessoas e acesso">
-    <mxGraphModel dx="0" dy="0" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1040" pageHeight="582" math="0" shadow="0">
+    <mxGraphModel dx="0" dy="0" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="840" pageHeight="582" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="m1_titulo" parent="1" vertex="1" value="SAGE — DER · Módulo 1: Pessoas e acesso" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;">
-          <mxGeometry x="40" y="40" width="900" height="30" as="geometry" />
+          <mxGeometry x="40" y="40" width="700" height="30" as="geometry" />
         </mxCell>
         <mxCell id="m1_pessoa" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F4D9FF;strokeColor=#C48AE8;fontSize=15;" value="pessoa" vertex="1">
           <mxGeometry height="60" width="190" x="40" y="118" as="geometry" />
@@ -453,15 +453,15 @@
     </mxGraphModel>
   </diagram>
   <diagram id="mod2" name="Módulo 2 — Candidaturas e triagem">
-    <mxGraphModel dx="0" dy="0" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1040" pageHeight="806" math="0" shadow="0">
+    <mxGraphModel dx="0" dy="0" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="970" pageHeight="806" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="m2_titulo" parent="1" vertex="1" value="SAGE — DER · Módulo 2: Candidaturas e triagem" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;">
-          <mxGeometry x="40" y="40" width="900" height="30" as="geometry" />
+          <mxGeometry x="40" y="40" width="830" height="30" as="geometry" />
         </mxCell>
         <mxCell id="m2_legenda" parent="1" vertex="1" value="Caixas cinza tracejadas: entidades de outro módulo, mostradas só para indicar a ligação." style="text;html=1;align=left;verticalAlign=middle;fontSize=12;">
-          <mxGeometry x="40" y="72" width="900" height="22" as="geometry" />
+          <mxGeometry x="40" y="72" width="830" height="22" as="geometry" />
         </mxCell>
         <mxCell id="m2_pessoa" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F2F2F2;strokeColor=#808080;fontSize=15;dashed=1;fontColor=#404040;" value="pessoa&lt;br&gt;&lt;span style=&quot;font-size:11px&quot;&gt;(ver módulo 1)&lt;/span&gt;" vertex="1">
           <mxGeometry height="60" width="230" x="340" y="110" as="geometry" />
@@ -512,15 +512,15 @@
     </mxGraphModel>
   </diagram>
   <diagram id="mod3" name="Módulo 3 — Doação">
-    <mxGraphModel dx="0" dy="0" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1040" pageHeight="436" math="0" shadow="0">
+    <mxGraphModel dx="0" dy="0" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="920" pageHeight="436" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="m3_titulo" parent="1" vertex="1" value="SAGE — DER · Módulo 3: Doação" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;">
-          <mxGeometry x="40" y="40" width="900" height="30" as="geometry" />
+          <mxGeometry x="40" y="40" width="780" height="30" as="geometry" />
         </mxCell>
         <mxCell id="m3_legenda" parent="1" vertex="1" value="Caixas cinza tracejadas: entidades de outro módulo, mostradas só para indicar a ligação." style="text;html=1;align=left;verticalAlign=middle;fontSize=12;">
-          <mxGeometry x="40" y="72" width="900" height="22" as="geometry" />
+          <mxGeometry x="40" y="72" width="780" height="22" as="geometry" />
         </mxCell>
         <mxCell id="m3_pessoa" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F2F2F2;strokeColor=#808080;fontSize=15;dashed=1;fontColor=#404040;" value="pessoa&lt;br&gt;&lt;span style=&quot;font-size:11px&quot;&gt;(ver módulo 1)&lt;/span&gt;" vertex="1">
           <mxGeometry height="60" width="230" x="40" y="118" as="geometry" />
@@ -554,15 +554,15 @@
     </mxGraphModel>
   </diagram>
   <diagram id="mod4" name="Módulo 4 — Privacidade (LGPD)">
-    <mxGraphModel dx="0" dy="0" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1040" pageHeight="938" math="0" shadow="0">
+    <mxGraphModel dx="0" dy="0" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="950" pageHeight="938" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="m4_titulo" parent="1" vertex="1" value="SAGE — DER · Módulo 4: Privacidade (LGPD)" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;">
-          <mxGeometry x="40" y="40" width="900" height="30" as="geometry" />
+          <mxGeometry x="40" y="40" width="810" height="30" as="geometry" />
         </mxCell>
         <mxCell id="m4_legenda" parent="1" vertex="1" value="Caixas cinza tracejadas: entidades de outro módulo, mostradas só para indicar a ligação." style="text;html=1;align=left;verticalAlign=middle;fontSize=12;">
-          <mxGeometry x="40" y="72" width="900" height="22" as="geometry" />
+          <mxGeometry x="40" y="72" width="810" height="22" as="geometry" />
         </mxCell>
         <mxCell id="m4_pessoa" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F2F2F2;strokeColor=#808080;fontSize=15;dashed=1;fontColor=#404040;" value="pessoa&lt;br&gt;&lt;span style=&quot;font-size:11px&quot;&gt;(ver módulo 1)&lt;/span&gt;" vertex="1">
           <mxGeometry height="60" width="230" x="40" y="110" as="geometry" />
@@ -691,12 +691,12 @@
     </mxGraphModel>
   </diagram>
   <diagram id="mod5" name="Módulo 5 — Solicitações, eventos e campanhas">
-    <mxGraphModel dx="0" dy="0" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1040" pageHeight="582" math="0" shadow="0">
+    <mxGraphModel dx="0" dy="0" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="830" pageHeight="582" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="m5_titulo" parent="1" vertex="1" value="SAGE — DER · Módulo 5: Solicitações, eventos e campanhas" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;">
-          <mxGeometry x="40" y="40" width="900" height="30" as="geometry" />
+          <mxGeometry x="40" y="40" width="690" height="30" as="geometry" />
         </mxCell>
         <mxCell id="m5_solicitacao" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F4D9FF;strokeColor=#C48AE8;fontSize=15;" value="solicitacao_externa" vertex="1">
           <mxGeometry height="60" width="220" x="40" y="118" as="geometry" />
@@ -771,12 +771,12 @@
     </mxGraphModel>
   </diagram>
   <diagram id="mod6" name="Módulo 6 — Divulgação">
-    <mxGraphModel dx="0" dy="0" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1040" pageHeight="436" math="0" shadow="0">
+    <mxGraphModel dx="0" dy="0" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="960" pageHeight="436" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="m6_titulo" parent="1" vertex="1" value="SAGE — DER · Módulo 6: Divulgação" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;">
-          <mxGeometry x="40" y="40" width="900" height="30" as="geometry" />
+          <mxGeometry x="40" y="40" width="820" height="30" as="geometry" />
         </mxCell>
         <mxCell id="m6_conteudo" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F4D9FF;strokeColor=#C48AE8;fontSize=15;" value="conteudo_institucional" vertex="1">
           <mxGeometry height="60" width="250" x="40" y="118" as="geometry" />

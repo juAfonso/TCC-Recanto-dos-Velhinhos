@@ -184,11 +184,14 @@ def gerar(pag, modulos, gx, gy0, margem=40):
             y_pe += alt_faixa
 
         titulo = {'der': 'DER', 'dominio': 'Diagrama de Classes de Domínio', 'projeto': 'Diagrama de Classes de Projeto'}[pag.tipo]
-        celulas.insert(0, _texto(pref + 'titulo', f'SAGE — {titulo} · Módulo {num}: {NOME[num]}', margem, margem, 900, 30, 18, negrito=True))
+        # Título e legenda na largura do desenho, para o PNG não sobrar em branco à direita.
+        nome_titulo = f'SAGE — {titulo} · Módulo {num}: {NOME[num]}'
+        larg_texto = max(largura_total, len(nome_titulo) * 10.5)
+        celulas.insert(0, _texto(pref + 'titulo', nome_titulo, margem, margem, int(larg_texto), 30, 18, negrito=True))
         if any(p[4] for p in pos.values()):
             celulas.insert(1, _texto(pref + 'legenda', 'Caixas cinza tracejadas: entidades de outro módulo, mostradas só para indicar a ligação.',
-                                     margem, margem + 32, 900, 22, 12))
-        larg_pag = int(margem * 2 + max(largura_total, 900) + 60)
+                                     margem, margem + 32, int(larg_texto), 22, 12))
+        larg_pag = int(margem * 2 + larg_texto + 60)
         alt_pag = int(y_pe + margem)
         paginas.append((num, larg_pag, alt_pag, celulas))
     return paginas

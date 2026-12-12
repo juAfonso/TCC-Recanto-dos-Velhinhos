@@ -44,13 +44,13 @@ export const GET = rota(async (request) => {
   // Mal formado consulta uma tabela com um código que não existe: mesmo caminho, mesmo tempo.
   const { tabela, tipo } = TABELAS[valido ? protocolo.slice(0, 3) : 'VOL'];
   const [achado] = await sql.query(
-    `SELECT status, criado_em FROM ${tabela} WHERE protocolo = $1`, [valido ? protocolo : 'VOL-INVALIDO00']);
+    `SELECT status, enviado_em FROM ${tabela} WHERE protocolo = $1`, [valido ? protocolo : 'VOL-INVALIDO00']);
   if (!achado) falhar(404, 'NAO_ENCONTRADO', NAO_ENCONTRADO);
 
   return json({
     tipo,
     status: achado.status,
     rotuloStatus: ROTULOS[achado.status] ?? achado.status,
-    data: hojeBrasilia(new Date(achado.criado_em)),
+    data: hojeBrasilia(new Date(achado.enviado_em)),
   });
 });

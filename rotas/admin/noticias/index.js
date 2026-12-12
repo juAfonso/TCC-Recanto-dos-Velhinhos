@@ -11,18 +11,20 @@ import { registrarAuditoria } from '../../_lib/auditoria.js';
 import { validarArquivo, salvarArquivo, removerArquivo } from '../../_lib/blob.js';
 import { validarNoticia, validarAlt, campoTexto, campoArquivo } from '../../_lib/conteudo.js';
 import { json, lerFormulario, rota } from '../../_lib/http.js';
+import { autoria } from '../../_lib/log.js';
 
-export function paraTela(n) {
+// `log` é o que autoria() achou para a notícia: quem publicou e quem editou por último.
+export function paraTela(n, log = {}) {
   return {
     id: n.id,
     titulo: n.titulo,
     corpo: n.corpo,
     status: n.status,
     imagem: n.imagem_url ? { url: n.imagem_url, alt: n.imagem_alt } : null,
-    criadoPor: n.criado_por,
-    criadoEm: n.criado_em,
-    atualizadoPor: n.atualizado_por,
-    atualizadoEm: n.atualizado_em,
+    criadoPor: log.criadoPor ?? null,
+    criadoEm: n.publicado_em,
+    atualizadoPor: log.atualizadoPor ?? null,
+    atualizadoEm: log.atualizadoEm ?? null,
     statusAlteradoPor: n.status_alterado_por,
     statusAlteradoEm: n.status_alterado_em,
   };
@@ -34,8 +36,9 @@ export const GET = rota(async (request) => {
     SELECT n.*, a.blob_url AS imagem_url
     FROM noticia n
     LEFT JOIN arquivo a ON a.id = n.imagem_arquivo_id AND a.removido_em IS NULL
-    ORDER BY n.criado_em DESC`;
-  return json({ noticias: noticias.map(paraTela) });
+    ORDER BY n.publicado_em DESC`;
+  const log = await autoria('noticia', noticias.map((n) => n.id));
+  return json({ noticias: noticias.map((n) => paraTela(n, log.get(n.id))) });
 });
 
 export const POST = rota(async (request) => {
@@ -52,8 +55,8 @@ export const POST = rota(async (request) => {
 
   const noticia = await transacao(async (tx) => {
     const [nova] = await tx.query(
-      `INSERT INTO noticia (titulo, corpo, imagem_arquivo_id, imagem_alt, criado_por, status_alterado_por, status_alterado_em)
-       VALUES ($1, $2, $3, $4, $5, $5, now()) RETURNING id`,
+      `INSERT INTO noticia (titulo, corpo, imagem_arquivo_id, imagem_alt, status_alterado_por, status_alterado_em)
+       VALUES ($1, $2, $3, $4, $5, now()) RETURNING id`,
       [dados.titulo, dados.corpo, imagem?.id ?? null, alt, conta.identificador]);
     await registrarAuditoria({
       autorTipo: 'conta_institucional', autorId: conta.id, acao: 'noticia.publicar',

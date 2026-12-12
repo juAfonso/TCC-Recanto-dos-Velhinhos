@@ -7,6 +7,7 @@ import { exigirAdmin } from '../../_lib/acesso.js';
 import { registrarAuditoria } from '../../_lib/auditoria.js';
 import { json, lerJson, rota } from '../../_lib/http.js';
 import { validarItem } from '../../_lib/itens.js';
+import { autoria } from '../../_lib/log.js';
 
 export const GET = rota(async (request) => {
   await exigirAdmin(request);
@@ -15,7 +16,7 @@ export const GET = rota(async (request) => {
 
   const itens = await sql`
     SELECT id, nome, quantidade, unidade, prioridade, status, quantidade_atualizada_em,
-           atualizado_por, atualizado_em, baixa_por, baixa_em,
+           baixa_por, baixa_em,
            (status = 'ativo' AND quantidade_atualizada_em < now() - make_interval(days => ${Number(dias)})) AS sem_atualizacao
     FROM item_necessario
     WHERE ${busca} = '' OR nome ILIKE ${'%' + busca.replace(/[%_\\]/g, '\\$&') + '%'}
@@ -24,6 +25,7 @@ export const GET = rota(async (request) => {
              nome
     LIMIT 500`;
 
+  const log = await autoria('item_necessario', itens.map((i) => i.id));
   return json({
     diasSemAtualizacao: Number(dias),
     itens: itens.map((i) => ({
@@ -35,8 +37,8 @@ export const GET = rota(async (request) => {
       status: i.status,
       quantidadeAtualizadaEm: i.quantidade_atualizada_em,
       semAtualizacao: i.sem_atualizacao,
-      atualizadoPor: i.atualizado_por,
-      atualizadoEm: i.atualizado_em,
+      atualizadoPor: log.get(i.id)?.atualizadoPor ?? null,
+      atualizadoEm: log.get(i.id)?.atualizadoEm ?? null,
       baixaPor: i.baixa_por,
       baixaEm: i.baixa_em,
     })),
@@ -47,8 +49,8 @@ export const POST = rota(async (request) => {
   const { conta } = await exigirAdmin(request);
   const item = validarItem(await lerJson(request));
   const [novo] = await sql`
-    INSERT INTO item_necessario (nome, quantidade, unidade, prioridade, criado_por)
-    VALUES (${item.nome}, ${item.quantidade}, ${item.unidade}, ${item.prioridade}, ${conta.identificador})
+    INSERT INTO item_necessario (nome, quantidade, unidade, prioridade)
+    VALUES (${item.nome}, ${item.quantidade}, ${item.unidade}, ${item.prioridade})
     RETURNING id`;
   await registrarAuditoria({
     autorTipo: 'conta_institucional', autorId: conta.id,

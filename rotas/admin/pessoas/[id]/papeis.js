@@ -22,7 +22,6 @@ export const POST = rota(async (request) => {
   const { conta } = await exigirAdmin(request);
   const id = idDaRota(request);
   const corpo = await lerJson(request);
-  const autor = conta.identificador;
   const tipo = corpo.tipo;
 
   if (tipo === 'doador_associado') {
@@ -51,8 +50,8 @@ export const POST = rota(async (request) => {
           'Esta pessoa é voluntária. Funcionário e voluntário não podem ser a mesma pessoa ao mesmo tempo: ao continuar, o papel de voluntário é encerrado (o histórico fica guardado).',
           null, null, { confirmarAviso: true });
       }
-      if (voluntarioAtivo) await encerrarPapel(tx, id, 'voluntario', autor);
-      await adicionarPapel(tx, id, 'funcionario', null, autor);
+      if (voluntarioAtivo) await encerrarPapel(tx, id, 'voluntario');
+      await adicionarPapel(tx, id, 'funcionario', null);
       await registrarAuditoria({
         autorTipo: 'conta_institucional', autorId: conta.id, acao: 'pessoa.adicionar_papel',
         entidadeTipo: 'pessoa', entidadeId: id, detalhe: { papel: 'funcionario', voluntarioEncerrado: voluntarioAtivo },
@@ -73,7 +72,7 @@ export const POST = rota(async (request) => {
     }
     // Os dados do termo de adesão digitados pela equipe atualizam a pessoa (com histórico).
     const dados = validarCadastro({ ...corpo, cpf: pessoa.cpf });
-    const r = await cadastrarVoluntarioPainel(tx, dados, autor, { pessoaId: id });
+    const r = await cadastrarVoluntarioPainel(tx, dados, conta, { pessoaId: id });
     await registrarAuditoria({
       autorTipo: 'conta_institucional', autorId: conta.id, acao: 'voluntario.cadastrar_painel',
       entidadeTipo: 'cand_voluntario', entidadeId: r.cadastroVoluntarioId, detalhe: { menorDeIdade: dados.menor_de_idade },

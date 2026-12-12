@@ -67,17 +67,17 @@ export const cookieDoSetCookie = (setCookie) => setCookie.split(';')[0];
 
 export async function criarConta({ identificador = 'conta-teste@exemplo.invalid', senha = 'senha-de-teste', ativo = true } = {}) {
   const [conta] = await sql`
-    INSERT INTO conta_institucional (identificador, senha_hash, ativo, criado_por)
-    VALUES (${identificador}, ${await gerarHash(senha)}, ${ativo}, 'teste') RETURNING id`;
+    INSERT INTO conta_institucional (identificador, senha_hash, ativo)
+    VALUES (${identificador}, ${await gerarHash(senha)}, ${ativo}) RETURNING id`;
   return { id: conta.id, identificador, senha, cookie: cookieDoSetCookie(criarCookie({ ctx: 'admin', id: conta.id })) };
 }
 
 export async function criarDoador({ cpf = '52998224725', email = 'doador-teste@exemplo.invalid', senha = 'senha-de-teste' } = {}) {
   const [pessoa] = await sql`
-    INSERT INTO pessoa (cpf, nome, email, senha_hash, senha_definida_em, criado_por)
-    VALUES (${cpf}, 'Doador de Teste', ${email}, ${await gerarHash(senha)}, now() - interval '1 minute', 'teste')
+    INSERT INTO pessoa (cpf, nome, email, senha_hash, senha_definida_em)
+    VALUES (${cpf}, 'Doador de Teste', ${email}, ${await gerarHash(senha)}, now() - interval '1 minute')
     RETURNING id`;
-  await sql`INSERT INTO papel (pessoa_id, tipo, criado_por) VALUES (${pessoa.id}, 'doador_associado', 'teste')`;
+  await sql`INSERT INTO papel (pessoa_id, tipo) VALUES (${pessoa.id}, 'doador_associado')`;
   return { id: pessoa.id, cookie: cookieDoSetCookie(criarCookie({ ctx: 'doador', id: pessoa.id })) };
 }
 

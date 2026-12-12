@@ -7,6 +7,7 @@
 import { sql } from '../../../_lib/db.js';
 import { exigirAdmin } from '../../../_lib/acesso.js';
 import { dataTexto } from '../../../_lib/datas.js';
+import { autoriaDe } from '../../../_lib/log.js';
 import { json, falhar, idDaRota, rota } from '../../../_lib/http.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -26,9 +27,10 @@ export const GET = rota(async (request) => {
     falhar(422, 'CAMPANHA_ATIVA', 'O relatório é só de campanha encerrada. Encerre a campanha antes de gerar o relatório.');
   }
 
+  const log = await autoriaDe('campanha', id);
   const recursos = await sql`
     SELECT id, tipo, descricao, quantidade_arrecadada, unidade, arrecadado_por, arrecadado_em
-    FROM recurso WHERE campanha_id = ${id} AND ativo ORDER BY criado_em`;
+    FROM recurso WHERE campanha_id = ${id} AND ativo ORDER BY tipo, descricao`;
 
   return json({
     emitidoEm: new Date().toISOString(),
@@ -38,7 +40,7 @@ export const GET = rota(async (request) => {
       meta: c.meta_valor === null ? null : Number(c.meta_valor),
       arrecadado: c.arrecadado_valor === null ? null : Number(c.arrecadado_valor),
       arrecadadoEm: c.arrecadado_em,
-      criadoPor: c.criado_por, criadoEm: c.criado_em,
+      criadoPor: log.criadoPor, criadoEm: log.criadoEm,
       encerradoPor: c.encerrado_por, encerradoEm: c.encerrado_em,
       origem: c.solicitacao_origem_id ? {
         protocolo: c.protocolo,

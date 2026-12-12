@@ -38,7 +38,7 @@ export const POST = rota(async (request) => {
        WHERE pessoa_id = $1 AND id <> $2 AND usado_em IS NULL AND invalidado_em IS NULL`,
       [link.pessoa_id, link.id]);
     await tx.query(
-      `UPDATE pessoa SET senha_hash = $2, senha_definida_em = now(), atualizado_por = 'doador', atualizado_em = now()
+      `UPDATE pessoa SET senha_hash = $2, senha_definida_em = now()
        WHERE id = $1`,
       [link.pessoa_id, hash]);
     await registrarAuditoria({

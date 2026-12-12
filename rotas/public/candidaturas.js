@@ -38,9 +38,9 @@ export const POST = rota(async (request) => {
 
   const candidatura = await transacao(async (tx) => {
     // Dados pessoais na `pessoa` do CPF, sem trocar o que ela já tem (2026-12-12).
-    const pessoa = await pessoaDaCandidatura(tx, dados, 'publico');
-    const colunas = ['pessoa_id', 'cargo', 'curriculo_arquivo_id', 'curriculo_texto', 'protocolo', 'criado_por'];
-    const valores = [pessoa.id, dados.cargo, curriculo?.id ?? null, dados.curriculo_texto, gerarProtocolo('CAN'), 'publico'];
+    const pessoa = await pessoaDaCandidatura(tx, dados);
+    const colunas = ['pessoa_id', 'cargo', 'curriculo_arquivo_id', 'curriculo_texto', 'protocolo'];
+    const valores = [pessoa.id, dados.cargo, curriculo?.id ?? null, dados.curriculo_texto, gerarProtocolo('CAN')];
     const [nova] = await tx.query(
       `INSERT INTO cand_funcionario (${colunas.join(', ')}) VALUES (${colunas.map((_, i) => `$${i + 1}`).join(', ')})
        RETURNING id, protocolo, status`, valores);

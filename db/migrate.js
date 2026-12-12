@@ -47,7 +47,7 @@ export async function aplicarMigracoes(url, { silencioso = false, producao = fal
     log(novas ? `${novas} migração(ões) aplicada(s).` : 'Nada a aplicar: o banco já está atualizado.');
     if (producao) {
       const { rows: [marca] } = await conexao.query(
-        `INSERT INTO configuracao (chave, valor, atualizado_por) VALUES ('ambiente', 'producao', 'sistema')
+        `INSERT INTO configuracao (chave, valor) VALUES ('ambiente', 'producao')
          ON CONFLICT (chave) DO UPDATE SET chave = EXCLUDED.chave RETURNING valor`);
       if (marca.valor !== 'producao') {
         throw new Error(`ATENÇÃO: este banco está marcado como "${marca.valor}", não como produção. Confira a DATABASE_URL_PRODUCAO.`);

@@ -7,6 +7,7 @@ import { exigirAdmin } from '../_lib/acesso.js';
 import { registrarAuditoria } from '../_lib/auditoria.js';
 import * as v from '../_lib/validacao.js';
 import { json, lerJson, falhar, rota } from '../_lib/http.js';
+import { ultimaAcao } from '../_lib/log.js';
 
 const CHAVES = {
   itemSemAtualizacaoDias: 'item_sem_atualizacao_dias',
@@ -22,12 +23,20 @@ function inteiro(valor, min, max, rotulo) {
 export const GET = rota(async (request) => {
   await exigirAdmin(request);
   const linhas = await sql`
-    SELECT chave, valor, atualizado_por, atualizado_em FROM configuracao WHERE chave = ANY(${Object.values(CHAVES)})`;
+    SELECT chave, valor FROM configuracao WHERE chave = ANY(${Object.values(CHAVES)})`;
   const por = Object.fromEntries(linhas.map((l) => [l.chave, l]));
+  // Quem alterou cada valor vem do log (2026-12-12). Linhas antigas do log não têm `chaves`:
+  // os prazos vinham em `prazos` e o contato só como `contatoAlterado`.
+  const ultimas = await Promise.all(Object.values(CHAVES).map((chave) => ultimaAcao('configuracao.alterar', {
+    filtro: `a.detalhe->'chaves' ? $2 OR a.detalhe->'prazos' @> jsonb_build_array(jsonb_build_object('chave', $2::text))
+             OR ($2 = 'contato_instituicao' AND a.detalhe->>'contatoAlterado' = 'true')`,
+    parametros: [chave],
+  })));
+  const log = Object.fromEntries(Object.values(CHAVES).map((chave, i) => [chave, ultimas[i]]));
   return json(Object.fromEntries(Object.entries(CHAVES).map(([campo, chave]) => [campo, {
     valor: por[chave]?.valor ?? '',
-    atualizadoPor: por[chave]?.atualizado_por ?? null,
-    atualizadoEm: por[chave]?.atualizado_em ?? null,
+    atualizadoPor: log[chave].por,
+    atualizadoEm: log[chave].em,
   }])));
 });
 
@@ -53,9 +62,9 @@ export const PUT = rota(async (request) => {
     const mudou = Object.entries(CHAVES).filter(([campo, chave]) => antes[chave] !== novos[campo]);
     for (const [campo, chave] of mudou) {
       await tx.query(
-        `INSERT INTO configuracao (chave, valor, atualizado_por) VALUES ($1, $2, $3)
-         ON CONFLICT (chave) DO UPDATE SET valor = EXCLUDED.valor, atualizado_por = EXCLUDED.atualizado_por, atualizado_em = now()`,
-        [chave, novos[campo], conta.identificador]);
+        `INSERT INTO configuracao (chave, valor) VALUES ($1, $2)
+         ON CONFLICT (chave) DO UPDATE SET valor = EXCLUDED.valor`,
+        [chave, novos[campo]]);
     }
     if (mudou.length) {
       // Prazos vão com o valor anterior; o contato, só como "alterado".
@@ -63,7 +72,10 @@ export const PUT = rota(async (request) => {
         .map(([campo, chave]) => ({ chave, de: antes[chave] ?? null, para: novos[campo] }));
       await registrarAuditoria({
         autorTipo: 'conta_institucional', autorId: conta.id, acao: 'configuracao.alterar',
-        detalhe: { prazos, contatoAlterado: mudou.some(([campo]) => campo === 'contatoInstituicao') },
+        detalhe: {
+          prazos, contatoAlterado: mudou.some(([campo]) => campo === 'contatoInstituicao'),
+          chaves: mudou.map(([, chave]) => chave),
+        },
       }, tx);
     }
     return mudou.map(([campo]) => campo);

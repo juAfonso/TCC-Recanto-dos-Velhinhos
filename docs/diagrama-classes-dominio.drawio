@@ -28,13 +28,13 @@
         <mxCell id="candidatura" parent="1" style="swimlane;fontStyle=3;align=center;verticalAlign=top;startSize=26;html=1;whiteSpace=wrap;collapsible=0;fontSize=12;fillColor=#e1d5e7;strokeColor=#9673a6;" value="candidatura" vertex="1">
           <mxGeometry height="134" width="397" x="1071" y="253" as="geometry" />
         </mxCell>
-        <mxCell id="candidatura_a" parent="candidatura" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;fontSize=12;" value="protocolo: Texto {único}&lt;br&gt;motivo_rejeicao: Texto [0..1] {≤ 500}&lt;br&gt;criado_em: DataHora&lt;br&gt;concluido_em: DataHora [0..1]&lt;br&gt;anonimizado_em: DataHora [0..1]" vertex="1">
+        <mxCell id="candidatura_a" parent="candidatura" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;fontSize=12;" value="protocolo: Texto {único}&lt;br&gt;motivo_rejeicao: Texto [0..1] {≤ 500}&lt;br&gt;enviado_em: DataHora&lt;br&gt;concluido_em: DataHora [0..1]&lt;br&gt;anonimizado_em: DataHora [0..1]" vertex="1">
           <mxGeometry height="108" width="397" y="26" as="geometry" />
         </mxCell>
         <mxCell id="solicitacao" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;html=1;whiteSpace=wrap;collapsible=0;fontSize=12;fillColor=#e1d5e7;strokeColor=#9673a6;" value="solicitacao_externa" vertex="1">
           <mxGeometry height="308" width="323" x="1564" y="253" as="geometry" />
         </mxCell>
-        <mxCell id="solicitacao_a" parent="solicitacao" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;fontSize=12;" value="protocolo: Texto {único}&lt;br&gt;tipo: tipo_iniciativa&lt;br&gt;nome_contato: Texto&lt;br&gt;email: Texto [0..1]&lt;br&gt;telefone: Texto [0..1]&lt;br&gt;nome_iniciativa: Texto&lt;br&gt;objetivo: Texto&lt;br&gt;data_pretendida: Data [0..1]&lt;br&gt;periodo_inicio: Data [0..1]&lt;br&gt;periodo_fim: Data [0..1]&lt;br&gt;itens_arrecadar: Texto [0..*] {só campanha}&lt;br&gt;recursos_esperados: Texto [0..1]&lt;br&gt;status: status_solicitacao&lt;br&gt;motivo_rejeicao: Texto [0..1]&lt;br&gt;criado_em: DataHora&lt;br&gt;anonimizado_em: DataHora [0..1]" vertex="1">
+        <mxCell id="solicitacao_a" parent="solicitacao" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;fontSize=12;" value="protocolo: Texto {único}&lt;br&gt;tipo: tipo_iniciativa&lt;br&gt;nome_contato: Texto&lt;br&gt;email: Texto [0..1]&lt;br&gt;telefone: Texto [0..1]&lt;br&gt;nome_iniciativa: Texto&lt;br&gt;objetivo: Texto&lt;br&gt;data_pretendida: Data [0..1]&lt;br&gt;periodo_inicio: Data [0..1]&lt;br&gt;periodo_fim: Data [0..1]&lt;br&gt;itens_arrecadar: Texto [0..*] {só campanha}&lt;br&gt;recursos_esperados: Texto [0..1]&lt;br&gt;status: status_solicitacao&lt;br&gt;motivo_rejeicao: Texto [0..1]&lt;br&gt;enviado_em: DataHora&lt;br&gt;anonimizado_em: DataHora [0..1]" vertex="1">
           <mxGeometry height="282" width="323" y="26" as="geometry" />
         </mxCell>
         <mxCell id="anonimizacao" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;html=1;whiteSpace=wrap;collapsible=0;fontSize=12;fillColor=#e1d5e7;strokeColor=#9673a6;" value="anonimizacao" vertex="1">
@@ -100,7 +100,7 @@
         <mxCell id="noticia" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;html=1;whiteSpace=wrap;collapsible=0;fontSize=12;fillColor=#e1d5e7;strokeColor=#9673a6;" value="noticia" vertex="1">
           <mxGeometry height="138" width="397" x="1071" y="823" as="geometry" />
         </mxCell>
-        <mxCell id="noticia_a" parent="noticia" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;fontSize=12;" value="titulo: Texto&lt;br&gt;corpo: Texto&lt;br&gt;imagem_arquivo: Imagem [0..1]&lt;br&gt;imagem_alt: Texto [0..1]&lt;br&gt;status: status_noticia&lt;br&gt;criado_em: DataHora" vertex="1">
+        <mxCell id="noticia_a" parent="noticia" style="text;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;whiteSpace=wrap;fontSize=12;" value="titulo: Texto&lt;br&gt;corpo: Texto&lt;br&gt;imagem_arquivo: Imagem [0..1]&lt;br&gt;imagem_alt: Texto [0..1]&lt;br&gt;status: status_noticia&lt;br&gt;publicado_em: DataHora" vertex="1">
           <mxGeometry height="112" width="397" y="26" as="geometry" />
         </mxCell>
         <mxCell id="evento" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;html=1;whiteSpace=wrap;collapsible=0;fontSize=12;fillColor=#e1d5e7;strokeColor=#9673a6;" value="evento" vertex="1">

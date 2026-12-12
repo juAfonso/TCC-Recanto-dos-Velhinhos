@@ -8,6 +8,7 @@ import { exigirAdmin } from '../_lib/acesso.js';
 import { registrarAuditoria } from '../_lib/auditoria.js';
 import * as v from '../_lib/validacao.js';
 import { json, lerJson, falhar, rota } from '../_lib/http.js';
+import { autoriaDe } from '../_lib/log.js';
 
 const TIPOS = new Set(['cnpj', 'cpf', 'email', 'telefone', 'aleatoria']);
 const ALEATORIA = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -31,15 +32,17 @@ function normalizar(tipo, chave) {
 export const GET = rota(async (request) => {
   await exigirAdmin(request);
   const [chave] = await sql`
-    SELECT chave, tipo_chave, nome_recebedor, cidade, atualizado_por, atualizado_em
+    SELECT id, chave, tipo_chave, nome_recebedor, cidade
     FROM chave_pix_institucional WHERE ativa LIMIT 1`;
+  // A chave ativa é sempre uma linha nova: quem a cadastrou é quem fez a última atualização.
+  const log = chave ? await autoriaDe('chave_pix_institucional', chave.id) : null;
   return json(chave ? {
     chave: chave.chave,
     tipoChave: chave.tipo_chave,
     nomeRecebedor: chave.nome_recebedor,
     cidade: chave.cidade,
-    atualizadoPor: chave.atualizado_por,
-    atualizadoEm: chave.atualizado_em,
+    atualizadoPor: log.criadoPor,
+    atualizadoEm: log.criadoEm,
   } : null);
 });
 
@@ -66,15 +69,14 @@ export const PUT = rota(async (request) => {
 
   await transacao(async (tx) => {
     await tx.query(
-      `UPDATE chave_pix_institucional SET ativa = false, atualizado_por = $1, atualizado_em = now() WHERE ativa`,
-      [conta.identificador]);
-    await tx.query(
-      `INSERT INTO chave_pix_institucional (chave, tipo_chave, nome_recebedor, cidade, criado_por, atualizado_por)
-       VALUES ($1, $2, $3, $4, $5, $5)`,
-      [normalizar(tipo, chave), tipo, nome, cidade, conta.identificador]);
+      `UPDATE chave_pix_institucional SET ativa = false WHERE ativa`);
+    const [nova] = await tx.query(
+      `INSERT INTO chave_pix_institucional (chave, tipo_chave, nome_recebedor, cidade)
+       VALUES ($1, $2, $3, $4) RETURNING id`,
+      [normalizar(tipo, chave), tipo, nome, cidade]);
     await registrarAuditoria({
       autorTipo: 'conta_institucional', autorId: conta.id,
-      acao: 'pix.atualizar', entidadeTipo: 'chave_pix_institucional',
+      acao: 'pix.atualizar', entidadeTipo: 'chave_pix_institucional', entidadeId: nova.id,
       detalhe: { tipoChave: tipo },
     }, tx);
   });

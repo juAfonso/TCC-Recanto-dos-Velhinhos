@@ -15,8 +15,8 @@ export const POST = rota(async (request) => {
   const avisoVersao = await validarAceite(corpo.consentimento);
 
   const solicitacao = await transacao(async (tx) => {
-    const colunas = [...CAMPOS, 'protocolo', 'criado_por'];
-    const valores = [...CAMPOS.map((c) => dados[c]), gerarProtocolo('SOL'), 'publico'];
+    const colunas = [...CAMPOS, 'protocolo'];
+    const valores = [...CAMPOS.map((c) => dados[c]), gerarProtocolo('SOL')];
     const [nova] = await tx.query(
       `INSERT INTO solicitacao_externa (${colunas.join(', ')}) VALUES (${colunas.map((_, i) => `$${i + 1}`).join(', ')})
        RETURNING id, protocolo, status`, valores);

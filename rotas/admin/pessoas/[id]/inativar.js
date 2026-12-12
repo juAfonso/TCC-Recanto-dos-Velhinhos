@@ -30,7 +30,7 @@ export const POST = rota(async (request) => {
         null, null, { confirmarAviso: true });
     }
 
-    const inativados = await inativarPapel(tx, id, corpo.papel, conta.identificador);
+    const inativados = await inativarPapel(tx, id, corpo.papel);
     if (!inativados.length) falhar(409, 'PAPEL_NAO_ATIVO', 'Este papel já não está ativo. Recarregue a página.');
     await registrarAuditoria({
       autorTipo: 'conta_institucional', autorId: conta.id, acao: 'pessoa.inativar',

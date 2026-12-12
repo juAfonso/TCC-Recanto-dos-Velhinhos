@@ -45,15 +45,15 @@ before(async () => {
   await sql`INSERT INTO consentimento (pessoa_id, aviso_versao, finalidade) VALUES (${doador.id}, ${versao}, 'doacao_associativa')`;
   for (const status of ['confirmada', 'confirmada', 'pendente']) {
     await sql`
-      INSERT INTO doacao (tipo, valor, pessoa_id, status, criado_por)
-      VALUES ('associativa', 50, ${doador.id}, ${status}, 'teste')`;
+      INSERT INTO doacao (tipo, valor, pessoa_id, status)
+      VALUES ('associativa', 50, ${doador.id}, ${status})`;
   }
   // Cadastro de voluntário rejeitado da mesma pessoa. Desde 2026-12-12 endereço e RG ficam na
   // pessoa; o cadastro guarda só o que é dele.
   await sql`UPDATE pessoa SET rg = '12.345.678-9', endereco = ${ENDERECO}, cidade = 'Pinheiral', uf = 'RJ' WHERE id = ${doador.id}`;
   await sql`
-    INSERT INTO cand_voluntario (protocolo, pessoa_id, tipo_servico, objetivos, menor_de_idade, autorizacao_status, status, criado_por)
-    VALUES ('VOL-TESTEANON1', ${doador.id}, 'Atividades recreativas', 'Quero ajudar.', false, 'nao_se_aplica', 'rejeitado', 'publico')`;
+    INSERT INTO cand_voluntario (protocolo, pessoa_id, tipo_servico, objetivos, menor_de_idade, autorizacao_status, status)
+    VALUES ('VOL-TESTEANON1', ${doador.id}, 'Atividades recreativas', 'Quero ajudar.', false, 'nao_se_aplica', 'rejeitado')`;
 });
 
 test('anonimizar o doador: nada pessoal legível, doações e linhas preservadas', async () => {
@@ -110,9 +110,9 @@ test('anonimizar o doador: nada pessoal legível, doações e linhas preservadas
 
 test('reter dados por obrigação legal exige justificativa e mantém só o marcado', async () => {
   const [p] = await sql`
-    INSERT INTO pessoa (cpf, nome, email, telefone, criado_por)
-    VALUES ('11144477735', 'Ex Funcionária', 'ex@exemplo.invalid', '24977776666', 'teste') RETURNING id`;
-  await sql`INSERT INTO papel (pessoa_id, tipo, status, criado_por) VALUES (${p.id}, 'funcionario', 'encerrado', 'teste')`;
+    INSERT INTO pessoa (cpf, nome, email, telefone)
+    VALUES ('11144477735', 'Ex Funcionária', 'ex@exemplo.invalid', '24977776666') RETURNING id`;
+  await sql`INSERT INTO papel (pessoa_id, tipo, status) VALUES (${p.id}, 'funcionario', 'encerrado')`;
 
   const semJustificativa = await chamar('/api/admin/anonimizacoes', {
     metodo: 'POST', corpo: { alvo: 'pessoa', id: p.id, reter: ['nome', 'cpf'] }, cookie: conta.cookie,

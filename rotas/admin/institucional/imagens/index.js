@@ -32,9 +32,9 @@ export const POST = rota(async (request) => {
       `SELECT count(*) FILTER (WHERE ativo)::int AS total, COALESCE(max(ordem), 0) + 1 AS ordem FROM conteudo_institucional_imagem`);
     if (total >= MAX_IMAGENS_INSTITUCIONAIS) falhar(409, 'LIMITE_DE_IMAGENS', LIMITE);
     const [linha] = await tx.query(
-      `INSERT INTO conteudo_institucional_imagem (arquivo_id, texto_alternativo, ordem, criado_por)
-       VALUES ($1, $2, $3, $4) RETURNING id`,
-      [imagem.id, alt, ordem, conta.identificador]);
+      `INSERT INTO conteudo_institucional_imagem (arquivo_id, texto_alternativo, ordem)
+       VALUES ($1, $2, $3) RETURNING id`,
+      [imagem.id, alt, ordem]);
     await registrarAuditoria({
       autorTipo: 'conta_institucional', autorId: conta.id, acao: 'institucional.imagem_incluir',
       entidadeTipo: 'conteudo_institucional_imagem', entidadeId: linha.id,

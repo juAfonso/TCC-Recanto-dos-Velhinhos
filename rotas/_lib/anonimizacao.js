@@ -86,12 +86,11 @@ const EXECUTORES = {
               data_nascimento = ${ret(reter, 'data_nascimento')}, email = NULL, telefone = NULL,
               rg = NULL, escolaridade = NULL, profissao = NULL, endereco = NULL, bairro = NULL, cep = NULL,
               cidade = NULL, uf = NULL,
-              senha_hash = NULL, senha_definida_em = NULL, ativo = false, anonimizado_em = now(),
-              atualizado_por = $2, atualizado_em = now()
-       WHERE id = $1`, [p.id, autor]);
+              senha_hash = NULL, senha_definida_em = NULL, ativo = false, anonimizado_em = now()
+       WHERE id = $1`, [p.id]);
     await tx.query(
-      `UPDATE papel SET status = 'inativo', fim_em = COALESCE(fim_em, now()), alterado_por = $2, alterado_em = now()
-       WHERE pessoa_id = $1 AND status = 'ativo'`, [p.id, autor]);
+      `UPDATE papel SET status = 'inativo', fim_em = COALESCE(fim_em, now())
+       WHERE pessoa_id = $1 AND status = 'ativo'`, [p.id]);
     await tx.query(
       `UPDATE token_senha SET invalidado_em = now() WHERE pessoa_id = $1 AND usado_em IS NULL AND invalidado_em IS NULL`, [p.id]);
     return [p.email];

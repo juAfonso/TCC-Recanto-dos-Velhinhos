@@ -14,9 +14,11 @@ Fonte: Key Entities do [spec.md](./spec.md) e o DER conceitual
 1. **Nada de negócio é excluído fisicamente** (Princípio III, FR-024). Não existe `DELETE` sobre
    tabela de negócio na API nem nos scripts. Remoção é mudança de status. Única exceção: a limpeza
    de `limite_tentativa`, que é contador técnico sem dado pessoal (D13).
-2. **Toda tabela de negócio tem status e autor/data na própria linha** (constituição, "Persistência"):
-   `criado_por`/`criado_em` desde a primeira versão, e `*_por`/`*_em` em cada mudança de status — além
-   da linha em `registro_auditoria`. Autor é a conta institucional, o doador associado, `publico`
+2. **Toda tabela de negócio tem status na própria linha, e autor/data no log** (constituição 3.1.0,
+   "Persistência", 2026-12-12): quem criou e quem alterou um registro vem do `registro_auditoria`,
+   não de colunas `criado_por`/`criado_em`/`atualizado_por`/`atualizado_em` (removidas na migração
+   012). Na linha ficam só os `*_por`/`*_em` de ato de negócio (triagem, conferência, encerramento,
+   baixa, publicação). Autor é a conta institucional, o doador associado, `publico`
    (submissão do Portal) ou `sistema`; nunca o funcionário individual (FR-035). Tabelas de linhas
    filhas (`recurso`, `conteudo_institucional_imagem`) têm `ativo` em vez de serem apagadas: **tirar
    um recurso de uma campanha ou uma imagem da página é desativar, nunca `DELETE`**. Únicas tabelas
@@ -51,7 +53,6 @@ tem login (FR-025). Uma pessoa = uma linha, identificada pelo CPF (FR-048).
 | `senha_hash` | `text` NULL | `scrypt`; só para doador associado (D4) |
 | `senha_definida_em` | `timestamptz` NULL | nulo até usar o link de definição (FR-006a) |
 | `anonimizado_em` | `timestamptz` NULL | |
-| `criado_em`, `atualizado_em` | `timestamptz` | |
 
 **Índices**: `cpf` e `lower(email)` UNIQUE **parciais** `WHERE anonimizado_em IS NULL` — depois da anonimização todos viram `[anonimizado]` e não podem colidir (ajuste da implementação, 2026-10-06).
 
@@ -72,7 +73,6 @@ Um papel por linha. Implementa as especializações do DER e a exclusividade do 
 | `status` | `text` | `ativo` \| `inativo` \| `encerrado` |
 | `origem_id` | `uuid` NULL | cadastro de voluntário ou candidatura que originou o papel; nulo se cadastrado direto no Painel |
 | `inicio_em`, `fim_em` | `timestamptz` | `fim_em` nulo enquanto ativo |
-| `alterado_por` | `text` | conta ou `sistema` |
 
 **Exclusividade (D14)**: índice único parcial em `(pessoa_id)` `WHERE tipo IN ('funcionario',
 'voluntario') AND status = 'ativo'`.
@@ -128,7 +128,7 @@ FR-034). Campos comuns:
 | `triado_por`, `triado_em` | última decisão de triagem |
 | `concluido_em` | `timestamptz` NULL — rejeição ou encerramento a pedido do titular; **início do prazo de retenção** (FR-056) |
 | `anonimizado_em` | `timestamptz` NULL |
-| `criado_em` | `timestamptz` |
+| `enviado_em` | `timestamptz` | data do envio (antes `criado_em`, migração 012) |
 
 ### `cand_voluntario` (FR-011 a FR-015, CSU05)
 
@@ -261,7 +261,6 @@ recente.
 | `chave`, `tipo_chave` | `text` | `cnpj` \| `cpf` \| `email` \| `telefone` \| `aleatoria` |
 | `nome_recebedor`, `cidade` | `text` | o front corta (25/15) e tira acentos para o BR Code |
 | `ativa` | `boolean` | sem chave ativa → FR-007a |
-| `atualizado_por`, `atualizado_em` | | |
 
 ### `doacao` (FR-005 a FR-009, FR-050)
 
@@ -302,8 +301,6 @@ tipo e status ficam intactos, sem justificativa de retenção (FR-055, 2026-10-0
 | `prioridade` | `text` | `alta` \| `media` \| `baixa` (2026-10-05) |
 | `status` | `text` | `ativo` \| `suprido` |
 | `quantidade_atualizada_em` | `timestamptz` | base do alerta do FR-028 |
-| `criado_por`, `criado_em` | | |
-| `atualizado_por`, `atualizado_em` | | |
 | `baixa_por`, `baixa_em` | NULL | |
 
 Portal ordena ativos por prioridade (alta → baixa). Alerta: `ativo` e
@@ -321,8 +318,6 @@ Tipos diferentes, mesma tela (2026-10-05).
 | `data` | `date` | não pode ser passada no cadastro |
 | `solicitacao_origem_id` | `uuid` FK NULL, UNIQUE | solicitação externa que originou (FR-022) |
 | `status` | `text` | `ativo` \| `encerrado` |
-| `criado_por`, `criado_em` | | conta (ou a da confirmação da solicitação, FR-022) |
-| `atualizado_por`, `atualizado_em` | | |
 | `encerrado_por`, `encerrado_em` | NULL | conta ou `sistema` (FR-029c) |
 
 `campanha`: igual, trocando `data` por `periodo_inicio`/`periodo_fim` e `recursos_necessarios` pela
@@ -343,7 +338,6 @@ nem recurso `dinheiro` (regra da API, 2026-11-11).
 | `unidade` | `text` NULL | só item (obrigatória se houver quantidade); dinheiro é sempre R$ e fica NULL |
 | `arrecadado_por`, `arrecadado_em` | NULL | quem informou a quantidade |
 | `ativo` | `boolean` | editar a campanha desativa os recursos que saíram e cria os novos (o que só mudou a descrição leva a quantidade junto) |
-| `criado_por`, `criado_em` | | |
 | `desativado_por`, `desativado_em` | NULL | |
 
 Sem relação com `item_necessario`, como no DER.
@@ -356,8 +350,7 @@ Sem relação com `item_necessario`, como no DER.
 | `imagem_arquivo_id` | `uuid` FK NULL UNIQUE → `arquivo` | pública; um arquivo, uma notícia (migração 010) |
 | `imagem_alt` | `text` NULL | obrigatório se houver imagem — `CHECK` |
 | `status` | `text` | `publicada` \| `despublicada` |
-| `criado_por`, `criado_em` | | |
-| `atualizado_por`, `atualizado_em` | | edição de texto ou imagem |
+| `publicado_em` | `timestamptz` | primeira publicação (antes `criado_em`, migração 012) |
 | `status_alterado_por`, `status_alterado_em` | | última publicação ou despublicação |
 
 ### `conteudo_institucional` (FR-001, FR-001a)
@@ -367,9 +360,8 @@ Sem relação com `item_necessario`, como no DER.
 | Campo | Tipo | Notas |
 |---|---|---|
 | `historia`, `missao`, `equipe`, `acolhimento`, `bazar` | `text` | `acolhimento` e `bazar` desde 2026-10-06 (migração 006, Session 2026-10-06 (2) do spec) |
-| `atualizado_por`, `atualizado_em` | | versões anteriores em `historico_alteracao` |
 
-`conteudo_institucional_imagem`: `arquivo_id` (UNIQUE, migração 010), `texto_alternativo` (obrigatório), `ordem`, `ativo`, `criado_por`/`criado_em`, `desativado_por`/`desativado_em` — tirar uma imagem da página é desativar.
+`conteudo_institucional_imagem`: `arquivo_id` (UNIQUE, migração 010), `texto_alternativo` (obrigatório), `ordem`, `ativo`, `desativado_por`/`desativado_em` — tirar uma imagem da página é desativar.
 
 ### `arquivo`
 
@@ -423,7 +415,7 @@ Ponteiro para objeto no Vercel Blob (D3).
 
 ### `configuracao` (D10)
 
-Chave/valor: `item_sem_atualizacao_dias` = 30 · `retencao_meses` = 6 · `contato_instituicao`. Cada linha tem `atualizado_por`/`atualizado_em`; o valor anterior vai para `historico_alteracao`.
+Chave/valor: `item_sem_atualizacao_dias` = 30 · `retencao_meses` = 6 · `contato_instituicao`. Quem alterou cada valor fica no log (`configuracao.alterar`, com as chaves alteradas no `detalhe`); o valor anterior vai para `historico_alteracao`.
 
 ### `limite_tentativa` (D13)
 

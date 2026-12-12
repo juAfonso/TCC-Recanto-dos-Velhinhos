@@ -16,21 +16,23 @@ export const GET = rota(async (request) => {
   const termo = `%${q.toLowerCase().replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
   const registros = await sql`
-    SELECT 'pessoa' AS alvo, id, NULL AS protocolo, nome, cpf, email, NULL AS status, criado_em, anonimizado_em,
+    SELECT 'pessoa' AS alvo, id, NULL AS protocolo, nome, cpf, email, NULL AS status,
+           (SELECT min(ocorrido_em) FROM registro_auditoria WHERE entidade_tipo = 'pessoa' AND entidade_id = pessoa.id) AS criado_em,
+           anonimizado_em,
            (SELECT string_agg(tipo || ':' || status, ',') FROM papel WHERE pessoa_id = pessoa.id) AS papeis
     FROM pessoa WHERE cpf = ${cpf} OR lower(email) = lower(${q}) OR lower(nome) LIKE ${termo}
     UNION ALL
-    SELECT 'cand_voluntario', v.id, v.protocolo, p.nome, p.cpf, p.email, v.status, v.criado_em, v.anonimizado_em, NULL
+    SELECT 'cand_voluntario', v.id, v.protocolo, p.nome, p.cpf, p.email, v.status, v.enviado_em, v.anonimizado_em, NULL
     FROM cand_voluntario v JOIN pessoa p ON p.id = v.pessoa_id
     WHERE p.cpf = ${cpf} OR lower(p.email) = lower(${q}) OR lower(p.nome) LIKE ${termo}
     UNION ALL
-    SELECT 'cand_funcionario', c.id, c.protocolo, p.nome, p.cpf, p.email, c.status, c.criado_em, c.anonimizado_em, NULL
+    SELECT 'cand_funcionario', c.id, c.protocolo, p.nome, p.cpf, p.email, c.status, c.enviado_em, c.anonimizado_em, NULL
     FROM cand_funcionario c JOIN pessoa p ON p.id = c.pessoa_id
     WHERE p.cpf = ${cpf} OR lower(p.email) = lower(${q}) OR lower(p.nome) LIKE ${termo}
     UNION ALL
-    SELECT 'solicitacao', id, protocolo, nome_contato, NULL, email, status, criado_em, anonimizado_em, NULL
+    SELECT 'solicitacao', id, protocolo, nome_contato, NULL, email, status, enviado_em, anonimizado_em, NULL
     FROM solicitacao_externa WHERE lower(email) = lower(${q}) OR lower(nome_contato) LIKE ${termo}
-    ORDER BY criado_em DESC
+    ORDER BY criado_em DESC NULLS LAST
     LIMIT 50`;
 
   const ids = registros.map((r) => r.id);

@@ -11,6 +11,7 @@ import { gerarProtocolo } from './protocolo.js';
 import { CAMPOS_CADASTRO } from './voluntarios.js';
 import { adicionarPapel, CAMPOS_PESSOA } from './papeis.js';
 import { registrarAlteracao } from './historico.js';
+import { registrarAuditoria } from './auditoria.js';
 
 export const PAPEIS = ['funcionario', 'voluntario', 'doador_associado'];
 
@@ -56,17 +57,19 @@ export async function submissoesEmTriagem(executor, pessoa) {
 // Correção feita pela equipe no Painel (FR-037): troca os `campos` da pessoa pelos de `dados`,
 // guardando antes o estado anterior no histórico. Ao contrário do formulário público, aqui o
 // dado gravado PODE ser trocado: é ação explícita da equipe, que conferiu a pessoa.
-export async function corrigirPessoa(tx, pessoaId, dados, campos, autor) {
+// `conta` é a conta do Painel ({ id, identificador }): a correção vai para o log como pessoa.corrigir.
+export async function corrigirPessoa(tx, pessoaId, dados, campos, conta) {
   const [atual] = await tx.query(`SELECT ${campos.join(', ')} FROM pessoa WHERE id = $1 FOR UPDATE`, [pessoaId]);
   if (atual.data_nascimento) atual.data_nascimento = dataTexto(atual.data_nascimento);
-  await registrarAlteracao({ entidadeTipo: 'pessoa', entidadeId: pessoaId, estadoAnterior: atual, autor }, tx);
+  await registrarAlteracao({ entidadeTipo: 'pessoa', entidadeId: pessoaId, estadoAnterior: atual, autor: conta.identificador }, tx);
   try {
     await tx.query(
-      `UPDATE pessoa SET ${campos.map((c, i) => `${c} = $${i + 2}`).join(', ')},
-              atualizado_por = $${campos.length + 2}, atualizado_em = now()
-       WHERE id = $1`,
-      [pessoaId, ...campos.map((c) => (dados[c] === '' ? null : dados[c] ?? null)), autor]);
+      `UPDATE pessoa SET ${campos.map((c, i) => `${c} = $${i + 2}`).join(', ')} WHERE id = $1`,
+      [pessoaId, ...campos.map((c) => (dados[c] === '' ? null : dados[c] ?? null))]);
   } catch (e) { traduzirEmailEmUso(e); }
+  await registrarAuditoria({
+    autorTipo: 'conta_institucional', autorId: conta.id, acao: 'pessoa.corrigir', entidadeTipo: 'pessoa', entidadeId: pessoaId,
+  }, tx);
 }
 
 // CPF corrigido na triagem: só se a pessoa existe por causa desta candidatura (nenhum papel e
@@ -107,24 +110,28 @@ export function traduzirEmailEmUso(e) {
 //                    (POST /api/admin/voluntarios/:id/aprovar), depois da autorização recebida.
 // A pessoa existe desde já (2026-12-12): com `pessoaId`, os dados digitados pela equipe corrigem
 // os dela (com histórico); sem, ela é criada — a rota já conferiu que o CPF é novo.
-// `dados` vem de validarCadastro(); `tx` é de transacao().
-export async function cadastrarVoluntarioPainel(tx, dados, autor, { pessoaId = null } = {}) {
+// `dados` vem de validarCadastro(); `conta` é a conta do Painel; `tx` é de transacao().
+export async function cadastrarVoluntarioPainel(tx, dados, conta, { pessoaId = null } = {}) {
+  const autor = conta.identificador;
   let id = pessoaId;
   if (id) {
-    await corrigirPessoa(tx, id, dados, CAMPOS_PESSOA, autor);
+    await corrigirPessoa(tx, id, dados, CAMPOS_PESSOA, conta);
   } else {
-    const colunas = ['cpf', ...CAMPOS_PESSOA, 'criado_por'];
+    const colunas = ['cpf', ...CAMPOS_PESSOA];
     try {
       [{ id }] = await tx.query(
         `INSERT INTO pessoa (${colunas.join(', ')}) VALUES (${colunas.map((_, i) => `$${i + 1}`).join(', ')}) RETURNING id`,
-        [dados.cpf, ...CAMPOS_PESSOA.map((c) => (dados[c] === '' ? null : dados[c])), autor]);
+        [dados.cpf, ...CAMPOS_PESSOA.map((c) => (dados[c] === '' ? null : dados[c]))]);
     } catch (e) { traduzirEmailEmUso(e); }
+    await registrarAuditoria({
+      autorTipo: 'conta_institucional', autorId: conta.id, acao: 'pessoa.cadastrar', entidadeTipo: 'pessoa', entidadeId: id,
+    }, tx);
   }
 
   const adulto = !dados.menor_de_idade;
-  const colunas = ['pessoa_id', ...CAMPOS_CADASTRO, 'protocolo', 'origem', 'menor_de_idade', 'autorizacao_status', 'status', 'criado_por'];
+  const colunas = ['pessoa_id', ...CAMPOS_CADASTRO, 'protocolo', 'origem', 'menor_de_idade', 'autorizacao_status', 'status'];
   const valores = [id, ...CAMPOS_CADASTRO.map((c) => dados[c]), gerarProtocolo('VOL'), 'painel', dados.menor_de_idade,
-    adulto ? 'nao_se_aplica' : 'pendente', adulto ? 'aprovado' : 'pendente', autor];
+    adulto ? 'nao_se_aplica' : 'pendente', adulto ? 'aprovado' : 'pendente'];
   const [cadastro] = await tx.query(
     `INSERT INTO cand_voluntario (${colunas.join(', ')})
      VALUES (${colunas.map((_, i) => `$${i + 1}`).join(', ')}) RETURNING id, protocolo, status, autorizacao_status`,
@@ -134,7 +141,7 @@ export async function cadastrarVoluntarioPainel(tx, dados, autor, { pessoaId = n
     await tx.query(
       `UPDATE cand_voluntario SET triado_por = $2, triado_em = now(), concluido_em = now() WHERE id = $1`,
       [cadastro.id, autor]);
-    await adicionarPapel(tx, id, 'voluntario', cadastro.id, autor);
+    await adicionarPapel(tx, id, 'voluntario', cadastro.id);
   }
   return {
     cadastroVoluntarioId: cadastro.id, protocolo: cadastro.protocolo, status: cadastro.status,

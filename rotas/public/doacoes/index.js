@@ -34,10 +34,10 @@ function lerValor(bruto) {
   return Number(String(bruto).replace(',', '.'));
 }
 
-async function registrar({ tipo, valor, pessoaId, criadoPor, executor }) {
+async function registrar({ tipo, valor, pessoaId, executor }) {
   const [doacao] = await executor.query(
-    `INSERT INTO doacao (tipo, valor, pessoa_id, criado_por) VALUES ($1, $2, $3, $4) RETURNING id`,
-    [tipo, valor, pessoaId, criadoPor]);
+    `INSERT INTO doacao (tipo, valor, pessoa_id) VALUES ($1, $2, $3) RETURNING id`,
+    [tipo, valor, pessoaId]);
   return doacao.id;
 }
 
@@ -52,7 +52,7 @@ export const POST = rota(async (request) => {
 
   // Espontânea: anônima.
   if (tipo === 'espontanea') {
-    const id = await registrar({ tipo, valor, pessoaId: null, criadoPor: 'publico', executor });
+    const id = await registrar({ tipo, valor, pessoaId: null, executor });
     await registrarAuditoria({ autorTipo: 'anonimo', acao: 'doacao.declarar', entidadeTipo: 'doacao', entidadeId: id, detalhe: { tipo } });
     return json({ status: 'pendente', mensagem: OBRIGADO }, 201);
   }
@@ -68,7 +68,7 @@ export const POST = rota(async (request) => {
       if (avisoVersao) {
         await registrarConsentimento({ alvo: 'pessoa', alvoId: logado.id, avisoVersao, finalidade: 'doacao_associativa' }, tx);
       }
-      const id = await registrar({ tipo, valor, pessoaId: logado.id, criadoPor: 'doador', executor: tx });
+      const id = await registrar({ tipo, valor, pessoaId: logado.id, executor: tx });
       await registrarAuditoria({
         autorTipo: 'doador', autorId: logado.id, acao: 'doacao.declarar', entidadeTipo: 'doacao', entidadeId: id,
         detalhe: { tipo, aceitouAvisoNovo: Boolean(avisoVersao) },
@@ -96,7 +96,7 @@ export const POST = rota(async (request) => {
     if (verificacao.bloqueado) return { bloqueado: true };
     const pessoaId = await prepararDoador(tx, d, verificacao.pessoaId);
     await registrarConsentimento({ alvo: 'pessoa', alvoId: pessoaId, avisoVersao, finalidade: 'doacao_associativa' }, tx);
-    const id = await registrar({ tipo, valor, pessoaId, criadoPor: 'publico', executor: tx });
+    const id = await registrar({ tipo, valor, pessoaId, executor: tx });
     await registrarAuditoria({ autorTipo: 'anonimo', acao: 'doacao.declarar', entidadeTipo: 'doacao', entidadeId: id, detalhe: { tipo, comCadastro: true } }, tx);
     return { pessoaId };
   });

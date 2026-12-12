@@ -6,6 +6,7 @@
 import { soDigitos } from './validacao.js';
 import { falhar } from './http.js';
 import { dataTexto } from './datas.js';
+import { registrarAuditoria } from './auditoria.js';
 
 // Dados pessoais que a candidatura informa e que ficam em `pessoa` (2026-12-12).
 export const CAMPOS_PESSOA = ['nome', 'data_nascimento', 'email', 'telefone', 'rg', 'escolaridade', 'profissao',
@@ -22,7 +23,8 @@ const PREENCHIVEIS = ['data_nascimento', 'telefone', 'rg', 'escolaridade', 'prof
 //                    vazios (PREENCHIVEIS). Divergências ficam para a equipe conferir na entrevista.
 // Devolve { id, criada, nome, email, divergentes } — nome e e-mail são os GRAVADOS (e-mail pode ser null);
 // `divergentes` traz só NOMES de campo (nunca o valor) que diferem do que foi digitado.
-export async function pessoaDaCandidatura(tx, dados, autor) {
+// A criação ou o preenchimento vai para o log como ação de visitante sem login (2026-12-12).
+export async function pessoaDaCandidatura(tx, dados) {
   const cpf = soDigitos(dados.cpf);
   const valor = (c) => (dados[c] === undefined || dados[c] === '' ? null : dados[c]);
   const [existente] = await tx.query(
@@ -32,10 +34,11 @@ export async function pessoaDaCandidatura(tx, dados, autor) {
     const [emUso] = valor('email') ? await tx.query(
       'SELECT 1 FROM pessoa WHERE lower(email) = lower($1) AND anonimizado_em IS NULL', [dados.email]) : [];
     const linha = { ...Object.fromEntries(CAMPOS_PESSOA.map((c) => [c, valor(c)])), email: emUso ? null : valor('email') };
-    const colunas = ['cpf', ...CAMPOS_PESSOA, 'criado_por'];
+    const colunas = ['cpf', ...CAMPOS_PESSOA];
     const [nova] = await tx.query(
       `INSERT INTO pessoa (${colunas.join(', ')}) VALUES (${colunas.map((_, i) => `$${i + 1}`).join(', ')}) RETURNING id`,
-      [cpf, ...CAMPOS_PESSOA.map((c) => linha[c]), autor]);
+      [cpf, ...CAMPOS_PESSOA.map((c) => linha[c])]);
+    await registrarAuditoria({ autorTipo: 'anonimo', acao: 'pessoa.cadastrar', entidadeTipo: 'pessoa', entidadeId: nova.id }, tx);
     return { id: nova.id, criada: true, nome: linha.nome, email: linha.email, divergentes: emUso ? ['email'] : [] };
   }
 
@@ -45,19 +48,22 @@ export async function pessoaDaCandidatura(tx, dados, autor) {
   const vazios = PREENCHIVEIS.filter((c) => existente[c] == null && valor(c) != null);
   if (vazios.length) {
     await tx.query(
-      `UPDATE pessoa SET ${vazios.map((c, i) => `${c} = $${i + 2}`).join(', ')},
-              atualizado_por = $${vazios.length + 2}, atualizado_em = now()
-       WHERE id = $1`,
-      [existente.id, ...vazios.map((c) => valor(c)), autor]);
+      `UPDATE pessoa SET ${vazios.map((c, i) => `${c} = $${i + 2}`).join(', ')} WHERE id = $1`,
+      [existente.id, ...vazios.map((c) => valor(c))]);
+    await registrarAuditoria({
+      autorTipo: 'anonimo', acao: 'pessoa.completar', entidadeTipo: 'pessoa', entidadeId: existente.id,
+      detalhe: { campos: vazios },
+    }, tx);
   }
   return { id: existente.id, criada: false, nome: existente.nome, email: existente.email, divergentes };
 }
 
-export async function adicionarPapel(tx, pessoaId, tipo, origemId, autor) {
+// Quem adicionou ou mudou o papel fica no log, pela ação de quem chama (2026-12-12).
+export async function adicionarPapel(tx, pessoaId, tipo, origemId) {
   try {
     const [papel] = await tx.query(
-      `INSERT INTO papel (pessoa_id, tipo, origem_id, criado_por) VALUES ($1, $2, $3, $4) RETURNING id`,
-      [pessoaId, tipo, origemId ?? null, autor]);
+      `INSERT INTO papel (pessoa_id, tipo, origem_id) VALUES ($1, $2, $3) RETURNING id`,
+      [pessoaId, tipo, origemId ?? null]);
     return papel.id;
   } catch (e) {
     if (e.code === '23505' && String(e.constraint ?? e.message).includes('papel_exclusivo_ativo')) {
@@ -68,17 +74,16 @@ export async function adicionarPapel(tx, pessoaId, tipo, origemId, autor) {
   }
 }
 
-async function mudarStatus(tx, pessoaId, tipo, de, para, autor) {
+async function mudarStatus(tx, pessoaId, tipo, de, para) {
   return tx.query(
-    `UPDATE papel SET status = $4, alterado_por = $5, alterado_em = now(),
-            fim_em = CASE WHEN $4 = 'ativo' THEN NULL ELSE now() END
+    `UPDATE papel SET status = $4, fim_em = CASE WHEN $4 = 'ativo' THEN NULL ELSE now() END
      WHERE pessoa_id = $1 AND tipo = $2 AND status = $3 RETURNING id`,
-    [pessoaId, tipo, de, para, autor]);
+    [pessoaId, tipo, de, para]);
 }
 
 // Terminal: efetivação do voluntário como funcionário; revogação do doador (FR-057).
-export const encerrarPapel = (tx, pessoaId, tipo, autor) => mudarStatus(tx, pessoaId, tipo, 'ativo', 'encerrado', autor);
+export const encerrarPapel = (tx, pessoaId, tipo) => mudarStatus(tx, pessoaId, tipo, 'ativo', 'encerrado');
 
 // Reversível pelo Painel (FR-024).
-export const inativarPapel = (tx, pessoaId, tipo, autor) => mudarStatus(tx, pessoaId, tipo, 'ativo', 'inativo', autor);
-export const reativarPapel = (tx, pessoaId, tipo, autor) => mudarStatus(tx, pessoaId, tipo, 'inativo', 'ativo', autor);
+export const inativarPapel = (tx, pessoaId, tipo) => mudarStatus(tx, pessoaId, tipo, 'ativo', 'inativo');
+export const reativarPapel = (tx, pessoaId, tipo) => mudarStatus(tx, pessoaId, tipo, 'inativo', 'ativo');

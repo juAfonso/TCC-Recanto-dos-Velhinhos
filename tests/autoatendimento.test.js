@@ -15,11 +15,11 @@ before(async () => {
   await sql`INSERT INTO aviso_privacidade (versao, texto, publicado_por, publicado_em) VALUES ('v1', 'Aviso 1', 'teste', now() - interval '1 day')`;
   await sql`INSERT INTO consentimento (pessoa_id, aviso_versao, finalidade) VALUES (${ana.id}, 'v1', 'doacao_associativa')`;
   await sql`
-    INSERT INTO doacao (tipo, valor, pessoa_id, status, criado_por) VALUES
-      ('associativa', 50, ${ana.id}, 'confirmada', 'teste'),
-      ('associativa', 20, ${ana.id}, 'pendente', 'teste'),
-      ('associativa', 30, ${ana.id}, 'nao_localizada', 'teste'),
-      ('associativa', 99, ${beto.id}, 'confirmada', 'teste')`;
+    INSERT INTO doacao (tipo, valor, pessoa_id, status) VALUES
+      ('associativa', 50, ${ana.id}, 'confirmada'),
+      ('associativa', 20, ${ana.id}, 'pendente'),
+      ('associativa', 30, ${ana.id}, 'nao_localizada'),
+      ('associativa', 99, ${beto.id}, 'confirmada')`;
 });
 
 test('login certo entra; senha errada e e-mail desconhecido recebem a mesma resposta', async () => {

@@ -34,8 +34,8 @@ export const POST = rota(async (request) => {
         `UPDATE consentimento SET revogado_em = now(), revogado_por = $2 WHERE pessoa_id = $1 AND revogado_em IS NULL`,
         [c.pessoa_id, autor]);
       const encerrados = await tx.query(
-        `UPDATE papel SET status = 'encerrado', fim_em = now(), alterado_por = $2, alterado_em = now()
-         WHERE pessoa_id = $1 AND tipo = 'doador_associado' AND status <> 'encerrado' RETURNING id`, [c.pessoa_id, autor]);
+        `UPDATE papel SET status = 'encerrado', fim_em = now()
+         WHERE pessoa_id = $1 AND tipo = 'doador_associado' AND status <> 'encerrado' RETURNING id`, [c.pessoa_id]);
       if (encerrados.length) efeito = 'doador_encerrado';
     } else {
       await tx.query('UPDATE consentimento SET revogado_em = now(), revogado_por = $2 WHERE id = $1', [id, autor]);
@@ -49,8 +49,8 @@ export const POST = rota(async (request) => {
         efeito = 'submissao_encerrada';
       } else if (regra.tabela === 'cand_voluntario' && s.status === 'aprovado' && s.pessoa_id) {
         const inativados = await tx.query(
-          `UPDATE papel SET status = 'inativo', alterado_por = $2, alterado_em = now()
-           WHERE pessoa_id = $1 AND tipo = 'voluntario' AND status = 'ativo' RETURNING id`, [s.pessoa_id, autor]);
+          `UPDATE papel SET status = 'inativo', fim_em = now()
+           WHERE pessoa_id = $1 AND tipo = 'voluntario' AND status = 'ativo' RETURNING id`, [s.pessoa_id]);
         if (inativados.length) efeito = 'voluntario_inativado';
       }
     }

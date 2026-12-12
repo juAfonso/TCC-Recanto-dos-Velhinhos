@@ -31,9 +31,8 @@ export const PUT = rota(async (request) => {
       }
       await registrarAlteracao({ entidadeTipo: 'evento', entidadeId: id, estadoAnterior: registro, autor }, tx);
       await tx.query(
-        `UPDATE evento SET nome = $2, objetivo = $3, recursos_necessarios = $4, data = $5,
-                atualizado_por = $6, atualizado_em = now() WHERE id = $1`,
-        [id, evento.nome, evento.objetivo, evento.recursos || null, evento.data, autor]);
+        `UPDATE evento SET nome = $2, objetivo = $3, recursos_necessarios = $4, data = $5 WHERE id = $1`,
+        [id, evento.nome, evento.objetivo, evento.recursos || null, evento.data]);
     } else {
       const campanha = validarCampanha(corpo, {
         inicioAnterior: dataTexto(registro.periodo_inicio), externa: registro.solicitacao_origem_id !== null,
@@ -47,9 +46,9 @@ export const PUT = rota(async (request) => {
       }, tx);
       await tx.query(
         `UPDATE campanha SET nome = $2, objetivo = $3, periodo_inicio = $4, periodo_fim = $5, meta_valor = $6,
-                arrecadado_valor = CASE WHEN $6::numeric IS NULL THEN NULL ELSE arrecadado_valor END,
-                atualizado_por = $7, atualizado_em = now() WHERE id = $1`,
-        [id, campanha.nome, campanha.objetivo, campanha.periodoInicio, campanha.periodoFim, campanha.meta, autor]);
+                arrecadado_valor = CASE WHEN $6::numeric IS NULL THEN NULL ELSE arrecadado_valor END
+         WHERE id = $1`,
+        [id, campanha.nome, campanha.objetivo, campanha.periodoInicio, campanha.periodoFim, campanha.meta]);
 
       // Mantém os recursos que vieram com id e não mudaram; desativa os que saíram ou mudaram.
       const mantidos = new Set();
@@ -59,10 +58,10 @@ export const PUT = rota(async (request) => {
         // Mesmo tipo, descrição corrigida: a arrecadação informada continua valendo.
         const antes = r.id && recursosAntes.find((a) => a.id === r.id && a.tipo === r.tipo);
         await tx.query(
-          `INSERT INTO recurso (campanha_id, tipo, descricao, quantidade_arrecadada, unidade, arrecadado_por, arrecadado_em, criado_por)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+          `INSERT INTO recurso (campanha_id, tipo, descricao, quantidade_arrecadada, unidade, arrecadado_por, arrecadado_em)
+           VALUES ($1, $2, $3, $4, $5, $6, $7)`,
           [id, r.tipo, r.descricao, antes?.quantidade_arrecadada ?? null, antes?.unidade ?? null,
-            antes?.arrecadado_por ?? null, antes?.arrecadado_em ?? null, autor]);
+            antes?.arrecadado_por ?? null, antes?.arrecadado_em ?? null]);
       }
       for (const a of recursosAntes) {
         if (!mantidos.has(a.id)) {

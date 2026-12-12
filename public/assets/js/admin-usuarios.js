@@ -34,7 +34,8 @@ document.addEventListener('DOMContentLoaded', () => {
       $('mais-resultados').hidden = !r.maisResultados;
       tbody.innerHTML = r.pessoas.map((p) => `
         <tr>
-          <td><strong>${e(p.nome)}</strong>${p.ativo ? '' : ' <span class="badge badge-neutral">Inativo</span>'}</td>
+          <td><strong>${e(p.nome)}</strong>${p.ativo ? '' : p.papeis.length ? ' <span class="badge badge-neutral">Inativo</span>'
+            : ' <span class="badge badge-neutral">Só candidatura</span>'}</td>
           <td class="cell-muted">${cpfFmt(p.cpf)}</td>
           <td class="cell-muted">${e(p.email || '—')}</td>
           <td class="cell-muted">${telFmt(p.telefone) || '—'}</td>
@@ -76,13 +77,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const p = atual;
     $('modal-pessoa-titulo').textContent = p.nome;
     $('pessoa-situacao').innerHTML = (p.anonimizado ? '<span class="badge badge-neutral">Anonimizado</span>'
-      : p.ativo ? '<span class="badge badge-success">Ativo</span>' : '<span class="badge badge-neutral">Inativo — nenhum papel ativo</span>')
+      : p.ativo ? '<span class="badge badge-success">Ativo</span>'
+        // Desde 2026-12-12 quem se candidata já é pessoa, mesmo antes de ter um papel.
+        : p.papeis.length ? '<span class="badge badge-neutral">Inativo — nenhum papel ativo</span>'
+          : '<span class="badge badge-neutral">Só candidatura — ainda sem papel</span>')
       + `<span class="cell-muted" style="font-size:.86rem;"> · cadastrado por ${e(p.criadoPor)} em ${Utils.formatDateTime(p.criadoEm)}</span>`;
 
     const linhas = [
       ['Nome', p.nome], ['CPF', cpfFmt(p.cpf)],
       ['Nascimento', p.dataNascimento ? Utils.formatDay(p.dataNascimento) : '—'],
       ['Telefone', telFmt(p.telefone)], ['E-mail', p.email],
+      ['RG', p.rg],
+      ['Endereço', [p.endereco, p.bairro, [p.cidade, p.uf].filter(Boolean).join('/'), p.cep].filter(Boolean).join(', ')],
       ['Conta do autoatendimento', p.papeis.some((x) => x.tipo === 'doador_associado') ? (p.contaDoador ? 'Senha criada' : 'Senha ainda não criada') : 'Não tem'],
       ['Doações associativas', p.papeis.some((x) => x.tipo === 'doador_associado') ? `${p.doacoes.confirmadas} confirmada(s), ${p.doacoes.pendentes} pendente(s) de conferência` : '—'],
     ];

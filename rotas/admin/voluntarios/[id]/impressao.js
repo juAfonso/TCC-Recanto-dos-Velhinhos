@@ -13,9 +13,10 @@ export const GET = rota(async (request) => {
   const { conta } = await exigirAdmin(request);
   const id = idDaRota(request);
   const [c] = await sql`
-    SELECT protocolo, nome, data_nascimento, rg, cpf, escolaridade, profissao, endereco, bairro, cep, cidade, uf,
-           telefone, email, tipo_servico, objetivos, condicoes, menor_de_idade, anonimizado_em
-    FROM cand_voluntario WHERE id = ${id}`;
+    SELECT v.protocolo, p.nome, p.data_nascimento, p.rg, p.cpf, p.escolaridade, p.profissao, p.endereco, p.bairro,
+           p.cep, p.cidade, p.uf, p.telefone, p.email, v.tipo_servico, v.objetivos, v.condicoes, v.menor_de_idade,
+           COALESCE(v.anonimizado_em, p.anonimizado_em) AS anonimizado_em
+    FROM cand_voluntario v JOIN pessoa p ON p.id = v.pessoa_id WHERE v.id = ${id}`;
   if (!c) falhar(404, 'NAO_ENCONTRADO', 'Cadastro não encontrado.');
   if (c.anonimizado_em) falhar(409, 'REGISTRO_ANONIMIZADO', 'Este cadastro foi anonimizado.');
   await registrarAuditoria({

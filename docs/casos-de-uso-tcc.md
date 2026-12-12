@@ -811,7 +811,7 @@ ligação com o modelo de dados. Toda entidade do DER aparece em pelo menos um c
 | registro_auditoria | | | | | | | | | | | | | | | C | |
 
 Relacionamentos do DER e onde aparecem: **realiza** (pessoa–doação) no CSU01, com o status alterado na conferência do CSU16; **pertence** (pessoa–papel) no
-CSU04; **efetiva** (candidatura–pessoa) na aprovação dos CSU05 e CSU06; **aceita** (consentimento com pessoa,
+CSU04; **submete** (pessoa–candidatura) no envio dos CSU05 e CSU06 (desde 2026-12-12; a aprovação cria o papel, em **pertence**); **aceita** (consentimento com pessoa,
 candidatura ou solicitação externa) nos CSU01, CSU05, CSU06, CSU08 e CSU09; **referencia**
 (consentimento–aviso) em todo aceite; **arrecada** (campanha–recurso) no CSU02; **decorre**
 (solicitação–evento ou campanha) no CSU08, fluxo alternativo 02; **origina** (anonimização–anonimização) na

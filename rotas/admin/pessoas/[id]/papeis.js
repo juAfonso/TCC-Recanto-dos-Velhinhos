@@ -66,14 +66,14 @@ export const POST = rota(async (request) => {
     }
     const [emTriagem] = await tx.query(
       `SELECT protocolo FROM cand_voluntario
-       WHERE cpf = $1 AND status IN ('pendente', 'entrevista') AND anonimizado_em IS NULL`, [pessoa.cpf]);
+       WHERE pessoa_id = $1 AND status IN ('pendente', 'entrevista') AND anonimizado_em IS NULL`, [id]);
     if (emTriagem) {
       falhar(409, 'VOLUNTARIO_EM_TRIAGEM',
         `Esta pessoa já tem um cadastro de voluntário em triagem (protocolo ${emTriagem.protocolo}). Decida por ele em Triagem › Voluntários.`);
     }
+    // Os dados do termo de adesão digitados pela equipe atualizam a pessoa (com histórico).
     const dados = validarCadastro({ ...corpo, cpf: pessoa.cpf });
-    const r = await cadastrarVoluntarioPainel(tx, dados, autor);
-    await tx.query('UPDATE cand_voluntario SET pessoa_id = $2 WHERE id = $1', [r.cadastroVoluntarioId, id]);
+    const r = await cadastrarVoluntarioPainel(tx, dados, autor, { pessoaId: id });
     await registrarAuditoria({
       autorTipo: 'conta_institucional', autorId: conta.id, acao: 'voluntario.cadastrar_painel',
       entidadeTipo: 'cand_voluntario', entidadeId: r.cadastroVoluntarioId, detalhe: { menorDeIdade: dados.menor_de_idade },

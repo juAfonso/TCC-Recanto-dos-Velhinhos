@@ -55,7 +55,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   console.log(`Criando o banco em ${nomeVar}…`);
   criarBanco(url, { producao: nomeVar === 'DATABASE_URL_PRODUCAO' })
-    .then(() => console.log('Banco criado (estado das migrações 001–010).' +
+    .then(() => console.log('Banco criado (estado das migrações 001–011).' +
       (nomeVar === 'DATABASE_URL_PRODUCAO' ? ' Marcado como produção.' : '')))
     .catch((erro) => { console.error(erro.message); process.exit(1); });
 }

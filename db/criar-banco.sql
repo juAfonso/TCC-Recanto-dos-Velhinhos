@@ -1,14 +1,14 @@
 -- =============================================================================================
 -- SAGE — Script de criação do banco de dados (PostgreSQL / Neon)
 --
--- Cria o banco inteiro, já no estado final das migrações 001 a 010, num arquivo só.
+-- Cria o banco inteiro, já no estado final das migrações 001 a 011, num arquivo só.
 --
 --   * Fonte da verdade continua sendo db/migrations/: banco que já existe é atualizado por
 --     `npm run migrate`, nunca por este arquivo. Este script serve para criar um banco novo e
 --     vazio de uma vez (`npm run criar-banco`) e para documentar a estrutura no TCC.
 --   * O teste tests/criar-banco.test.js confere que este arquivo e as migrações produzem o mesmo
 --     banco (colunas, restrições, índices e gatilhos). Migração nova → atualizar este arquivo.
---   * Ao final, registra as migrações 001–010 em schema_migrations, para que `npm run migrate`
+--   * Ao final, registra as migrações 001–011 em schema_migrations, para que `npm run migrate`
 --     aplique só as que vierem depois.
 --   * Nos bancos main e dev, a regra de anonimizacao.entidade_tipo também aceita os nomes antigos
 --     (cadastro_voluntario, candidatura), por causa das linhas gravadas antes de 2026-10-28; num
@@ -16,7 +16,7 @@
 --
 -- Dicionário de dados: docs/tabelas-banco-de-dados.md. Diagramas: docs/der-sage.drawio e
 -- docs/Sagedb_bachman2.png. 26 tabelas (25 do sistema + schema_migrations), 17 chaves
--- estrangeiras, 20 índices, 2 gatilhos.
+-- estrangeiras, 22 índices, 2 gatilhos.
 -- =============================================================================================
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
@@ -34,6 +34,16 @@ CREATE TABLE pessoa (
   email             text,
   telefone          text,
   data_nascimento   date,
+  -- Dados do termo de adesão do voluntário (2026-12-12): opcionais, porque o doador associado e o
+  -- funcionário cadastrado no Painel não os informam.
+  rg                text,
+  escolaridade      text,
+  profissao         text,
+  endereco          text,
+  bairro            text,
+  cep               text,
+  cidade            text,
+  uf                text,
   ativo             boolean NOT NULL DEFAULT true,
   senha_hash        text,
   senha_definida_em timestamptz,
@@ -204,24 +214,13 @@ CREATE TABLE aviso_privacidade (
   publicado_em  timestamptz NOT NULL DEFAULT now()
 );
 
--- Cadastro de voluntário (CSU05): campos do termo de adesão da Lei 9.608/1998 + nascimento.
+-- Cadastro de voluntário (CSU05). Os dados pessoais do termo de adesão ficam em `pessoa`
+-- (2026-12-12); aqui, só o que é do cadastro.
 CREATE TABLE cand_voluntario (
   id                       uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   protocolo                text NOT NULL UNIQUE,
+  pessoa_id                uuid NOT NULL REFERENCES pessoa (id),  -- "submete"
   origem                   text NOT NULL DEFAULT 'portal' CHECK (origem IN ('portal', 'painel')),
-  nome                     text NOT NULL,
-  escolaridade             text,
-  profissao                text,
-  rg                       text,
-  cpf                      text NOT NULL,
-  data_nascimento          date,  -- obrigatório na API; nulo só depois da anonimização
-  endereco                 text,
-  bairro                   text,
-  cep                      text,
-  cidade                   text,
-  uf                       text,
-  telefone                 text,
-  email                    text,
   tipo_servico             text,
   objetivos                text,
   condicoes                text,
@@ -235,7 +234,6 @@ CREATE TABLE cand_voluntario (
   triado_por               text,
   triado_em                timestamptz,
   concluido_em             timestamptz,
-  pessoa_id                uuid REFERENCES pessoa (id),          -- "efetiva"
   anonimizado_em           timestamptz,
   criado_por               text NOT NULL,
   criado_em                timestamptz NOT NULL DEFAULT now(),
@@ -244,17 +242,14 @@ CREATE TABLE cand_voluntario (
 );
 
 CREATE INDEX cand_voluntario_fila ON cand_voluntario (status, criado_em);
+CREATE INDEX cand_voluntario_pessoa ON cand_voluntario (pessoa_id);
 
 -- Candidatura a vaga (CSU06). Cargos fixos, sem tabela de vagas.
 CREATE TABLE cand_funcionario (
   id                       uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   protocolo                text NOT NULL UNIQUE,
+  pessoa_id                uuid NOT NULL REFERENCES pessoa (id),  -- "submete"
   cargo                    text NOT NULL CHECK (cargo IN ('limpeza', 'cuidador', 'enfermagem', 'cozinha')),
-  nome                     text NOT NULL,
-  cpf                      text NOT NULL,
-  telefone                 text,
-  email                    text,
-  data_nascimento          date,  -- obrigatório na API; nulo só depois da anonimização
   curriculo_arquivo_id     uuid REFERENCES arquivo (id)          -- "anexa"
                              CONSTRAINT cand_funcionario_curriculo_arquivo_unico UNIQUE,
   curriculo_texto          text,
@@ -266,7 +261,6 @@ CREATE TABLE cand_funcionario (
   concluido_em             timestamptz,
   efetivado_em             timestamptz,
   curriculo_anonimizado_em timestamptz,
-  pessoa_id                uuid REFERENCES pessoa (id),          -- "efetiva"
   anonimizado_em           timestamptz,
   criado_por               text NOT NULL,
   criado_em                timestamptz NOT NULL DEFAULT now(),
@@ -276,6 +270,7 @@ CREATE TABLE cand_funcionario (
 );
 
 CREATE INDEX cand_funcionario_fila ON cand_funcionario (status, criado_em);
+CREATE INDEX cand_funcionario_pessoa ON cand_funcionario (pessoa_id);
 
 -- Solicitação externa de evento ou campanha (CSU08).
 CREATE TABLE solicitacao_externa (
@@ -538,7 +533,7 @@ CREATE TABLE conteudo_institucional_imagem (
 -- 6. Controle de migrações
 -- ---------------------------------------------------------------------------------------------
 
--- Mesma tabela que o db/migrate.js cria. Registrar 001–010 faz o `npm run migrate` aplicar só as
+-- Mesma tabela que o db/migrate.js cria. Registrar 001–011 faz o `npm run migrate` aplicar só as
 -- migrações posteriores a este script.
 CREATE TABLE IF NOT EXISTS schema_migrations (
   nome        text PRIMARY KEY,
@@ -555,4 +550,5 @@ INSERT INTO schema_migrations (nome) VALUES
   ('007_anonimizacao.sql'),
   ('008_solicitacao_vinculo_unico.sql'),
   ('009_campanha_objetivo_arrecadacao.sql'),
-  ('010_arquivo_vinculo_unico.sql');
+  ('010_arquivo_vinculo_unico.sql'),
+  ('011_candidatura_pessoa.sql');

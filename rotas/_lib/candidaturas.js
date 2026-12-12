@@ -39,4 +39,4 @@ export function validarCandidatura(corpo) {
   return dados;
 }
 
-export const CAMPOS = ['cargo', 'nome', 'cpf', 'data_nascimento', 'telefone', 'email'];
+// Os dados pessoais (nome, CPF, nascimento, telefone, e-mail) vão para `pessoa` (2026-12-12).

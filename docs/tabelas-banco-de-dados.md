@@ -1,7 +1,7 @@
 # SAGE — Tabelas do Banco de Dados
 
-> Banco: **Neon (PostgreSQL)**. Fonte: migrações `db/migrations/001` a `010`
-> (estado de 26/11/2026). Dicionário de dados conferido contra o SQL, não só contra o
+> Banco: **Neon (PostgreSQL)**. Fonte: migrações `db/migrations/001` a `011`
+> (estado de 12/12/2026). Dicionário de dados conferido contra o SQL, não só contra o
 > `data-model.md`. São **26 tabelas**: 25 do sistema e a `schema_migrations`, tabela de
 > controle da ferramenta de migração (seção 6.7), que aparece no Bachman e na lista de tabelas
 > mas não no DER nem nos diagramas de classes, porque não faz parte do modelo de dados.
@@ -61,10 +61,10 @@ linha da outra. Nenhuma FK tem `ON DELETE CASCADE`: apagar uma linha com depende
 
 | Relacionamento | Cardinalidade | Coluna (FK) | Nulo? | Única? |
 |---|---|---|---|---|
-| pertence | `pessoa` (1,1) — (1,N) `papel` | `papel.pessoa_id` | não | não |
+| pertence | `pessoa` (1,1) — (0,N) `papel` | `papel.pessoa_id` | não | não |
 | realiza | `pessoa` (0,1) — (0,N) `doacao` | `doacao.pessoa_id` | sim | não |
-| efetiva | `pessoa` (0,1) — (0,N) `cand_funcionario` | `cand_funcionario.pessoa_id` | sim | não |
-| efetiva | `pessoa` (0,1) — (0,N) `cand_voluntario` | `cand_voluntario.pessoa_id` | sim | não |
+| submete | `pessoa` (1,1) — (0,N) `cand_funcionario` | `cand_funcionario.pessoa_id` | não | não |
+| submete | `pessoa` (1,1) — (0,N) `cand_voluntario` | `cand_voluntario.pessoa_id` | não | não |
 | aceita | `pessoa` (0,1) — (0,N) `consentimento` | `consentimento.pessoa_id` | sim | com `aviso_versao` |
 | aceita | `cand_funcionario` (0,1) — (0,1) `consentimento` | `consentimento.cand_funcionario_id` | sim | sim |
 | aceita | `cand_voluntario` (0,1) — (0,1) `consentimento` | `consentimento.cand_voluntario_id` | sim | sim |
@@ -79,8 +79,14 @@ linha da outra. Nenhuma FK tem `ON DELETE CASCADE`: apagar uma linha com depende
 | exibe | `arquivo` (0,1) — (0,1) `noticia` | `noticia.imagem_arquivo_id` | sim | sim |
 | exibe | `arquivo` (1,1) — (0,1) `conteudo_institucional_imagem` | `conteudo_institucional_imagem.arquivo_id` | não | sim |
 
-O mínimo 1 junto de `papel` em **pertence** (toda pessoa tem ao menos um papel) não é garantido
-pela FK, e sim pela aplicação: a pessoa é sempre criada na mesma transação que o primeiro papel.
+Em **pertence**, o mínimo junto de `papel` passou de 1 para 0 em 2026-12-12: quem se candidata
+já é pessoa, antes de ter qualquer papel (ver **submete**, abaixo).
+
+**submete** substituiu **efetiva** em 2026-12-12, a pedido do orientador: toda candidatura
+pertence a uma pessoa, e nome, CPF, nascimento, contatos, RG e endereço ficam só em `pessoa`.
+Antes, a pessoa só nascia na aprovação e esses dados se repetiam nas duas tabelas de
+candidatura. A aprovação continua registrada pelo status da candidatura e pelo `papel`, cujo
+`origem_id` aponta para ela.
 Os três **aceita** de submissão e o de doador formam um arco exclusivo: o
 `CHECK (num_nonnulls(...) = 1)` de `consentimento` exige exatamente um dono.
 
@@ -115,6 +121,8 @@ cadastrada **não** dá acesso: só o doador associado tem login.
 | `email` | text | UQ (sem diferenciar maiúsculas) entre não anonimizados | E-mail |
 | `telefone` | text | | Telefone brasileiro |
 | `data_nascimento` | date | | Data de nascimento |
+| `rg`, `escolaridade`, `profissao` | text | | Dados do termo de adesão (desde 2026-12-12) |
+| `endereco`, `bairro`, `cep`, `cidade`, `uf` | text | | Endereço (desde 2026-12-12) |
 | `ativo` | boolean | NN, padrão `true` | Inativação reversível (FR-024) |
 | `senha_hash` | text | | Hash `scrypt`; só doador associado |
 | `senha_definida_em` | timestamptz | | Nulo até usar o link de definição |
@@ -124,6 +132,12 @@ cadastrada **não** dá acesso: só o doador associado tem login.
 
 Índices: `pessoa_cpf_unico (cpf)` e `pessoa_email_unico (lower(email))`, ambos únicos e
 parciais (`WHERE anonimizado_em IS NULL`).
+
+Quem envia uma candidatura pelo Portal com um CPF que já existe é ligado à mesma pessoa, e o
+formulário **nunca troca** o que já está gravado: só preenche campos vazios, e o e-mail nunca.
+O formulário não tem login, e trocar o e-mail de alguém abriria a conta dele pelo "Esqueci
+minha senha". CPF novo com o e-mail de outra pessoa cria a pessoa sem e-mail. A equipe corrige
+os dados pelo Painel depois de conferir a pessoa (decisão de 2026-12-12).
 
 ### 1.2 `papel`
 
@@ -193,24 +207,19 @@ só mudam por ação humana no Painel (Princípio VIII). Colunas comuns às trê
 
 ### 2.1 `cand_voluntario`
 
-Só os campos do termo de adesão da Lei 9.608/1998, mais a data de nascimento.
+O que é do cadastro de voluntário. Os dados pessoais do termo de adesão da Lei 9.608/1998
+(nome, CPF, RG, nascimento, endereço, contatos, escolaridade, profissão) estão em `pessoa`.
 
 | Coluna | Tipo | Restrições | Descrição |
 |---|---|---|---|
 | *(colunas comuns)* | | | |
 | `status` | text | `pendente` \| `entrevista` \| `aprovado` \| `rejeitado` \| `encerrado_titular` | Etapa |
+| `pessoa_id` | uuid | NN, FK → `pessoa` | Quem se candidatou (**submete**) |
 | `origem` | text | NN, `portal` \| `painel`, padrão `portal` | Onde foi cadastrado |
-| `nome` | text | NN | Nome |
-| `cpf` | text | NN | CPF |
-| `rg`, `escolaridade`, `profissao` | text | | Dados do termo de adesão |
-| `data_nascimento` | date | obrigatória na API | Define se é menor |
-| `endereco`, `bairro`, `cep`, `cidade`, `uf` | text | | Endereço |
-| `telefone`, `email` | text | | Contato |
 | `tipo_servico`, `objetivos`, `condicoes` | text | | Serviço voluntário pretendido |
-| `menor_de_idade` | boolean | NN | Calculado no envio |
+| `menor_de_idade` | boolean | NN | Calculado no envio, pela data de nascimento da pessoa |
 | `autorizacao_status` | text | NN, `nao_se_aplica` \| `pendente` \| `recebida` | Autorização em papel do responsável |
 | `autorizacao_recebida_por`, `_em` | text, timestamptz | | Quem marcou a autorização como recebida |
-| `pessoa_id` | uuid | FK → `pessoa` | Preenchido na aprovação |
 
 CHECK: não pode estar `aprovado` com autorização `pendente` (FR-012).
 
@@ -218,9 +227,8 @@ No DER, esta tabela é a entidade `cand_voluntario`, uma das duas especializaç�
 `candidatura` (total e exclusiva). `candidatura` não tem tabela própria: foi mapeada como uma
 tabela por entidade especializada, e as colunas comuns se repetem aqui e em `cand_funcionario`.
 A linha de origem `painel` existe apenas para guardar o termo de adesão de quem a equipe
-cadastrou direto (FR-023); conceitualmente, esse voluntário não passou por candidatura. Por
-isso, em **efetiva**, a pessoa é (0,1) do lado da candidatura: há voluntários e funcionários
-sem candidatura de origem (decisão de 2026-10-06).
+cadastrou direto (FR-023); conceitualmente, esse voluntário não passou por candidatura.
+Desde 2026-12-12 toda linha tem `pessoa_id` (**submete**), inclusive a de origem `painel`.
 
 ### 2.2 `cand_funcionario`
 
@@ -230,15 +238,12 @@ Cargos fixos; não há tabela de vagas.
 |---|---|---|---|
 | *(colunas comuns)* | | | |
 | `status` | text | `em_analise` \| `entrevista` \| `aprovada` \| `rejeitada` \| `encerrada_titular` | Etapa |
+| `pessoa_id` | uuid | NN, FK → `pessoa` | Quem se candidatou (**submete**); nome, CPF, nascimento e contatos ficam lá |
 | `cargo` | text | NN, `limpeza` \| `cuidador` \| `enfermagem` \| `cozinha` | Vaga pretendida |
-| `nome`, `cpf` | text | NN | Identificação |
-| `telefone`, `email` | text | | Contato |
-| `data_nascimento` | date | obrigatória na API | Maioridade |
 | `curriculo_arquivo_id` | uuid | FK → `arquivo`, UNIQUE | Currículo enviado como arquivo |
 | `curriculo_texto` | text | | Currículo digitado |
 | `efetivado_em` | timestamptz | | Aprovação; início do prazo do currículo do aprovado |
 | `curriculo_anonimizado_em` | timestamptz | | Só o currículo anonimizado |
-| `pessoa_id` | uuid | FK → `pessoa` | Preenchido na aprovação |
 
 CHECK: currículo em arquivo **ou** texto (FR-017), exceto depois de anonimizado.
 
@@ -581,7 +586,9 @@ demais existem para desempenho (filas do Painel, listagens do Portal, histórico
 | `papel_pessoa` | `papel (pessoa_id)` | comum | Papéis de uma pessoa |
 | `token_senha_pessoa` | `token_senha (pessoa_id, finalidade)` | comum | Invalidar links anteriores |
 | `cand_voluntario_fila` | `cand_voluntario (status, criado_em)` | comum | Fila de triagem |
+| `cand_voluntario_pessoa` | `cand_voluntario (pessoa_id)` | comum | Candidaturas da pessoa |
 | `cand_funcionario_fila` | `cand_funcionario (status, criado_em)` | comum | Fila de triagem |
+| `cand_funcionario_pessoa` | `cand_funcionario (pessoa_id)` | comum | Candidaturas da pessoa |
 | `solicitacao_externa_fila` | `solicitacao_externa (status, criado_em)` | comum | Fila de triagem |
 | `doacao_conferencia` | `doacao (status, declarada_em)` | comum | Fila de conferência |
 | `doacao_pessoa` | `doacao (pessoa_id)` | parcial: `WHERE pessoa_id IS NOT NULL` | Histórico do doador |

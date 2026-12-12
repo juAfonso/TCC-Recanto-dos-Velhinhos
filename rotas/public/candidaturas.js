@@ -3,7 +3,8 @@
 // → grava candidatura e consentimento → envia o e-mail. O currículo nunca é público (D3).
 
 import { transacao } from '../_lib/db.js';
-import { validarCandidatura, CAMPOS } from '../_lib/candidaturas.js';
+import { validarCandidatura } from '../_lib/candidaturas.js';
+import { pessoaDaCandidatura } from '../_lib/papeis.js';
 import { validarAceite, registrarConsentimento } from '../_lib/consentimento.js';
 import { validarArquivo, salvarArquivo, removerArquivo } from '../_lib/blob.js';
 import { gerarProtocolo } from '../_lib/protocolo.js';
@@ -36,26 +37,29 @@ export const POST = rota(async (request) => {
     : null;
 
   const candidatura = await transacao(async (tx) => {
-    const colunas = [...CAMPOS, 'curriculo_arquivo_id', 'curriculo_texto', 'protocolo', 'criado_por'];
-    const valores = [...CAMPOS.map((c) => dados[c]), curriculo?.id ?? null, dados.curriculo_texto, gerarProtocolo('CAN'), 'publico'];
+    // Dados pessoais na `pessoa` do CPF, sem trocar o que ela já tem (2026-12-12).
+    const pessoa = await pessoaDaCandidatura(tx, dados, 'publico');
+    const colunas = ['pessoa_id', 'cargo', 'curriculo_arquivo_id', 'curriculo_texto', 'protocolo', 'criado_por'];
+    const valores = [pessoa.id, dados.cargo, curriculo?.id ?? null, dados.curriculo_texto, gerarProtocolo('CAN'), 'publico'];
     const [nova] = await tx.query(
       `INSERT INTO cand_funcionario (${colunas.join(', ')}) VALUES (${colunas.map((_, i) => `$${i + 1}`).join(', ')})
        RETURNING id, protocolo, status`, valores);
     await registrarConsentimento({ alvo: 'cand_funcionario', alvoId: nova.id, avisoVersao, finalidade: 'candidatura_vaga' }, tx);
     await registrarAuditoria({
       autorTipo: 'anonimo', acao: 'candidatura.enviar', entidadeTipo: 'cand_funcionario', entidadeId: nova.id,
-      detalhe: { cargo: dados.cargo, comArquivo: Boolean(curriculo) },
+      detalhe: { cargo: dados.cargo, comArquivo: Boolean(curriculo), pessoaJaCadastrada: !pessoa.criada, camposDivergentes: pessoa.divergentes },
     }, tx);
-    return nova;
+    return { ...nova, nome: pessoa.nome, email: pessoa.email };
   }).catch(async (erro) => {
     if (curriculo) await removerArquivo(curriculo.id).catch(() => {});
     throw erro;
   });
 
   const emailEnviado = await enviarEmail({
-    para: dados.email,
+    // E-mail gravado na pessoa; o digitado só se ela não tiver nenhum.
+    para: candidatura.email ?? dados.email,
     modelo: 'confirmacao_submissao',
-    dados: { tipo: 'cand_funcionario', nome: dados.nome, protocolo: candidatura.protocolo },
+    dados: { tipo: 'cand_funcionario', nome: candidatura.nome, protocolo: candidatura.protocolo },
     motivo: 'confirmacao',
     entidadeTipo: 'cand_funcionario',
     entidadeId: candidatura.id,

@@ -5,11 +5,12 @@
 // - funcionário não registra consentimento: o vínculo de trabalho é a base do cadastro.
 
 import * as v from './validacao.js';
-import { hojeBrasilia } from './datas.js';
+import { hojeBrasilia, dataTexto } from './datas.js';
 import { falhar } from './http.js';
 import { gerarProtocolo } from './protocolo.js';
-import { CAMPOS } from './voluntarios.js';
-import { encontrarOuCriarPessoa, adicionarPapel } from './papeis.js';
+import { CAMPOS_CADASTRO } from './voluntarios.js';
+import { adicionarPapel, CAMPOS_PESSOA } from './papeis.js';
+import { registrarAlteracao } from './historico.js';
 
 export const PAPEIS = ['funcionario', 'voluntario', 'doador_associado'];
 
@@ -41,15 +42,53 @@ export function validarPessoa(corpo, { comCpf = true } = {}) {
   return dados;
 }
 
-// Submissões ainda em triagem ligadas à pessoa, pelo vínculo ou pelo mesmo CPF (FR-023a).
+// Submissões ainda em triagem da pessoa (FR-023a). Desde 2026-12-12 toda candidatura tem pessoa.
 export async function submissoesEmTriagem(executor, pessoa) {
   return executor.query(
     `SELECT 'cand_voluntario' AS tipo, protocolo, status FROM cand_voluntario
-     WHERE (pessoa_id = $1 OR cpf = $2) AND status IN ('pendente', 'entrevista') AND anonimizado_em IS NULL
+     WHERE pessoa_id = $1 AND status IN ('pendente', 'entrevista') AND anonimizado_em IS NULL
      UNION ALL
      SELECT 'cand_funcionario', protocolo, status FROM cand_funcionario
-     WHERE (pessoa_id = $1 OR cpf = $2) AND status IN ('em_analise', 'entrevista') AND anonimizado_em IS NULL`,
-    [pessoa.id, pessoa.cpf]);
+     WHERE pessoa_id = $1 AND status IN ('em_analise', 'entrevista') AND anonimizado_em IS NULL`,
+    [pessoa.id]);
+}
+
+// Correção feita pela equipe no Painel (FR-037): troca os `campos` da pessoa pelos de `dados`,
+// guardando antes o estado anterior no histórico. Ao contrário do formulário público, aqui o
+// dado gravado PODE ser trocado: é ação explícita da equipe, que conferiu a pessoa.
+export async function corrigirPessoa(tx, pessoaId, dados, campos, autor) {
+  const [atual] = await tx.query(`SELECT ${campos.join(', ')} FROM pessoa WHERE id = $1 FOR UPDATE`, [pessoaId]);
+  if (atual.data_nascimento) atual.data_nascimento = dataTexto(atual.data_nascimento);
+  await registrarAlteracao({ entidadeTipo: 'pessoa', entidadeId: pessoaId, estadoAnterior: atual, autor }, tx);
+  try {
+    await tx.query(
+      `UPDATE pessoa SET ${campos.map((c, i) => `${c} = $${i + 2}`).join(', ')},
+              atualizado_por = $${campos.length + 2}, atualizado_em = now()
+       WHERE id = $1`,
+      [pessoaId, ...campos.map((c) => (dados[c] === '' ? null : dados[c] ?? null)), autor]);
+  } catch (e) { traduzirEmailEmUso(e); }
+}
+
+// CPF corrigido na triagem: só se a pessoa existe por causa desta candidatura (nenhum papel e
+// nenhuma outra candidatura). Senão o CPF identifica alguém com outra história (FR-048).
+export async function corrigirCpf(tx, pessoaId, cpf, { tabela, id }) {
+  const [atual] = await tx.query('SELECT cpf FROM pessoa WHERE id = $1', [pessoaId]);
+  if (atual.cpf === cpf) return;
+  const [outro] = await tx.query(
+    `SELECT 1 FROM papel WHERE pessoa_id = $1
+     UNION ALL SELECT 1 FROM cand_voluntario WHERE pessoa_id = $1 AND NOT ($2 = 'cand_voluntario' AND id = $3)
+     UNION ALL SELECT 1 FROM cand_funcionario WHERE pessoa_id = $1 AND NOT ($2 = 'cand_funcionario' AND id = $3)
+     LIMIT 1`, [pessoaId, tabela, id]);
+  if (outro) {
+    falhar(422, 'CPF_NAO_ALTERAVEL',
+      'Este CPF identifica uma pessoa que já tem outro vínculo ou outra candidatura. Para corrigi-lo, fale com a equipe responsável pelos cadastros.', ['cpf']);
+  }
+  const [emUso] = await tx.query('SELECT 1 FROM pessoa WHERE cpf = $1 AND anonimizado_em IS NULL', [cpf]);
+  if (emUso) {
+    falhar(409, 'CPF_JA_CADASTRADO',
+      'Este CPF já pertence a outra pessoa cadastrada. Confira o número com o candidato.', ['cpf']);
+  }
+  await tx.query('UPDATE pessoa SET cpf = $2 WHERE id = $1', [pessoaId, cpf]);
 }
 
 // E-mail único entre pessoas (índice pessoa_email_unico) vira mensagem no campo.
@@ -64,35 +103,41 @@ export function traduzirEmailEmUso(e) {
 // origem "painel" e os dados do termo de adesão (FR-011). Sem triagem e sem consentimento
 // eletrônico: o termo é impresso e assinado na sede (FR-012a).
 //   maior de idade → já aprovado, com pessoa e papel de voluntário;
-//   menor de idade → pendente, com autorização pendente; a pessoa e o papel nascem na aprovação
+//   menor de idade → pendente, com autorização pendente; o papel nasce na aprovação
 //                    (POST /api/admin/voluntarios/:id/aprovar), depois da autorização recebida.
+// A pessoa existe desde já (2026-12-12): com `pessoaId`, os dados digitados pela equipe corrigem
+// os dela (com histórico); sem, ela é criada — a rota já conferiu que o CPF é novo.
 // `dados` vem de validarCadastro(); `tx` é de transacao().
-export async function cadastrarVoluntarioPainel(tx, dados, autor) {
-  const protocolo = gerarProtocolo('VOL');
+export async function cadastrarVoluntarioPainel(tx, dados, autor, { pessoaId = null } = {}) {
+  let id = pessoaId;
+  if (id) {
+    await corrigirPessoa(tx, id, dados, CAMPOS_PESSOA, autor);
+  } else {
+    const colunas = ['cpf', ...CAMPOS_PESSOA, 'criado_por'];
+    try {
+      [{ id }] = await tx.query(
+        `INSERT INTO pessoa (${colunas.join(', ')}) VALUES (${colunas.map((_, i) => `$${i + 1}`).join(', ')}) RETURNING id`,
+        [dados.cpf, ...CAMPOS_PESSOA.map((c) => (dados[c] === '' ? null : dados[c])), autor]);
+    } catch (e) { traduzirEmailEmUso(e); }
+  }
+
   const adulto = !dados.menor_de_idade;
-  const colunas = [...CAMPOS, 'protocolo', 'origem', 'menor_de_idade', 'autorizacao_status', 'status', 'criado_por'];
-  const valores = [...CAMPOS.map((c) => dados[c]), protocolo, 'painel', dados.menor_de_idade,
+  const colunas = ['pessoa_id', ...CAMPOS_CADASTRO, 'protocolo', 'origem', 'menor_de_idade', 'autorizacao_status', 'status', 'criado_por'];
+  const valores = [id, ...CAMPOS_CADASTRO.map((c) => dados[c]), gerarProtocolo('VOL'), 'painel', dados.menor_de_idade,
     adulto ? 'nao_se_aplica' : 'pendente', adulto ? 'aprovado' : 'pendente', autor];
   const [cadastro] = await tx.query(
     `INSERT INTO cand_voluntario (${colunas.join(', ')})
      VALUES (${colunas.map((_, i) => `$${i + 1}`).join(', ')}) RETURNING id, protocolo, status, autorizacao_status`,
     valores);
 
-  let pessoaId = null;
   if (adulto) {
     await tx.query(
       `UPDATE cand_voluntario SET triado_por = $2, triado_em = now(), concluido_em = now() WHERE id = $1`,
       [cadastro.id, autor]);
-    try {
-      ({ id: pessoaId } = await encontrarOuCriarPessoa(tx, {
-        cpf: dados.cpf, nome: dados.nome, email: dados.email, telefone: dados.telefone, dataNascimento: dados.data_nascimento,
-      }, autor));
-    } catch (e) { traduzirEmailEmUso(e); }
-    await adicionarPapel(tx, pessoaId, 'voluntario', cadastro.id, autor);
-    await tx.query('UPDATE cand_voluntario SET pessoa_id = $2 WHERE id = $1', [cadastro.id, pessoaId]);
+    await adicionarPapel(tx, id, 'voluntario', cadastro.id, autor);
   }
   return {
     cadastroVoluntarioId: cadastro.id, protocolo: cadastro.protocolo, status: cadastro.status,
-    autorizacaoStatus: cadastro.autorizacao_status, pessoaId,
+    autorizacaoStatus: cadastro.autorizacao_status, pessoaId: id,
   };
 }

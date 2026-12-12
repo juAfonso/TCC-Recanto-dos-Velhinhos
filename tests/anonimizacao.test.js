@@ -48,12 +48,12 @@ before(async () => {
       INSERT INTO doacao (tipo, valor, pessoa_id, status, criado_por)
       VALUES ('associativa', 50, ${doador.id}, ${status}, 'teste')`;
   }
-  // Cadastro de voluntário rejeitado da mesma pessoa (mesmo CPF), com endereço e RG.
+  // Cadastro de voluntário rejeitado da mesma pessoa. Desde 2026-12-12 endereço e RG ficam na
+  // pessoa; o cadastro guarda só o que é dele.
+  await sql`UPDATE pessoa SET rg = '12.345.678-9', endereco = ${ENDERECO}, cidade = 'Pinheiral', uf = 'RJ' WHERE id = ${doador.id}`;
   await sql`
-    INSERT INTO cand_voluntario (protocolo, nome, cpf, rg, data_nascimento, endereco, cidade, uf, telefone, email,
-                                     menor_de_idade, autorizacao_status, status, criado_por)
-    VALUES ('VOL-TESTEANON1', 'Doador de Teste', ${CPF}, '12.345.678-9', '1980-01-01', ${ENDERECO}, 'Pinheiral', 'RJ',
-            ${TELEFONE_ANTIGO}, ${EMAIL}, false, 'nao_se_aplica', 'rejeitado', 'publico')`;
+    INSERT INTO cand_voluntario (protocolo, pessoa_id, tipo_servico, objetivos, menor_de_idade, autorizacao_status, status, criado_por)
+    VALUES ('VOL-TESTEANON1', ${doador.id}, 'Atividades recreativas', 'Quero ajudar.', false, 'nao_se_aplica', 'rejeitado', 'publico')`;
 });
 
 test('anonimizar o doador: nada pessoal legível, doações e linhas preservadas', async () => {

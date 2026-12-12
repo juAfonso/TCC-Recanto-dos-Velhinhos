@@ -46,7 +46,7 @@ async function retrato() {
   return r;
 }
 
-test('criar-banco.sql produz o mesmo banco que as migrações 001–010', async () => {
+test('criar-banco.sql produz o mesmo banco que as migrações 001–011', async () => {
   await prepararBanco();                 // migrações
   const viaMigracoes = await retrato();
   await consulta('DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;');

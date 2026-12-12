@@ -20,11 +20,13 @@ export const GET = rota(async (request) => {
            (SELECT string_agg(tipo || ':' || status, ',') FROM papel WHERE pessoa_id = pessoa.id) AS papeis
     FROM pessoa WHERE cpf = ${cpf} OR lower(email) = lower(${q}) OR lower(nome) LIKE ${termo}
     UNION ALL
-    SELECT 'cand_voluntario', id, protocolo, nome, cpf, email, status, criado_em, anonimizado_em, NULL
-    FROM cand_voluntario WHERE cpf = ${cpf} OR lower(email) = lower(${q}) OR lower(nome) LIKE ${termo}
+    SELECT 'cand_voluntario', v.id, v.protocolo, p.nome, p.cpf, p.email, v.status, v.criado_em, v.anonimizado_em, NULL
+    FROM cand_voluntario v JOIN pessoa p ON p.id = v.pessoa_id
+    WHERE p.cpf = ${cpf} OR lower(p.email) = lower(${q}) OR lower(p.nome) LIKE ${termo}
     UNION ALL
-    SELECT 'cand_funcionario', id, protocolo, nome, cpf, email, status, criado_em, anonimizado_em, NULL
-    FROM cand_funcionario WHERE cpf = ${cpf} OR lower(email) = lower(${q}) OR lower(nome) LIKE ${termo}
+    SELECT 'cand_funcionario', c.id, c.protocolo, p.nome, p.cpf, p.email, c.status, c.criado_em, c.anonimizado_em, NULL
+    FROM cand_funcionario c JOIN pessoa p ON p.id = c.pessoa_id
+    WHERE p.cpf = ${cpf} OR lower(p.email) = lower(${q}) OR lower(p.nome) LIKE ${termo}
     UNION ALL
     SELECT 'solicitacao', id, protocolo, nome_contato, NULL, email, status, criado_em, anonimizado_em, NULL
     FROM solicitacao_externa WHERE lower(email) = lower(${q}) OR lower(nome_contato) LIKE ${termo}

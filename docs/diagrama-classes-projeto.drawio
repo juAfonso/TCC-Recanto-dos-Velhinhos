@@ -17,19 +17,19 @@
           <mxGeometry height="25" width="378" y="118" as="geometry" />
         </mxCell>
         <mxCell id="pessoa" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#F4D9FF;strokeColor=#9167C5;fontColor=#000000;swimlaneFillColor=#FFFFFF;" value="&lt;span style=&quot;font-weight:normal&quot;&gt;«entity»&lt;/span&gt;&lt;br&gt;pessoa" vertex="1">
-          <mxGeometry height="263" width="378" x="80" y="373" as="geometry" />
+          <mxGeometry height="295" width="378" x="80" y="373" as="geometry" />
         </mxCell>
-        <mxCell id="pessoa_a" parent="pessoa" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;whiteSpace=wrap;fontSize=11;fontColor=#000000;" value="-cpf: String {único}&lt;br&gt;-nome: String&lt;br&gt;-email: String [0..1] {único}&lt;br&gt;-telefone: String [0..1]&lt;br&gt;-data_nascimento: Date [0..1]&lt;br&gt;-ativo: Boolean&lt;br&gt;-senha_hash: String [0..1]&lt;br&gt;-anonimizado_em: Timestamp [0..1]" vertex="1">
-          <mxGeometry height="130" width="378" y="40" as="geometry" />
+        <mxCell id="pessoa_a" parent="pessoa" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;whiteSpace=wrap;fontSize=11;fontColor=#000000;" value="-cpf: String {único}&lt;br&gt;-nome: String&lt;br&gt;-email: String [0..1] {único}&lt;br&gt;-telefone: String [0..1]&lt;br&gt;-data_nascimento: Date [0..1]&lt;br&gt;-rg, escolaridade, profissao: String [0..1]&lt;br&gt;-endereco, bairro, cep, cidade, uf: String [0..1]&lt;br&gt;-ativo: Boolean&lt;br&gt;-senha_hash: String [0..1]&lt;br&gt;-anonimizado_em: Timestamp [0..1]" vertex="1">
+          <mxGeometry height="162" width="378" y="40" as="geometry" />
         </mxCell>
         <mxCell id="pessoa_l" parent="pessoa" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
-          <mxGeometry height="8" width="378" y="170" as="geometry" />
+          <mxGeometry height="8" width="378" y="202" as="geometry" />
         </mxCell>
         <mxCell id="pessoa_o" parent="pessoa" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;whiteSpace=wrap;fontSize=11;fontColor=#000000;" value="+adicionarPapel(tipo: tipo_papel): papel&lt;br&gt;+inativarPapel(tipo: tipo_papel): void&lt;br&gt;+reativarPapel(tipo: tipo_papel): void&lt;br&gt;+definirSenha(token: String, senha: String): void&lt;br&gt;+anonimizar(reter: String[], justificativa: String): void" vertex="1">
-          <mxGeometry height="85" width="378" y="178" as="geometry" />
+          <mxGeometry height="85" width="378" y="210" as="geometry" />
         </mxCell>
         <mxCell id="papel" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#F4D9FF;strokeColor=#9167C5;fontColor=#000000;swimlaneFillColor=#FFFFFF;" value="&lt;span style=&quot;font-weight:normal&quot;&gt;«entity»&lt;/span&gt;&lt;br&gt;papel" vertex="1">
-          <mxGeometry height="173" width="378" x="80" y="696" as="geometry" />
+          <mxGeometry height="173" width="378" x="80" y="728" as="geometry" />
         </mxCell>
         <mxCell id="papel_a" parent="papel" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;whiteSpace=wrap;fontSize=11;fontColor=#000000;" value="-tipo: tipo_papel&lt;br&gt;-status: status_papel&lt;br&gt;-inicio_em: Timestamp&lt;br&gt;-fim_em: Timestamp [0..1]" vertex="1">
           <mxGeometry height="70" width="378" y="40" as="geometry" />
@@ -149,28 +149,28 @@
           <mxGeometry height="85" width="378" y="58" as="geometry" />
         </mxCell>
         <mxCell id="candidatura" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#F4D9FF;strokeColor=#9167C5;fontColor=#000000;swimlaneFillColor=#FFFFFF;" value="&lt;span style=&quot;font-weight:normal&quot;&gt;«entity, abstract»&lt;/span&gt;&lt;br&gt;&lt;i&gt;candidatura&lt;/i&gt;" vertex="1">
-          <mxGeometry height="203" width="378" x="1030" y="348" as="geometry" />
+          <mxGeometry height="123" width="378" x="1030" y="348" as="geometry" />
         </mxCell>
-        <mxCell id="candidatura_a" parent="candidatura" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;whiteSpace=wrap;fontSize=11;fontColor=#000000;" value="-protocolo: String {único}&lt;br&gt;-nome: String&lt;br&gt;-cpf: String&lt;br&gt;-email: String [0..1]&lt;br&gt;-telefone: String [0..1]&lt;br&gt;-data_nascimento: Date [0..1]&lt;br&gt;-motivo_rejeicao: String [0..1]&amp;nbsp;&lt;span style=&quot;font-size: 12px;&quot;&gt;{≤ 500}&lt;/span&gt;&lt;br&gt;-concluido_em: Timestamp [0..1]&lt;br&gt;-anonimizado_em: Timestamp [0..1]" vertex="1">
-          <mxGeometry height="145" width="378" y="40" as="geometry" />
+        <mxCell id="candidatura_a" parent="candidatura" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;whiteSpace=wrap;fontSize=11;fontColor=#000000;" value="-protocolo: String {único}&lt;br&gt;-motivo_rejeicao: String [0..1]&amp;nbsp;&lt;span style=&quot;font-size: 12px;&quot;&gt;{≤ 500}&lt;/span&gt;&lt;br&gt;-concluido_em: Timestamp [0..1]&lt;br&gt;-anonimizado_em: Timestamp [0..1]" vertex="1">
+          <mxGeometry height="65" width="378" y="40" as="geometry" />
         </mxCell>
         <mxCell id="candidatura_l" parent="candidatura" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
-          <mxGeometry height="8" width="378" y="185" as="geometry" />
+          <mxGeometry height="8" width="378" y="105" as="geometry" />
         </mxCell>
         <mxCell id="candidatura_o" parent="candidatura" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;whiteSpace=wrap;fontSize=11;fontColor=#000000;" value="" vertex="1">
-          <mxGeometry height="10" width="378" y="193" as="geometry" />
+          <mxGeometry height="10" width="378" y="113" as="geometry" />
         </mxCell>
         <mxCell id="cand_vol" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#F4D9FF;strokeColor=#9167C5;fontColor=#000000;swimlaneFillColor=#FFFFFF;" value="&lt;span style=&quot;font-weight:normal&quot;&gt;«entity»&lt;/span&gt;&lt;br&gt;cand_voluntario" vertex="1">
-          <mxGeometry height="263" width="378" x="1022" y="636" as="geometry" />
+          <mxGeometry height="199" width="378" x="1022" y="636" as="geometry" />
         </mxCell>
-        <mxCell id="cand_vol_a" parent="cand_vol" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;whiteSpace=wrap;fontSize=11;fontColor=#000000;" value="-origem: origem_cadastro&lt;br&gt;-rg: String [0..1]&lt;br&gt;-escolaridade: String [0..1]&lt;br&gt;-profissao: String [0..1]&lt;br&gt;-endereco, bairro, cep, cidade, uf: String [0..1]&lt;br&gt;-tipo_servico: String [0..1]&lt;br&gt;-objetivos: String [0..1] {≤ 300}&lt;br&gt;-condicoes: String [0..1] {≤ 300}&lt;br&gt;-menor_de_idade: Boolean&lt;br&gt;-autorizacao_status: situacao_autorizacao&lt;br&gt;-status: status_voluntario" vertex="1">
-          <mxGeometry height="175" width="378" y="40" as="geometry" />
+        <mxCell id="cand_vol_a" parent="cand_vol" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;whiteSpace=wrap;fontSize=11;fontColor=#000000;" value="-origem: origem_cadastro&lt;br&gt;-tipo_servico: String [0..1]&lt;br&gt;-objetivos: String [0..1] {≤ 300}&lt;br&gt;-condicoes: String [0..1] {≤ 300}&lt;br&gt;-menor_de_idade: Boolean&lt;br&gt;-autorizacao_status: situacao_autorizacao&lt;br&gt;-status: status_voluntario" vertex="1">
+          <mxGeometry height="111" width="378" y="40" as="geometry" />
         </mxCell>
         <mxCell id="cand_vol_l" parent="cand_vol" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
-          <mxGeometry height="8" width="378" y="215" as="geometry" />
+          <mxGeometry height="8" width="378" y="151" as="geometry" />
         </mxCell>
         <mxCell id="cand_vol_o" parent="cand_vol" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;whiteSpace=wrap;fontSize=11;fontColor=#000000;" value="+marcarAutorizacaoRecebida(): void&lt;br&gt;+imprimirTermo(): TermoAdesao" vertex="1">
-          <mxGeometry height="40" width="378" y="223" as="geometry" />
+          <mxGeometry height="40" width="378" y="159" as="geometry" />
         </mxCell>
         <mxCell id="noticia" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fontSize=12;fillColor=#F4D9FF;strokeColor=#9167C5;fontColor=#000000;swimlaneFillColor=#FFFFFF;" value="&lt;span style=&quot;font-weight:normal&quot;&gt;«entity»&lt;/span&gt;&lt;br&gt;noticia" vertex="1">
           <mxGeometry height="173" width="378" x="1022" y="959" as="geometry" />
@@ -328,7 +328,7 @@
             <mxPoint x="10" y="3" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="projeto_m6" connectable="0" parent="projeto_e4" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" value="1..*" vertex="1">
+        <mxCell id="projeto_m6" connectable="0" parent="projeto_e4" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" value="0..*" vertex="1">
           <mxGeometry relative="1" x="0.82" as="geometry">
             <mxPoint y="-7" as="offset" />
           </mxGeometry>
@@ -434,7 +434,7 @@
             <mxPoint x="1215.44" y="575.59" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="projeto_e26" edge="1" parent="1" source="candidatura" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#000000;endArrow=none;exitX=0;exitY=0.9;exitDx=0;exitDy=0;entryX=1;entryY=0.85;entryDx=0;entryDy=0;" target="pessoa" value="efetiva">
+        <mxCell id="projeto_e26" edge="1" parent="1" source="candidatura" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#000000;endArrow=none;exitX=0;exitY=0.9;exitDx=0;exitDy=0;entryX=1;entryY=0.85;entryDx=0;entryDy=0;" target="pessoa" value="submete">
           <mxGeometry relative="1" x="-0.4" as="geometry">
             <Array as="points">
               <mxPoint x="528" y="525.7" />
@@ -447,7 +447,7 @@
             <mxPoint y="-10" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="projeto_m28" connectable="0" parent="projeto_e26" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" value="0..1" vertex="1">
+        <mxCell id="projeto_m28" connectable="0" parent="projeto_e26" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" value="1" vertex="1">
           <mxGeometry relative="1" x="0.82" as="geometry">
             <mxPoint y="-10" as="offset" />
           </mxGeometry>

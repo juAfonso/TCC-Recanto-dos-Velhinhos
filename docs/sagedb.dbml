@@ -1,0 +1,375 @@
+// SAGE — esquema do banco para o dbdiagram.io (diagrama Bachman, docs/Sagedb_bachman2.png).
+// Gerado a partir do db/criar-banco.sql (migrações 001–011). Cole em dbdiagram.io e exporte o PNG.
+
+Table anonimizacao {
+  id uuid [pk, not null]
+  entidade_tipo text [not null]
+  entidade_id uuid [not null]
+  origem_id uuid
+  campos_retidos text[] [not null]
+  justificativa text
+  executado_por text [not null]
+  executado_em timestamptz [not null]
+}
+
+Table arquivo {
+  id uuid [pk, not null]
+  blob_url text [not null]
+  blob_pathname text [not null]
+  acesso text [not null]
+  categoria text [not null]
+  nome_original text [not null]
+  mime_type text [not null]
+  tamanho_bytes integer [not null]
+  enviado_por text [not null]
+  enviado_em timestamptz [not null]
+  removido_em timestamptz
+}
+
+Table aviso_privacidade {
+  versao text [pk, not null]
+  texto text [not null]
+  publicado_por text [not null]
+  publicado_em timestamptz [not null]
+}
+
+Table campanha {
+  id uuid [pk, not null]
+  nome text [not null]
+  objetivo text [not null]
+  periodo_inicio date [not null]
+  periodo_fim date [not null]
+  meta_valor numeric(12,2)
+  arrecadado_valor numeric(12,2)
+  arrecadado_por text
+  arrecadado_em timestamptz
+  solicitacao_origem_id uuid
+  status text [not null]
+  criado_por text [not null]
+  criado_em timestamptz [not null]
+  atualizado_por text
+  atualizado_em timestamptz
+  encerrado_por text
+  encerrado_em timestamptz
+}
+
+Table cand_funcionario {
+  id uuid [pk, not null]
+  protocolo text [not null]
+  pessoa_id uuid [not null]
+  cargo text [not null]
+  curriculo_arquivo_id uuid
+  curriculo_texto text
+  status text [not null]
+  motivo_rejeicao text
+  triado_por text
+  triado_em timestamptz
+  concluido_em timestamptz
+  efetivado_em timestamptz
+  curriculo_anonimizado_em timestamptz
+  anonimizado_em timestamptz
+  criado_por text [not null]
+  criado_em timestamptz [not null]
+}
+
+Table cand_voluntario {
+  id uuid [pk, not null]
+  protocolo text [not null]
+  pessoa_id uuid [not null]
+  origem text [not null]
+  tipo_servico text
+  objetivos text
+  condicoes text
+  menor_de_idade boolean [not null]
+  autorizacao_status text [not null]
+  autorizacao_recebida_por text
+  autorizacao_recebida_em timestamptz
+  status text [not null]
+  motivo_rejeicao text
+  triado_por text
+  triado_em timestamptz
+  concluido_em timestamptz
+  anonimizado_em timestamptz
+  criado_por text [not null]
+  criado_em timestamptz [not null]
+}
+
+Table chave_pix_institucional {
+  id uuid [pk, not null]
+  chave text [not null]
+  tipo_chave text [not null]
+  nome_recebedor text [not null]
+  cidade text [not null]
+  ativa boolean [not null]
+  criado_por text [not null]
+  criado_em timestamptz [not null]
+  atualizado_por text [not null]
+  atualizado_em timestamptz [not null]
+}
+
+Table configuracao {
+  chave text [pk, not null]
+  valor text [not null]
+  atualizado_por text [not null]
+  atualizado_em timestamptz [not null]
+}
+
+Table consentimento {
+  id uuid [pk, not null]
+  cand_voluntario_id uuid
+  cand_funcionario_id uuid
+  solicitacao_externa_id uuid
+  pessoa_id uuid
+  aviso_versao text [not null]
+  finalidade text [not null]
+  aceito_em timestamptz [not null]
+  revogado_em timestamptz
+  revogado_por text
+}
+
+Table conta_institucional {
+  id uuid [pk, not null]
+  identificador text [not null]
+  senha_hash text [not null]
+  ativo boolean [not null]
+  criado_por text [not null]
+  criado_em timestamptz [not null]
+  atualizado_por text
+  atualizado_em timestamptz
+}
+
+Table conteudo_institucional {
+  id integer [pk, not null]
+  historia text [not null]
+  missao text [not null]
+  equipe text [not null]
+  acolhimento text [not null]
+  bazar text [not null]
+  atualizado_por text [not null]
+  atualizado_em timestamptz [not null]
+}
+
+Table conteudo_institucional_imagem {
+  id uuid [pk, not null]
+  arquivo_id uuid [not null]
+  texto_alternativo text [not null]
+  ordem integer [not null]
+  ativo boolean [not null]
+  criado_por text [not null]
+  criado_em timestamptz [not null]
+  desativado_por text
+  desativado_em timestamptz
+}
+
+Table doacao {
+  id uuid [pk, not null]
+  tipo text [not null]
+  valor numeric(12,2) [not null]
+  declarada_em timestamptz [not null]
+  pessoa_id uuid
+  status text [not null]
+  motivo_nao_localizada text
+  conferido_por text
+  conferido_em timestamptz
+  criado_por text [not null]
+}
+
+Table evento {
+  id uuid [pk, not null]
+  nome text [not null]
+  objetivo text [not null]
+  recursos_necessarios text
+  data date [not null]
+  solicitacao_origem_id uuid
+  status text [not null]
+  criado_por text [not null]
+  criado_em timestamptz [not null]
+  atualizado_por text
+  atualizado_em timestamptz
+  encerrado_por text
+  encerrado_em timestamptz
+}
+
+Table falha_email {
+  id uuid [pk, not null]
+  destinatario text [not null]
+  motivo text [not null]
+  modelo text [not null]
+  entidade_tipo text
+  entidade_id uuid
+  erro text [not null]
+  falhou_em timestamptz [not null]
+  tratada_por text
+  tratada_em timestamptz
+  anonimizado_em timestamptz
+}
+
+Table historico_alteracao {
+  id uuid [pk, not null]
+  entidade_tipo text [not null]
+  entidade_id uuid [not null]
+  estado_anterior jsonb [not null]
+  alterado_por text [not null]
+  alterado_em timestamptz [not null]
+  anonimizado_em timestamptz
+}
+
+Table item_necessario {
+  id uuid [pk, not null]
+  nome text [not null]
+  quantidade numeric(10,2) [not null]
+  unidade text [not null]
+  prioridade text [not null]
+  status text [not null]
+  quantidade_atualizada_em timestamptz [not null]
+  criado_por text [not null]
+  criado_em timestamptz [not null]
+  atualizado_por text
+  atualizado_em timestamptz
+  baixa_por text
+  baixa_em timestamptz
+}
+
+Table limite_tentativa {
+  chave text [pk, not null]
+  janela_inicio timestamptz [pk, not null]
+  contagem integer [not null]
+}
+
+Table noticia {
+  id uuid [pk, not null]
+  titulo text [not null]
+  corpo text [not null]
+  imagem_arquivo_id uuid
+  imagem_alt text
+  status text [not null]
+  criado_por text [not null]
+  criado_em timestamptz [not null]
+  atualizado_por text
+  atualizado_em timestamptz
+  status_alterado_por text
+  status_alterado_em timestamptz
+}
+
+Table papel {
+  id uuid [pk, not null]
+  pessoa_id uuid [not null]
+  tipo text [not null]
+  status text [not null]
+  origem_id uuid
+  inicio_em timestamptz [not null]
+  fim_em timestamptz
+  criado_por text [not null]
+  alterado_por text
+  alterado_em timestamptz
+}
+
+Table pessoa {
+  id uuid [pk, not null]
+  cpf text [not null]
+  nome text [not null]
+  email text
+  telefone text
+  data_nascimento date
+  rg text
+  escolaridade text
+  profissao text
+  endereco text
+  bairro text
+  cep text
+  cidade text
+  uf text
+  ativo boolean [not null]
+  senha_hash text
+  senha_definida_em timestamptz
+  anonimizado_em timestamptz
+  criado_por text [not null]
+  criado_em timestamptz [not null]
+  atualizado_por text
+  atualizado_em timestamptz [not null]
+}
+
+Table recurso {
+  id uuid [pk, not null]
+  campanha_id uuid [not null]
+  tipo text [not null]
+  descricao text [not null]
+  quantidade_arrecadada numeric(12,2)
+  unidade text
+  arrecadado_por text
+  arrecadado_em timestamptz
+  ativo boolean [not null]
+  criado_por text [not null]
+  criado_em timestamptz [not null]
+  desativado_por text
+  desativado_em timestamptz
+}
+
+Table registro_auditoria {
+  id bigserial [pk, not null]
+  autor_tipo text [not null]
+  autor_id uuid
+  acao text [not null]
+  entidade_tipo text
+  entidade_id uuid
+  detalhe jsonb [not null]
+  ocorrido_em timestamptz [not null]
+}
+
+Table schema_migrations {
+  nome text [pk, not null]
+  aplicada_em timestamptz [not null]
+}
+
+Table solicitacao_externa {
+  id uuid [pk, not null]
+  protocolo text [not null]
+  tipo text [not null]
+  nome_contato text [not null]
+  email text
+  telefone text
+  nome_iniciativa text [not null]
+  objetivo text [not null]
+  data_pretendida date
+  periodo_inicio date
+  periodo_fim date
+  recursos_esperados text
+  itens_arrecadar text[]
+  status text [not null]
+  motivo_rejeicao text
+  triado_por text
+  triado_em timestamptz
+  concluido_em timestamptz
+  anonimizado_em timestamptz
+  criado_por text [not null]
+  criado_em timestamptz [not null]
+}
+
+Table token_senha {
+  id uuid [pk, not null]
+  pessoa_id uuid [not null]
+  finalidade text [not null]
+  token_hash text [not null]
+  expira_em timestamptz [not null]
+  usado_em timestamptz
+  invalidado_em timestamptz
+  criado_em timestamptz [not null]
+}
+
+Ref: anonimizacao.origem_id > anonimizacao.id
+Ref: campanha.solicitacao_origem_id - solicitacao_externa.id
+Ref: cand_funcionario.curriculo_arquivo_id - arquivo.id
+Ref: cand_funcionario.pessoa_id > pessoa.id
+Ref: cand_voluntario.pessoa_id > pessoa.id
+Ref: consentimento.aviso_versao > aviso_privacidade.versao
+Ref: consentimento.cand_funcionario_id - cand_funcionario.id
+Ref: consentimento.cand_voluntario_id - cand_voluntario.id
+Ref: consentimento.pessoa_id > pessoa.id
+Ref: consentimento.solicitacao_externa_id - solicitacao_externa.id
+Ref: conteudo_institucional_imagem.arquivo_id - arquivo.id
+Ref: doacao.pessoa_id > pessoa.id
+Ref: evento.solicitacao_origem_id - solicitacao_externa.id
+Ref: noticia.imagem_arquivo_id - arquivo.id
+Ref: papel.pessoa_id > pessoa.id
+Ref: recurso.campanha_id > campanha.id
+Ref: token_senha.pessoa_id > pessoa.id

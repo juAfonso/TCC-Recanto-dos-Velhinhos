@@ -890,6 +890,19 @@ Passo a passo de comandos e validação em
   `npm run migrate -- --producao` na `main` logo depois do deploy; até lá, o
   site novo dá erro onde lê as colunas renomeadas. Na `main` ela roda depois
   da 011.
+- **Diagramas ampliados por módulo (decidido em 2026-12-12, orientador:
+  "separar por módulos").** O DER e os dois diagramas de classes inteiros
+  ficam ilegíveis na largura da folha. Cada `.drawio` ganhou páginas "Módulo
+  N", que são as versões ampliadas no documento: 1 Pessoas e acesso, 2
+  Candidaturas e triagem, 3 Doação, 4 Privacidade (LGPD), 5 Solicitações,
+  eventos e campanhas, 6 Divulgação e, só no de projeto, 7 Sistema (o DER
+  não tem tabelas de sistema). Entidade de outro módulo aparece numa caixa
+  cinza tracejada, só para mostrar a ligação, com "(ver módulo N)"; cada
+  página de classes traz as enumerações que usa. **A primeira página é a
+  fonte:** as de módulo são geradas por `python scripts/modulos-diagramas.py`,
+  que as substitui. Mudou a primeira página? Rode o script e exporte os PNGs
+  de novo; não edite a página de módulo à mão, que a próxima geração
+  apaga. Caixa nova precisa entrar num módulo, no próprio script.
 - **Formulário de voluntário (decidido em 2026-10-06, fase 6).** Obrigatórios:
   identificação, endereço, contato e tipo de serviço; escolaridade, profissão,
   objetivos e dias/horários são opcionais (a equipe completa na entrevista).

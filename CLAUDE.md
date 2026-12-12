@@ -835,10 +835,13 @@ Passo a passo de comandos e validação em
      ficam, porque servem a esse vínculo; para apagar tudo, anonimiza-se a
      pessoa. O prazo de 6 meses (FR-056) segue a mesma regra.
   **Reabre os diagramas aprovados em 01/12** (DER, classes e Bachman), a
-  pedido do próprio orientador. **Pendente:** atualizar
-  `docs/der-sage.drawio`, os dois diagramas de classes (`.drawio` e `.png`)
-  e o `docs/Sagedb_bachman2roxo.png`; o `docs/tabelas-banco-de-dados.md` e o
-  `db/criar-banco.sql` já estão atualizados.
+  pedido do próprio orientador. Os fontes já estão atualizados
+  (`docs/der-sage.drawio`, os dois `.drawio` de classes, o dicionário de
+  dados e o `db/criar-banco.sql`), e o `docs/sagedb.dbml` traz o esquema
+  para o dbdiagram.io. **Pendente: exportar os PNGs** (`docs/DER SAGE.png`,
+  `docs/diagrama-classes-dominio.png`, `docs/diagrama-classes-projeto.png`
+  pelo draw.io, e o `docs/Sagedb_bachman2.png` colando o `.dbml` no
+  dbdiagram.io).
   **Depois do merge:** `npm run migrate` na `dev` e
   `npm run migrate -- --producao` na `main` **logo depois do deploy**. A
   migração apaga as colunas antigas: até ela rodar, o site novo dá erro nas

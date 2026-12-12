@@ -1,5 +1,4 @@
-// GET /api/admin/pessoas/:id — todos os dados, papéis, submissões ligadas (pelo vínculo ou pelo
-// mesmo CPF), consentimentos, doações associativas e histórico de correções (FR-023, FR-037a).
+// GET /api/admin/pessoas/:id — todos os dados, papéis, candidaturas da pessoa, consentimentos, doações associativas e histórico de correções (FR-023, FR-037a).
 // PUT /api/admin/pessoas/:id — corrige nome, data de nascimento, e-mail e telefone (FR-037).
 //   O CPF não muda: ele identifica a pessoa (FR-048). Anonimizado → 409. Estado anterior no histórico.
 
@@ -20,15 +19,14 @@ export const GET = rota(async (request) => {
   const [papeis, voluntarios, candidaturas, consentimentos, [doacoes], historico] = await Promise.all([
     sql`SELECT tipo, status, inicio_em, fim_em, alterado_por, alterado_em FROM papel WHERE pessoa_id = ${id} ORDER BY inicio_em`,
     sql`SELECT id, protocolo, origem, status, autorizacao_status, menor_de_idade, criado_em FROM cand_voluntario
-        WHERE pessoa_id = ${id} OR (cpf = ${p.cpf} AND anonimizado_em IS NULL) ORDER BY criado_em DESC`,
+        WHERE pessoa_id = ${id} ORDER BY criado_em DESC`,
     sql`SELECT id, protocolo, cargo, status, criado_em FROM cand_funcionario
-        WHERE pessoa_id = ${id} OR (cpf = ${p.cpf} AND anonimizado_em IS NULL) ORDER BY criado_em DESC`,
+        WHERE pessoa_id = ${id} ORDER BY criado_em DESC`,
     sql`SELECT c.id, c.aviso_versao, c.finalidade, c.aceito_em, c.revogado_em
         FROM consentimento c
         LEFT JOIN cand_voluntario v ON v.id = c.cand_voluntario_id
         LEFT JOIN cand_funcionario k ON k.id = c.cand_funcionario_id
         WHERE c.pessoa_id = ${id} OR v.pessoa_id = ${id} OR k.pessoa_id = ${id}
-           OR (v.cpf = ${p.cpf} AND v.anonimizado_em IS NULL) OR (k.cpf = ${p.cpf} AND k.anonimizado_em IS NULL)
         ORDER BY c.aceito_em DESC`,
     sql`SELECT count(*) FILTER (WHERE status = 'confirmada')::int AS confirmadas,
                count(*) FILTER (WHERE status = 'pendente')::int AS pendentes
@@ -44,6 +42,14 @@ export const GET = rota(async (request) => {
     dataNascimento: p.data_nascimento ? dataTexto(p.data_nascimento) : null,
     email: p.email,
     telefone: p.telefone,
+    rg: p.rg,
+    escolaridade: p.escolaridade,
+    profissao: p.profissao,
+    endereco: p.endereco,
+    bairro: p.bairro,
+    cep: p.cep,
+    cidade: p.cidade,
+    uf: p.uf,
     ativo: p.ativo && papeis.some((x) => x.status === 'ativo'),
     anonimizado: Boolean(p.anonimizado_em),
     contaDoador: p.senha_definida_em ? 'senha definida' : null,

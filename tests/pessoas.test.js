@@ -67,7 +67,10 @@ test('voluntário adulto do Painel nasce aprovado com papel; menor fica pendente
   assert.equal(menor.status, 201);
   assert.equal(menor.corpo.status, 'pendente');
   assert.equal(menor.corpo.autorizacaoStatus, 'pendente');
-  assert.equal(menor.corpo.id, null, 'a pessoa só nasce na aprovação, depois da autorização');
+  // Desde 2026-12-12 a pessoa nasce com o cadastro; o papel é que espera a autorização.
+  assert.ok(menor.corpo.id, 'a pessoa nasce junto com o cadastro');
+  const papeisDoMenor = await sql`SELECT 1 FROM papel WHERE pessoa_id = ${menor.corpo.id}`;
+  assert.equal(papeisDoMenor.length, 0, 'o papel de voluntário só vem na aprovação, depois da autorização');
 });
 
 test('o Painel não adiciona o papel de doador associado', async () => {
@@ -113,8 +116,8 @@ test('inativar o papel de doador tira o login, não apaga nada, e reativar devol
 test('inativar com submissão em triagem avisa e só segue com confirmação (FR-023a)', async () => {
   const [p] = await sql`SELECT id FROM pessoa WHERE cpf = '39053344705'`;
   await sql`
-    INSERT INTO cand_funcionario (protocolo, cargo, nome, cpf, data_nascimento, telefone, email, curriculo_texto, criado_por)
-    VALUES ('CAN-TESTE00001', 'cozinha', 'Funcionária Teste', '39053344705', '1985-01-02', '2433334444', 'func@exemplo.invalid', 'Experiência em cozinha.', 'teste')`;
+    INSERT INTO cand_funcionario (protocolo, pessoa_id, cargo, curriculo_texto, criado_por)
+    VALUES ('CAN-TESTE00001', ${p.id}, 'cozinha', 'Experiência em cozinha.', 'teste')`;
   const aviso = await post(`/api/admin/pessoas/${p.id}/inativar`, { papel: 'funcionario' });
   assert.equal(aviso.status, 409);
   assert.equal(aviso.corpo.erro.confirmarAviso, true);

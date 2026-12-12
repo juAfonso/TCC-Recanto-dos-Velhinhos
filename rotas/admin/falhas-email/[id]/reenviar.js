@@ -25,9 +25,12 @@ export const POST = rota(async (request) => {
       'Link de senha não pode ser reenviado pelo Painel. Avise o doador para pedir um novo em "Esqueci minha senha", na tela de login.');
   }
 
-  const [s] = await sql.query(
-    `SELECT ${NOME[f.entidade_tipo]} AS nome, email, protocolo, motivo_rejeicao, anonimizado_em
-     FROM ${f.entidade_tipo} WHERE id = $1`, [f.entidade_id]);
+  // Nas candidaturas, nome e e-mail vêm da pessoa (2026-12-12).
+  const [s] = await sql.query(f.entidade_tipo === 'solicitacao_externa'
+    ? `SELECT nome_contato AS nome, email, protocolo, motivo_rejeicao, anonimizado_em
+       FROM solicitacao_externa WHERE id = $1`
+    : `SELECT p.nome, p.email, t.protocolo, t.motivo_rejeicao, COALESCE(t.anonimizado_em, p.anonimizado_em) AS anonimizado_em
+       FROM ${f.entidade_tipo} t JOIN pessoa p ON p.id = t.pessoa_id WHERE t.id = $1`, [f.entidade_id]);
   if (!s || s.anonimizado_em) falhar(409, 'REGISTRO_ANONIMIZADO', 'O registro deste e-mail foi anonimizado. Não há para quem reenviar.');
 
   const enviado = await enviarEmail({

@@ -96,8 +96,8 @@ document.addEventListener('DOMContentLoaded', () => {
   let alvoAtual = null;
   const O_QUE = {
     pessoa: 'Nome, CPF, contatos e data de nascimento da pessoa viram "[anonimizado]", e o mesmo vale para os cadastros e candidaturas dela. O acesso é desligado. As doações continuam, sem o nome de quem doou.',
-    cand_voluntario: 'Nome, CPF, RG, endereço e contatos do cadastro viram "[anonimizado]".',
-    cand_funcionario: 'Nome, CPF e contatos viram "[anonimizado]" e o currículo é apagado do armazenamento.',
+    cand_voluntario: 'Objetivos e condições do cadastro são apagados. Nome, CPF, RG, endereço e contatos ficam no cadastro da pessoa: viram "[anonimizado]" só se ela não tiver outro vínculo com o Recanto (doadora, voluntária, funcionária ou outra candidatura). Se tiver, anonimize a pessoa.',
+    cand_funcionario: 'O currículo é apagado do armazenamento. Nome, CPF e contatos ficam no cadastro da pessoa: viram "[anonimizado]" só se ela não tiver outro vínculo com o Recanto. Se tiver, anonimize a pessoa.',
     curriculo: 'Só o currículo (arquivo e texto) é apagado. O resto da candidatura continua.',
     solicitacao: 'Nome, contatos e objetivo da proposta viram "[anonimizado]". O nome do evento e as datas continuam.',
   };

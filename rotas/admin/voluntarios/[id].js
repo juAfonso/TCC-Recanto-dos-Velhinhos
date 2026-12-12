@@ -1,14 +1,17 @@
 // GET /api/admin/voluntarios/:id — todos os campos coletados (FR-037a).
 // PUT /api/admin/voluntarios/:id — corrige os dados sem mudar o status (FR-037, 2026-10-06):
-// mesmas validações do Portal; estado anterior no histórico; anonimizado → 409; se aprovado,
-// nome, e-mail e telefone são corrigidos também na `pessoa`. O CPF de quem já foi aprovado não
-// muda por aqui: ele identifica a pessoa (FR-048).
+// mesmas validações do Portal; estado anterior no histórico; anonimizado → 409.
+// Desde 2026-12-12 os dados pessoais estão em `pessoa`: a correção vai para ela (com histórico
+// próprio) e o cadastro guarda só tipo de serviço, objetivos e condições. O CPF só muda se a
+// pessoa existir apenas por causa deste cadastro (corrigirCpf): ele identifica a pessoa (FR-048).
 
 import { sql, transacao } from '../../_lib/db.js';
 import { exigirAdmin } from '../../_lib/acesso.js';
 import { registrarAuditoria } from '../../_lib/auditoria.js';
 import { registrarAlteracao } from '../../_lib/historico.js';
-import { validarCadastro, CAMPOS } from '../../_lib/voluntarios.js';
+import { validarCadastro, CAMPOS_CADASTRO } from '../../_lib/voluntarios.js';
+import { CAMPOS_PESSOA } from '../../_lib/papeis.js';
+import { corrigirPessoa, corrigirCpf } from '../../_lib/pessoas.js';
 import { idadeEm, dataTexto } from '../../_lib/datas.js';
 import { json, lerJson, falhar, idDaRota, rota } from '../../_lib/http.js';
 
@@ -16,6 +19,7 @@ export function paraTela(c, consentimento) {
   const nascimento = c.data_nascimento ? dataTexto(c.data_nascimento) : null;
   return {
     id: c.id,
+    pessoaId: c.pessoa_id,
     protocolo: c.protocolo,
     origem: c.origem,
     status: c.status,
@@ -52,7 +56,9 @@ export function paraTela(c, consentimento) {
 export const GET = rota(async (request) => {
   await exigirAdmin(request);
   const id = idDaRota(request);
-  const [c] = await sql`SELECT * FROM cand_voluntario WHERE id = ${id}`;
+  const [c] = await sql.query(
+    `SELECT v.*, p.cpf, ${CAMPOS_PESSOA.map((campo) => `p.${campo}`).join(', ')}
+     FROM cand_voluntario v JOIN pessoa p ON p.id = v.pessoa_id WHERE v.id = $1`, [id]);
   if (!c) falhar(404, 'NAO_ENCONTRADO', 'Cadastro não encontrado.');
   const [consentimento] = await sql`SELECT aviso_versao, aceito_em, revogado_em FROM consentimento WHERE cand_voluntario_id = ${id}`;
   return json(paraTela(c, consentimento));
@@ -65,12 +71,16 @@ export const PUT = rota(async (request) => {
   const autor = conta.identificador;
 
   await transacao(async (tx) => {
-    const [atual] = await tx.query('SELECT * FROM cand_voluntario WHERE id = $1 FOR UPDATE', [id]);
+    const [atual] = await tx.query(
+      `SELECT v.*, p.anonimizado_em AS pessoa_anonimizada_em
+       FROM cand_voluntario v JOIN pessoa p ON p.id = v.pessoa_id WHERE v.id = $1 FOR UPDATE OF v`, [id]);
     if (!atual) falhar(404, 'NAO_ENCONTRADO', 'Cadastro não encontrado.');
-    if (atual.anonimizado_em) falhar(409, 'REGISTRO_ANONIMIZADO', 'Este cadastro foi anonimizado e não pode ser corrigido.');
-    if (atual.status === 'aprovado' && dados.cpf !== atual.cpf) {
-      falhar(422, 'CPF_NAO_ALTERAVEL', 'O CPF de um voluntário já aprovado identifica a pessoa e não pode ser trocado aqui.', ['cpf']);
+    if (atual.anonimizado_em || atual.pessoa_anonimizada_em) {
+      falhar(409, 'REGISTRO_ANONIMIZADO', 'Este cadastro foi anonimizado e não pode ser corrigido.');
     }
+
+    await corrigirCpf(tx, atual.pessoa_id, dados.cpf, { tabela: 'cand_voluntario', id });
+    await corrigirPessoa(tx, atual.pessoa_id, dados, CAMPOS_PESSOA, autor);
 
     // Data de nascimento corrigida enquanto em triagem: refaz a regra do menor (FR-012).
     let autorizacao = atual.autorizacao_status;
@@ -78,25 +88,13 @@ export const PUT = rota(async (request) => {
       autorizacao = dados.menor_de_idade ? 'pendente' : 'nao_se_aplica';
     }
 
-    await registrarAlteracao({ entidadeTipo: 'cand_voluntario', entidadeId: id, estadoAnterior: atual, autor }, tx);
+    const anterior = Object.fromEntries(['menor_de_idade', 'autorizacao_status', ...CAMPOS_CADASTRO].map((c) => [c, atual[c]]));
+    await registrarAlteracao({ entidadeTipo: 'cand_voluntario', entidadeId: id, estadoAnterior: anterior, autor }, tx);
     await tx.query(
-      `UPDATE cand_voluntario SET ${CAMPOS.map((c, i) => `${c} = $${i + 2}`).join(', ')},
-              menor_de_idade = $${CAMPOS.length + 2}, autorizacao_status = $${CAMPOS.length + 3}
+      `UPDATE cand_voluntario SET ${CAMPOS_CADASTRO.map((c, i) => `${c} = $${i + 2}`).join(', ')},
+              menor_de_idade = $${CAMPOS_CADASTRO.length + 2}, autorizacao_status = $${CAMPOS_CADASTRO.length + 3}
        WHERE id = $1`,
-      [id, ...CAMPOS.map((c) => dados[c]), dados.menor_de_idade, autorizacao]);
-
-    if (atual.status === 'aprovado' && atual.pessoa_id) {
-      const [pessoa] = await tx.query('SELECT nome, email, telefone FROM pessoa WHERE id = $1', [atual.pessoa_id]);
-      await registrarAlteracao({ entidadeTipo: 'pessoa', entidadeId: atual.pessoa_id, estadoAnterior: pessoa, autor }, tx);
-      try {
-        await tx.query(
-          `UPDATE pessoa SET nome = $2, email = $3, telefone = $4, atualizado_por = $5, atualizado_em = now() WHERE id = $1`,
-          [atual.pessoa_id, dados.nome, dados.email, dados.telefone, autor]);
-      } catch (e) {
-        if (e.code === '23505') falhar(409, 'EMAIL_EM_USO', 'Este e-mail já pertence a outra pessoa cadastrada.', ['email']);
-        throw e;
-      }
-    }
+      [id, ...CAMPOS_CADASTRO.map((c) => dados[c]), dados.menor_de_idade, autorizacao]);
 
     await registrarAuditoria({
       autorTipo: 'conta_institucional', autorId: conta.id,

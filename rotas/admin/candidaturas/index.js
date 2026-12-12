@@ -13,11 +13,11 @@ export const GET = rota(async (request) => {
   if (!STATUS.has(status)) falhar(400, 'STATUS_INVALIDO', 'Filtro de status inválido.');
 
   const linhas = await sql`
-    SELECT id, protocolo, cargo, nome, data_nascimento, status, criado_em, triado_em,
-           curriculo_arquivo_id IS NOT NULL AS tem_arquivo, anonimizado_em
-    FROM cand_funcionario
-    WHERE ${status} = 'todas' OR status = ${status}
-    ORDER BY CASE WHEN status IN ('em_analise', 'entrevista') THEN criado_em END ASC, criado_em DESC
+    SELECT c.id, c.protocolo, c.cargo, p.nome, p.data_nascimento, c.status, c.criado_em, c.triado_em,
+           c.curriculo_arquivo_id IS NOT NULL AS tem_arquivo, c.anonimizado_em
+    FROM cand_funcionario c JOIN pessoa p ON p.id = c.pessoa_id
+    WHERE ${status} = 'todas' OR c.status = ${status}
+    ORDER BY CASE WHEN c.status IN ('em_analise', 'entrevista') THEN c.criado_em END ASC, c.criado_em DESC
     LIMIT 300`;
   const [contagem] = await sql`
     SELECT count(*) FILTER (WHERE status = 'em_analise')::int AS em_analise,

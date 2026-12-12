@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net" agent="SAGE">
   <diagram id="der" name="DER SAGE">
-    <mxGraphModel dx="1241" dy="751" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2140" pageHeight="1420" math="0" shadow="0">
+    <mxGraphModel dx="2102" dy="1271" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2140" pageHeight="1420" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -78,10 +78,10 @@
             <mxPoint x="975" y="200" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="efetiva" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FBEEFF;strokeColor=#000000;fontSize=13;" value="efetiva" vertex="1">
+        <mxCell id="submete" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FBEEFF;strokeColor=#000000;fontSize=13;" value="submete" vertex="1">
           <mxGeometry height="76" width="120" x="515" y="52" as="geometry" />
         </mxCell>
-        <mxCell id="l4" edge="1" parent="1" source="candidatura" style="endArrow=none;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="efetiva">
+        <mxCell id="l4" edge="1" parent="1" source="candidatura" style="endArrow=none;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="submete">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="l4_c" connectable="0" parent="l4" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=none;" value="(0,N)" vertex="1">
@@ -89,15 +89,15 @@
             <mxPoint x="-26" y="-12" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="l5" edge="1" parent="1" source="pessoa" style="endArrow=none;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="efetiva">
+        <mxCell id="l5" edge="1" parent="1" source="pessoa" style="endArrow=none;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="submete">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="l5_c" connectable="0" parent="l5" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=none;" value="(0,1)" vertex="1">
+        <mxCell id="l5_c" connectable="0" parent="l5" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=none;" value="(1,1)" vertex="1">
           <mxGeometry relative="1" x="-1" as="geometry">
             <mxPoint x="22" y="-14" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="aceita_cand" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FBEEFF;strokeColor=#000000;fontSize=13;" value="aceita" vertex="1">
+        <mxCell id="aceita_cand" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FBEEFF;strokeColor=#000000;fontSize=13;" value="concorda" vertex="1">
           <mxGeometry height="76" width="120" x="1185" y="52" as="geometry" />
         </mxCell>
         <mxCell id="l6" edge="1" parent="1" source="candidatura" style="endArrow=none;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="aceita_cand">
@@ -149,7 +149,7 @@
         <mxCell id="l11" edge="1" parent="1" source="papel" style="endArrow=none;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="pertence">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="l11_c" connectable="0" parent="l11" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=none;" value="(1,N)" vertex="1">
+        <mxCell id="l11_c" connectable="0" parent="l11" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=13;labelBackgroundColor=none;" value="(0,N)" vertex="1">
           <mxGeometry relative="1" x="-1" as="geometry">
             <mxPoint x="22" y="-14" as="offset" />
           </mxGeometry>
@@ -192,7 +192,7 @@
             <mxPoint x="-20" y="12" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="aceita_sol" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FBEEFF;strokeColor=#000000;fontSize=13;" value="aceita" vertex="1">
+        <mxCell id="aceita_sol" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FBEEFF;strokeColor=#000000;fontSize=13;" value="aprova" vertex="1">
           <mxGeometry height="76" width="120" x="1185" y="610" as="geometry" />
         </mxCell>
         <mxCell id="l16" edge="1" parent="1" source="solicitacao" style="endArrow=none;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="aceita_sol">
@@ -249,7 +249,7 @@
             <mxPoint x="26" y="-12" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="decorre_ev" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FBEEFF;strokeColor=#000000;fontSize=13;" value="decorre" vertex="1">
+        <mxCell id="decorre_ev" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FBEEFF;strokeColor=#000000;fontSize=13;" value="deriva" vertex="1">
           <mxGeometry height="76" width="120" x="1185" y="890" as="geometry" />
         </mxCell>
         <mxCell id="l22" edge="1" parent="1" source="evento" style="endArrow=none;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="decorre_ev">
@@ -295,7 +295,7 @@
             <mxPoint x="60" y="16" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="nota_restr" parent="1" style="shape=note;whiteSpace=wrap;html=1;size=14;align=left;verticalAlign=top;spacingLeft=10;spacingRight=14;spacingTop=6;fontSize=13;fillColor=#FFFFFF;strokeColor=#C48AE8;" value="&lt;b&gt;Restrições de integridade&lt;/b&gt;&lt;br&gt;1. Toda pessoa tem pelo menos um papel (funcionário, voluntário ou doador associado).&lt;br&gt;2. Funcionário e voluntário não ficam ativos ao mesmo tempo na mesma pessoa. Na efetivação de um voluntário, o papel de voluntário é encerrado, não apagado.&lt;br&gt;3. Doação espontânea não tem pessoa; a associativa tem exatamente uma.&lt;br&gt;4. Todo consentimento pertence a exatamente um dono: uma pessoa (doador associado), uma candidatura ou uma solicitação externa. O doador tem um consentimento por versão do aviso aceita.&lt;br&gt;5. A página institucional tem no máximo 6 imagens ativas na galeria.&lt;br&gt;6. Todo registro de auditoria tem no máximo um autor: uma conta institucional ou uma pessoa (doador associado). Ações do sistema ou de visitante sem login não têm autor." vertex="1">
+        <mxCell id="nota_restr" parent="1" style="shape=note;whiteSpace=wrap;html=1;size=14;align=left;verticalAlign=top;spacingLeft=10;spacingRight=14;spacingTop=6;fontSize=13;fillColor=#FFFFFF;strokeColor=#C48AE8;" value="&lt;b&gt;Restrições de integridade&lt;/b&gt;&lt;br&gt;1. Toda candidatura pertence a exatamente uma pessoa; os dados pessoais ficam só na pessoa. Quem só se candidatou é pessoa sem papel (funcionário, voluntário ou doador associado).&lt;br&gt;2. Funcionário e voluntário não ficam ativos ao mesmo tempo na mesma pessoa. Na efetivação de um voluntário, o papel de voluntário é encerrado, não apagado.&lt;br&gt;3. Doação espontânea não tem pessoa; a associativa tem exatamente uma.&lt;br&gt;4. Todo consentimento pertence a exatamente um dono: uma pessoa (doador associado), uma candidatura ou uma solicitação externa. O doador tem um consentimento por versão do aviso aceita.&lt;br&gt;5. A página institucional tem no máximo 6 imagens ativas na galeria.&lt;br&gt;6. Todo registro de auditoria tem no máximo um autor: uma conta institucional ou uma pessoa (doador associado). Ações do sistema ou de visitante sem login não têm autor." vertex="1">
           <mxGeometry height="200" width="800" x="1230" y="1150" as="geometry" />
         </mxCell>
         <mxCell id="conteudo_img" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F4D9FF;strokeColor=#C48AE8;fontSize=15;" value="conteudo_institucional_imagem" vertex="1">
@@ -329,7 +329,7 @@
         <mxCell id="executa_pessoa" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FBEEFF;strokeColor=#000000;fontSize=13;" value="executa" vertex="1">
           <mxGeometry height="76" width="120" x="155" y="722" as="geometry" />
         </mxCell>
-        <mxCell id="executa_conta" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FBEEFF;strokeColor=#000000;fontSize=13;" value="executa" vertex="1">
+        <mxCell id="executa_conta" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FBEEFF;strokeColor=#000000;fontSize=13;" value="efetua" vertex="1">
           <mxGeometry height="76" width="120" x="155" y="1002" as="geometry" />
         </mxCell>
         <mxCell id="l28" edge="1" parent="1" source="pessoa" style="endArrow=none;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;exitX=0.1;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="executa_pessoa">

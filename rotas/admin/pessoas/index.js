@@ -68,14 +68,8 @@ export const POST = rota(async (request) => {
         ['cpf'], null, { id: existente.id });
     }
 
+    // CPF novo: não há cadastro em triagem (desde 2026-12-12, quem se candidata já é pessoa).
     if (perfil === 'voluntario') {
-      const [emTriagem] = await tx.query(
-        `SELECT protocolo FROM cand_voluntario
-         WHERE cpf = $1 AND status IN ('pendente', 'entrevista') AND anonimizado_em IS NULL`, [dados.cpf]);
-      if (emTriagem) {
-        falhar(409, 'VOLUNTARIO_EM_TRIAGEM',
-          `Esta pessoa já tem um cadastro de voluntário em triagem (protocolo ${emTriagem.protocolo}). Decida por ele em Triagem › Voluntários.`, ['cpf']);
-      }
       const r = await cadastrarVoluntarioPainel(tx, dados, autor);
       await registrarAuditoria({
         autorTipo: 'conta_institucional', autorId: conta.id, acao: 'voluntario.cadastrar_painel',

@@ -45,6 +45,8 @@ tem login (FR-025). Uma pessoa = uma linha, identificada pelo CPF (FR-048).
 | `cpf` | `text` UNIQUE | só dígitos, validado; anonimizável |
 | `nome`, `email`, `telefone` | `text` | anonimizáveis; telefone brasileiro válido (FR-037a) |
 | `data_nascimento` | `date` NULL | |
+| `rg`, `escolaridade`, `profissao` | `text` NULL | termo de adesão do voluntário (2026-12-12); anonimizáveis |
+| `endereco`, `bairro`, `cep`, `cidade`, `uf` | `text` NULL | idem |
 | `ativo` | `boolean` | inativação pelo Painel (FR-024), reversível |
 | `senha_hash` | `text` NULL | `scrypt`; só para doador associado (D4) |
 | `senha_definida_em` | `timestamptz` NULL | nulo até usar o link de definição (FR-006a) |
@@ -52,6 +54,11 @@ tem login (FR-025). Uma pessoa = uma linha, identificada pelo CPF (FR-048).
 | `criado_em`, `atualizado_em` | `timestamptz` | |
 
 **Índices**: `cpf` e `lower(email)` UNIQUE **parciais** `WHERE anonimizado_em IS NULL` — depois da anonimização todos viram `[anonimizado]` e não podem colidir (ajuste da implementação, 2026-10-06).
+
+**Toda candidatura gera ou reaproveita uma pessoa (2026-12-12, migração 011).** Os dados
+pessoais das candidaturas ficam só aqui. Pelo formulário público, CPF já cadastrado liga a
+candidatura à mesma pessoa sem trocar nada gravado (só preenche campos vazios; e-mail nunca); CPF
+novo com e-mail de outra pessoa cria a pessoa sem e-mail. Pessoa sem papel passa a existir.
 
 ### `papel`
 
@@ -125,21 +132,18 @@ FR-034). Campos comuns:
 
 ### `cand_voluntario` (FR-011 a FR-015, CSU05)
 
-Prefixo `VOL-`. Campos do termo de adesão da Lei 9.608/1998 — nenhum além destes (FR-011).
+Prefixo `VOL-`. Campos do termo de adesão da Lei 9.608/1998 — nenhum além destes (FR-011). Os
+dados pessoais do termo estão em `pessoa` desde 2026-12-12.
 
 | Campo | Tipo | Notas |
 |---|---|---|
-| `nome`, `escolaridade`, `profissao`, `rg`, `cpf` | `text` | anonimizáveis |
-| `data_nascimento` | `date` | decide se é menor |
-| `endereco`, `bairro`, `cep`, `cidade`, `uf` | `text` | anonimizáveis |
-| `telefone`, `email` | `text` | anonimizáveis |
-| `tipo_servico`, `objetivos`, `condicoes` | `text` | |
-| `menor_de_idade` | `boolean` | calculado no envio (maioridade aos 18) |
+| `pessoa_id` | `uuid` FK NOT NULL | quem se candidatou (submete) |
+| `tipo_servico`, `objetivos`, `condicoes` | `text` | objetivos e condições anonimizáveis |
+| `menor_de_idade` | `boolean` | calculado no envio pela data de nascimento da pessoa (maioridade aos 18) |
 | `autorizacao_status` | `text` | `nao_se_aplica` \| `pendente` \| `recebida` (FR-012) |
 | `autorizacao_recebida_por`, `_em` | | |
 | `status` | `text` | ver transições |
 | `origem` | `text` | `portal` \| `painel` (2026-10-06) — no Painel, a equipe cadastra com os mesmos campos (FR-023) |
-| `pessoa_id` | `uuid` FK NULL | preenchido só na aprovação |
 
 **Transições** (`status`):
 
@@ -151,7 +155,7 @@ pendente ──► entrevista ──► aprovado
 ```
 
 - `→ aprovado` exige `autorizacao_status <> 'pendente'` (FR-012) e que a pessoa não seja
-  funcionária ativa (FR-048). Cria ou reaproveita `pessoa` pelo CPF e cria papel `voluntario`.
+  funcionária ativa (FR-048). Cria o papel `voluntario` da pessoa da candidatura.
 - `rejeitado`, `aprovado` e `encerrado_titular` são terminais.
 - **Origem `painel`** (FR-023, 2026-10-06): sem triagem. Maior de idade nasce `aprovado` (com
   pessoa e papel criados na mesma transação); menor nasce `pendente` com autorização `pendente` e
@@ -164,19 +168,17 @@ Prefixo `CAN-`. **Sem tabela de vagas**: os cargos são fixos (FR-016, Assumptio
 
 | Campo | Tipo | Notas |
 |---|---|---|
+| `pessoa_id` | `uuid` FK NOT NULL | quem se candidatou (submete); nome, CPF, nascimento e contatos ficam lá (2026-12-12) |
 | `cargo` | `text` | `limpeza` \| `cuidador` \| `enfermagem` \| `cozinha` |
-| `nome`, `cpf`, `telefone`, `email` | `text` | anonimizáveis (FR-016a) |
-| `data_nascimento` | `date` | maioridade |
 | `curriculo_arquivo_id` | `uuid` FK NULL UNIQUE → `arquivo` | um arquivo, uma candidatura (migração 010) |
 | `curriculo_texto` | `text` NULL | |
 | `status` | `text` | `em_analise` → `entrevista` → `aprovada`; `rejeitada`; `encerrada_titular` |
 | `efetivado_em` | `timestamptz` NULL | início do prazo do currículo do aprovado (FR-056) |
 | `curriculo_anonimizado_em` | `timestamptz` NULL | só o currículo, mantendo o funcionário |
-| `pessoa_id` | `uuid` FK NULL | preenchido na aprovação |
 
 **Validação**: `curriculo_arquivo_id` ou `curriculo_texto` presente (FR-017).
-**Na aprovação** (transação única): encontra ou cria `pessoa` pelo CPF; se houver papel
-`voluntario` ativo, encerra-o; cria papel `funcionario`. Nada antes disso (FR-019).
+**Na aprovação** (transação única): se a pessoa da candidatura tiver papel `voluntario` ativo,
+encerra-o; cria papel `funcionario`. Nenhum papel antes disso (FR-019).
 
 ### `solicitacao_externa` (FR-020 a FR-022, CSU08)
 
@@ -435,8 +437,8 @@ Calculado na consulta (sem cron), com `retencao_meses` da configuração:
 
 | Registro | Condição | O que se anonimiza |
 |---|---|---|
-| `cand_voluntario` | `status IN (rejeitado, encerrado_titular)` e `concluido_em` + prazo vencido | o cadastro inteiro |
-| `cand_funcionario` | idem | a candidatura inteira, com o currículo |
+| `cand_voluntario` | `status IN (rejeitado, encerrado_titular)` e `concluido_em` + prazo vencido | o cadastro; a pessoa só se não tiver outro vínculo (2026-12-12) |
+| `cand_funcionario` | idem | a candidatura, com o currículo; a pessoa só se não tiver outro vínculo |
 | `cand_funcionario` aprovada | `efetivado_em` + prazo vencido e `curriculo_anonimizado_em IS NULL` | **só o currículo** |
 | `solicitacao_externa` | `status IN (rejeitada, encerrada_titular)` e `concluido_em` + prazo vencido | a solicitação inteira |
 | Doador associado inativo | — | **nunca entra na fila** (FR-056); só anonimiza a pedido |
@@ -446,12 +448,12 @@ Calculado na consulta (sem cron), com `retencao_meses` da configuração:
 ## Relacionamentos (resumo)
 
 ```
-pessoa 1─N papel                      (exclusividade funcionario/voluntario ativa — D14)
+pessoa 1─0..N papel                   (exclusividade funcionario/voluntario ativa — D14)
 pessoa 1─N doacao                     (só associativa)
 pessoa 1─N consentimento              (doador: um por versão do aviso)
 pessoa 1─N token_senha
-cand_voluntario 1─1 consentimento · N─0..1 pessoa (após aprovação)
-candidatura         1─1 consentimento · N─0..1 pessoa · 0..1─0..1 arquivo (currículo)
+cand_voluntario  1─1 consentimento · N─1 pessoa (submete, desde 2026-12-12)
+cand_funcionario 1─1 consentimento · N─1 pessoa · 0..1─0..1 arquivo (currículo)
 solicitacao_externa 1─1 consentimento · 0..1 evento | 0..1 campanha
 campanha 1─N recurso
 noticia 0..1─0..1 arquivo · conteudo_institucional 1─N conteudo_institucional_imagem 0..1─1 arquivo

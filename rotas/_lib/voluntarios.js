@@ -78,6 +78,6 @@ export function validarCadastro(corpo) {
   return dados;
 }
 
-// Campos do cadastro na ordem de gravação (os mesmos do termo de adesão).
-export const CAMPOS = ['nome', 'data_nascimento', 'cpf', 'rg', 'escolaridade', 'profissao', 'endereco', 'bairro',
-  'cep', 'cidade', 'uf', 'telefone', 'email', 'tipo_servico', 'objetivos', 'condicoes'];
+// Campos do termo de adesão. Os dados pessoais vão para `pessoa` (CAMPOS_PESSOA, em papeis.js);
+// na tabela `cand_voluntario` ficam só estes (2026-12-12).
+export const CAMPOS_CADASTRO = ['tipo_servico', 'objetivos', 'condicoes'];

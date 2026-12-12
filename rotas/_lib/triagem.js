@@ -52,13 +52,16 @@ export function conferirTransicao(tabela, de, para, { origem } = {}) {
 // `conta` = { id, identificador } da sessão do Painel.
 export async function decidir({ tabela, id, para, motivo = null, conta, efeito }) {
   if (!TRANSICOES[tabela]) throw new Error(`Tabela de triagem desconhecida: ${tabela}`);
-  const nomeCol = tabela === 'solicitacao_externa' ? 'nome_contato' : 'nome';
-  const extra = tabela === 'cand_voluntario' ? ', origem, autorizacao_status' : '';
+  // Nas candidaturas, nome e e-mail são os da pessoa (2026-12-12); na solicitação, do contato.
+  const deQuem = tabela === 'solicitacao_externa'
+    ? { colunas: 't.email, t.nome_contato AS nome', juncao: '' }
+    : { colunas: 'p.email, p.nome, t.pessoa_id', juncao: 'JOIN pessoa p ON p.id = t.pessoa_id' };
+  const extra = tabela === 'cand_voluntario' ? ', t.origem, t.autorizacao_status' : '';
 
   const registro = await transacao(async (tx) => {
     const [atual] = await tx.query(
-      `SELECT id, status, protocolo, email, ${nomeCol} AS nome ${extra}
-       FROM ${tabela} WHERE id = $1 AND anonimizado_em IS NULL FOR UPDATE`, [id]);
+      `SELECT t.id, t.status, t.protocolo, ${deQuem.colunas} ${extra}
+       FROM ${tabela} t ${deQuem.juncao} WHERE t.id = $1 AND t.anonimizado_em IS NULL FOR UPDATE OF t`, [id]);
     if (!atual) falhar(404, 'NAO_ENCONTRADO', 'Registro não encontrado.');
 
     conferirTransicao(tabela, atual.status, para, { origem: atual.origem });

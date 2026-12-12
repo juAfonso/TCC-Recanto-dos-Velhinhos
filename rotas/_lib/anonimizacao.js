@@ -5,7 +5,11 @@
 //
 // Decisões de 2026-10-07: (1) nome, CPF e data de nascimento podem ser RETIDOS por obrigação legal
 // (ex.: registros trabalhistas), e aí a justificativa é obrigatória; (2) anonimizar a PESSOA alcança
-// também os cadastros de voluntário e as candidaturas dela (pelo vínculo ou pelo mesmo CPF).
+// também os cadastros de voluntário e as candidaturas dela.
+// Desde 2026-12-12 os dados pessoais ficam só em `pessoa`. Anonimizar uma CANDIDATURA limpa o que é
+// dela (objetivos, condições, currículo, motivo) e alcança a pessoa só se ela existir apenas por
+// causa de candidaturas: sem nenhum papel e sem outra candidatura ainda legível. Quem também é
+// doador, voluntário ou funcionário continua com os dados, que servem a esse outro vínculo.
 // Doações não têm campo pessoal: ficam com valor, data, tipo e status, ligadas à linha anonimizada.
 
 import { sql, transacao } from './db.js';
@@ -80,6 +84,8 @@ const EXECUTORES = {
     await tx.query(
       `UPDATE pessoa SET nome = ${ret(reter, 'nome', 'nome', A)}, cpf = ${ret(reter, 'cpf', 'cpf', A)},
               data_nascimento = ${ret(reter, 'data_nascimento')}, email = NULL, telefone = NULL,
+              rg = NULL, escolaridade = NULL, profissao = NULL, endereco = NULL, bairro = NULL, cep = NULL,
+              cidade = NULL, uf = NULL,
               senha_hash = NULL, senha_definida_em = NULL, ativo = false, anonimizado_em = now(),
               atualizado_por = $2, atualizado_em = now()
        WHERE id = $1`, [p.id, autor]);
@@ -91,29 +97,26 @@ const EXECUTORES = {
     return [p.email];
   },
 
+  // Os dados pessoais estão na pessoa: aqui só o que é do cadastro.
   async cand_voluntario(tx, c, reter, autor) {
     await encerrarSeEmTriagem(tx, 'cand_voluntario', c, autor);
     await tx.query(
       `UPDATE cand_voluntario
-       SET nome = ${ret(reter, 'nome', 'nome', A)}, cpf = ${ret(reter, 'cpf', 'cpf', A)},
-           data_nascimento = ${ret(reter, 'data_nascimento')}, rg = NULL, endereco = NULL, bairro = NULL, cep = NULL,
-           telefone = NULL, email = NULL, escolaridade = NULL, profissao = NULL, objetivos = NULL, condicoes = NULL,
+       SET objetivos = NULL, condicoes = NULL,
            motivo_rejeicao = CASE WHEN motivo_rejeicao IS NULL THEN NULL ELSE ${A} END, anonimizado_em = now()
        WHERE id = $1`, [c.id]);
-    return [c.email];
+    return [];
   },
 
   async cand_funcionario(tx, c, reter, autor) {
     await encerrarSeEmTriagem(tx, 'cand_funcionario', c, autor);
     await tx.query(
       `UPDATE cand_funcionario
-       SET nome = ${ret(reter, 'nome', 'nome', A)}, cpf = ${ret(reter, 'cpf', 'cpf', A)},
-           data_nascimento = ${ret(reter, 'data_nascimento')}, telefone = NULL, email = NULL, curriculo_texto = NULL,
-           motivo_rejeicao = CASE WHEN motivo_rejeicao IS NULL THEN NULL ELSE ${A} END,
+       SET curriculo_texto = NULL, motivo_rejeicao = CASE WHEN motivo_rejeicao IS NULL THEN NULL ELSE ${A} END,
            curriculo_anonimizado_em = COALESCE(curriculo_anonimizado_em, now()), anonimizado_em = now()
        WHERE id = $1`, [c.id]);
     if (c.curriculo_arquivo_id) await tx.query('UPDATE arquivo SET nome_original = $2 WHERE id = $1', [c.curriculo_arquivo_id, ANONIMO]);
-    return [c.email];
+    return [];
   },
 
   // Só o currículo do aprovado, 6 meses depois da efetivação (FR-056). O resto continua.
@@ -154,9 +157,8 @@ async function curriculosAlcancados(tipo, id) {
   }
   if (tipo === 'pessoa') {
     return sql`
-      SELECT c.curriculo_arquivo_id AS id FROM cand_funcionario c, pessoa p
-      WHERE p.id = ${id} AND c.curriculo_arquivo_id IS NOT NULL AND c.anonimizado_em IS NULL
-        AND (c.pessoa_id = p.id OR c.cpf = p.cpf)`;
+      SELECT curriculo_arquivo_id AS id FROM cand_funcionario
+      WHERE pessoa_id = ${id} AND curriculo_arquivo_id IS NOT NULL AND anonimizado_em IS NULL`;
   }
   return [];
 }
@@ -181,21 +183,39 @@ export async function anonimizar({ alvo, id, reter = [], justificativaRetencao, 
     const registro = await travar(tx, tipo, id);
     const emails = await EXECUTORES[tipo](tx, registro, campos, autor);
     await limparLigados(tx, TABELA[tipo] ?? tipo, id, tipo === 'curriculo' ? [] : emails);
-    const principal = await registrar(tx, { tipo, id, reter: campos, justificativa, autor });
+    // Na candidatura, o que se retém é da pessoa (registrado na linha dela, se for alcançada).
+    const retidosAqui = tipo === 'cand_voluntario' || tipo === 'cand_funcionario' ? [] : campos;
+    const principal = await registrar(tx, { tipo, id, reter: retidosAqui, justificativa, autor });
 
     // A pessoa alcança os cadastros e candidaturas dela (decisão de 2026-10-07).
     let alcancados = 0;
     if (tipo === 'pessoa') {
       for (const tabela of ['cand_voluntario', 'cand_funcionario']) {
         const ligados = await tx.query(
-          `SELECT * FROM ${tabela} WHERE anonimizado_em IS NULL AND (pessoa_id = $1 OR cpf = $2) FOR UPDATE`,
-          [id, registro.cpf]);
+          `SELECT * FROM ${tabela} WHERE anonimizado_em IS NULL AND pessoa_id = $1 FOR UPDATE`, [id]);
         for (const ligado of ligados) {
-          const emailsLigado = await EXECUTORES[tabela](tx, ligado, campos, autor);
-          await limparLigados(tx, tabela, ligado.id, emailsLigado);
-          await registrar(tx, { tipo: tabela, id: ligado.id, reter: campos, justificativa, autor, origemId: principal });
+          await EXECUTORES[tabela](tx, ligado, campos, autor);
+          await limparLigados(tx, tabela, ligado.id, []);
+          await registrar(tx, { tipo: tabela, id: ligado.id, reter: [], justificativa, autor, origemId: principal });
           alcancados += 1;
         }
+      }
+    }
+
+    // A candidatura alcança a pessoa que só existe por causa dela (2026-12-12).
+    if (tipo === 'cand_voluntario' || tipo === 'cand_funcionario') {
+      const [pessoa] = await tx.query(
+        `SELECT * FROM pessoa p
+         WHERE p.id = $1 AND p.anonimizado_em IS NULL
+           AND NOT EXISTS (SELECT 1 FROM papel WHERE pessoa_id = p.id)
+           AND NOT EXISTS (SELECT 1 FROM cand_voluntario WHERE pessoa_id = p.id AND anonimizado_em IS NULL)
+           AND NOT EXISTS (SELECT 1 FROM cand_funcionario WHERE pessoa_id = p.id AND anonimizado_em IS NULL)
+         FOR UPDATE`, [registro.pessoa_id]);
+      if (pessoa) {
+        const emailsPessoa = await EXECUTORES.pessoa(tx, pessoa, campos, autor);
+        await limparLigados(tx, 'pessoa', pessoa.id, emailsPessoa);
+        await registrar(tx, { tipo: 'pessoa', id: pessoa.id, reter: campos, justificativa, autor, origemId: principal });
+        alcancados += 1;
       }
     }
 

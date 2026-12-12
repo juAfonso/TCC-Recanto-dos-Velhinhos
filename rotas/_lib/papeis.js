@@ -5,18 +5,52 @@
 
 import { soDigitos } from './validacao.js';
 import { falhar } from './http.js';
+import { dataTexto } from './datas.js';
 
-// Encontra pela CPF (não anonimizada) ou cria. Não sobrescreve dados de quem já existe.
-export async function encontrarOuCriarPessoa(tx, { cpf, nome, email = null, telefone = null, dataNascimento = null }, autor) {
-  const digitos = soDigitos(cpf);
+// Dados pessoais que a candidatura informa e que ficam em `pessoa` (2026-12-12).
+export const CAMPOS_PESSOA = ['nome', 'data_nascimento', 'email', 'telefone', 'rg', 'escolaridade', 'profissao',
+  'endereco', 'bairro', 'cep', 'cidade', 'uf'];
+// O que o formulário público pode PREENCHER numa pessoa que já existe (só se estiver vazio).
+// Nome e e-mail nunca: o formulário não tem login, e trocar o e-mail de alguém abriria a conta
+// dele pelo "Esqueci minha senha".
+const PREENCHIVEIS = ['data_nascimento', 'telefone', 'rg', 'escolaridade', 'profissao', 'endereco', 'bairro', 'cep', 'cidade', 'uf'];
+
+// Toda candidatura pertence a uma pessoa (decisão de 2026-12-12, crítica do orientador).
+//   CPF novo       → cria a pessoa com os dados digitados; e-mail que já é de outra pessoa não é
+//                    gravado (índice pessoa_email_unico), e ela nasce sem e-mail.
+//   CPF existente  → reaproveita a pessoa e NUNCA troca o que já está gravado; só preenche campos
+//                    vazios (PREENCHIVEIS). Divergências ficam para a equipe conferir na entrevista.
+// Devolve { id, criada, nome, email, divergentes } — nome e e-mail são os GRAVADOS (e-mail pode ser null);
+// `divergentes` traz só NOMES de campo (nunca o valor) que diferem do que foi digitado.
+export async function pessoaDaCandidatura(tx, dados, autor) {
+  const cpf = soDigitos(dados.cpf);
+  const valor = (c) => (dados[c] === undefined || dados[c] === '' ? null : dados[c]);
   const [existente] = await tx.query(
-    'SELECT id FROM pessoa WHERE cpf = $1 AND anonimizado_em IS NULL', [digitos]);
-  if (existente) return { id: existente.id, criada: false };
-  const [nova] = await tx.query(
-    `INSERT INTO pessoa (cpf, nome, email, telefone, data_nascimento, criado_por)
-     VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-    [digitos, nome, email, telefone, dataNascimento, autor]);
-  return { id: nova.id, criada: true };
+    'SELECT * FROM pessoa WHERE cpf = $1 AND anonimizado_em IS NULL FOR UPDATE', [cpf]);
+
+  if (!existente) {
+    const [emUso] = valor('email') ? await tx.query(
+      'SELECT 1 FROM pessoa WHERE lower(email) = lower($1) AND anonimizado_em IS NULL', [dados.email]) : [];
+    const linha = { ...Object.fromEntries(CAMPOS_PESSOA.map((c) => [c, valor(c)])), email: emUso ? null : valor('email') };
+    const colunas = ['cpf', ...CAMPOS_PESSOA, 'criado_por'];
+    const [nova] = await tx.query(
+      `INSERT INTO pessoa (${colunas.join(', ')}) VALUES (${colunas.map((_, i) => `$${i + 1}`).join(', ')}) RETURNING id`,
+      [cpf, ...CAMPOS_PESSOA.map((c) => linha[c]), autor]);
+    return { id: nova.id, criada: true, nome: linha.nome, email: linha.email, divergentes: emUso ? ['email'] : [] };
+  }
+
+  const texto = (v) => (v instanceof Date ? dataTexto(v) : v == null ? null : String(v).trim().toLowerCase());
+  const divergentes = CAMPOS_PESSOA.filter((c) =>
+    valor(c) != null && existente[c] != null && texto(existente[c]) !== texto(valor(c)));
+  const vazios = PREENCHIVEIS.filter((c) => existente[c] == null && valor(c) != null);
+  if (vazios.length) {
+    await tx.query(
+      `UPDATE pessoa SET ${vazios.map((c, i) => `${c} = $${i + 2}`).join(', ')},
+              atualizado_por = $${vazios.length + 2}, atualizado_em = now()
+       WHERE id = $1`,
+      [existente.id, ...vazios.map((c) => valor(c)), autor]);
+  }
+  return { id: existente.id, criada: false, nome: existente.nome, email: existente.email, divergentes };
 }
 
 export async function adicionarPapel(tx, pessoaId, tipo, origemId, autor) {

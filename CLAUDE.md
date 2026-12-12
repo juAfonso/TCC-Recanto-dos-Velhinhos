@@ -1,6 +1,6 @@
 # SAGE — Memória do Projeto
 
-> Última atualização: 2026-12-10
+> Última atualização: 2026-12-12
 > TCC do IFRJ Campus Pinheiral — sistema web para a ILPI "Recanto dos Velhinhos
 > Francisco Gonçalves Barbosa". Repositório: `TCC-Recanto-dos-Velhinhos`
 > (GitHub, usuário juAfonso).
@@ -664,7 +664,9 @@ Passo a passo de comandos e validação em
      em 2026-12-01 e continua no histórico do Git.
   Pendente no DER: explicar no texto que a Restrição 1 (todo mundo tem um
   papel) vale para a união das duas especializações parciais.
-  **Admissão continua (0,1) do lado de `Cand_Voluntario` (2026-10-06).**
+  ~~**Admissão continua (0,1) do lado de `Cand_Voluntario` (2026-10-06).**~~
+  **[Reversão] Desde 2026-12-12 toda candidatura tem pessoa** (relacionamento
+  **submete**, ver "Toda candidatura gera uma pessoa"). O parágrafo abaixo é histórico.
   No DER, `Cand_Voluntario` é só a submissão pública com triagem; o
   voluntário cadastrado direto no Painel não passa por ela, como o
   funcionário. O `cand_voluntario` de origem `painel` (FR-023) é
@@ -783,7 +785,9 @@ Passo a passo de comandos e validação em
   **contém**: o autor fica em `autor_tipo` + `autor_id`, e o código liga as
   tabelas (o id vem da sessão validada; a tela faz o JOIN conforme o tipo).
   No diagrama de projeto, o mesmo vínculo continua como dependência
-  tracejada, agora com o nome `executa`. **O banco não mudou.** Descartado
+  tracejada, agora com o nome `executa`. **[Atualizado em 2026-12-12]**
+  o lado da conta passou a se chamar **efetua** (ver "Nomes de
+  relacionamento sem repetição"). **O banco não mudou.** Descartado
   trocar o autor por um arco exclusivo, como o do consentimento: o gatilho
   da auditoria recusa o `UPDATE` que converteria as linhas antigas.
 - **Diagramas de classes com os nomes do banco, aprovados pelo orientador
@@ -801,6 +805,59 @@ Passo a passo de comandos e validação em
   tipos e sem enumerações, e nomenclatura em PascalCase/camelCase com
   triângulo de leitura (sugeridas pelo PDF de aula do orientador, slides 29
   e 41). Não reabrir sem pedido do orientador.
+- **Toda candidatura gera uma pessoa (decidido em 2026-12-12, crítica do
+  orientador, migração 011).** Antes, nome, CPF, nascimento, telefone e
+  e-mail ficavam em `cand_voluntario` e `cand_funcionario`, e a `pessoa` só
+  nascia na aprovação ("efetiva"): quem se candidatava duas vezes tinha os
+  dados gravados duas vezes, com cópias que podiam divergir. Agora os dados
+  pessoais (também RG, escolaridade, profissão e endereço do termo de adesão)
+  ficam **só em `pessoa`**, e cada candidatura aponta para ela
+  (`pessoa_id NOT NULL`, relacionamento **submete**: pessoa 1 — 0..N
+  candidaturas). A aprovação continua sendo o status da candidatura mais o
+  `papel` com `origem_id`. Regras que evitam redebater:
+  1. **Pessoa sem papel passa a existir** (quem só se candidatou). A
+     Restrição 1 do DER ("todo mundo tem um papel") deixa de valer, e
+     **pertence** vira pessoa (1,1) — (0,N) papel. O Painel mostra essas
+     pessoas como "Só candidatura".
+  2. **CPF já cadastrado pelo formulário público:** a candidatura é ligada à
+     mesma pessoa e **nada gravado é trocado**; só campos vazios são
+     preenchidos, e o **e-mail nunca**. Motivo: o formulário não tem login, e
+     trocar o e-mail de alguém abriria a conta dele pelo "Esqueci minha
+     senha". A resposta é igual à de CPF novo (não revela quem existe), os
+     e-mails vão para o endereço gravado, e a auditoria guarda só o **nome**
+     dos campos que vieram diferentes. Quem corrige é a equipe, no Painel,
+     depois de conferir a pessoa na entrevista.
+  3. **CPF novo com e-mail de outra pessoa:** a candidatura entra e a pessoa
+     nasce **sem e-mail** (o índice de e-mail único continua).
+  4. **CPF só se corrige na triagem** se a pessoa existir apenas por causa
+     daquela candidatura (sem papel e sem outra candidatura).
+  5. **Anonimizar uma candidatura** apaga o que é dela (objetivos, condições,
+     currículo, motivo) e alcança a pessoa **só se ela não tiver outro
+     vínculo**. Se for também doadora, voluntária ou funcionária, os dados
+     ficam, porque servem a esse vínculo; para apagar tudo, anonimiza-se a
+     pessoa. O prazo de 6 meses (FR-056) segue a mesma regra.
+  **Reabre os diagramas aprovados em 01/12** (DER, classes e Bachman), a
+  pedido do próprio orientador. Os fontes já estão atualizados
+  (`docs/der-sage.drawio`, os dois `.drawio` de classes, o dicionário de
+  dados e o `db/criar-banco.sql`), e o `docs/sagedb.dbml` traz o esquema
+  para o dbdiagram.io. **Pendente: exportar os PNGs** (`docs/DER SAGE.png`,
+  `docs/diagrama-classes-dominio.png`, `docs/diagrama-classes-projeto.png`
+  pelo draw.io, e o `docs/Sagedb_bachman2.png` colando o `.dbml` no
+  dbdiagram.io).
+  **Depois do merge:** `npm run migrate` na `dev` e
+  `npm run migrate -- --producao` na `main` **logo depois do deploy**. A
+  migração apaga as colunas antigas: até ela rodar, o site novo dá erro nas
+  candidaturas; e quem estiver com código antigo no `npm run dev` contra a
+  `dev` já migrada também.
+- **Nomes de relacionamento sem repetição (decidido em 2026-12-12, pedido
+  do orientador).** Cada relacionamento do DER tem nome próprio: o
+  consentimento é **aceita** (pessoa), **concorda** (candidatura) e
+  **aprova** (solicitação externa); a solicitação **decorre** em campanha e
+  **deriva** em evento; a auditoria é **executa** (pessoa) e **efetua**
+  (conta institucional). Os diagramas de classes e o dicionário de dados
+  usam os mesmos nomes; no de projeto, o arquivo da notícia passou de
+  `exibe` para **ilustra**, porque `exibe` também liga a galeria. Nome novo
+  de relacionamento não pode repetir um que já existe.
 - **Formulário de voluntário (decidido em 2026-10-06, fase 6).** Obrigatórios:
   identificação, endereço, contato e tipo de serviço; escolaridade, profissão,
   objetivos e dias/horários são opcionais (a equipe completa na entrevista).

@@ -66,17 +66,17 @@ linha da outra. Nenhuma FK tem `ON DELETE CASCADE`: apagar uma linha com depende
 | submete | `pessoa` (1,1) — (0,N) `cand_funcionario` | `cand_funcionario.pessoa_id` | não | não |
 | submete | `pessoa` (1,1) — (0,N) `cand_voluntario` | `cand_voluntario.pessoa_id` | não | não |
 | aceita | `pessoa` (0,1) — (0,N) `consentimento` | `consentimento.pessoa_id` | sim | com `aviso_versao` |
-| aceita | `cand_funcionario` (0,1) — (0,1) `consentimento` | `consentimento.cand_funcionario_id` | sim | sim |
-| aceita | `cand_voluntario` (0,1) — (0,1) `consentimento` | `consentimento.cand_voluntario_id` | sim | sim |
-| aceita | `solicitacao_externa` (0,1) — (0,1) `consentimento` | `consentimento.solicitacao_externa_id` | sim | sim |
+| concorda | `cand_funcionario` (0,1) — (0,1) `consentimento` | `consentimento.cand_funcionario_id` | sim | sim |
+| concorda | `cand_voluntario` (0,1) — (0,1) `consentimento` | `consentimento.cand_voluntario_id` | sim | sim |
+| aprova | `solicitacao_externa` (0,1) — (0,1) `consentimento` | `consentimento.solicitacao_externa_id` | sim | sim |
 | referencia | `aviso_privacidade` (1,1) — (0,N) `consentimento` | `consentimento.aviso_versao` | não | não |
 | arrecada | `campanha` (1,1) — (0,N) `recurso` | `recurso.campanha_id` | não | não |
 | decorre | `solicitacao_externa` (0,1) — (0,1) `campanha` | `campanha.solicitacao_origem_id` | sim | sim |
-| decorre | `solicitacao_externa` (0,1) — (0,1) `evento` | `evento.solicitacao_origem_id` | sim | sim |
+| deriva | `solicitacao_externa` (0,1) — (0,1) `evento` | `evento.solicitacao_origem_id` | sim | sim |
 | origina | `anonimizacao` origem (0,1) — (0,N) derivadas | `anonimizacao.origem_id` | sim | não |
 | possui | `pessoa` (1,1) — (0,N) `token_senha` | `token_senha.pessoa_id` | não | não |
 | anexa | `arquivo` (0,1) — (0,1) `cand_funcionario` | `cand_funcionario.curriculo_arquivo_id` | sim | sim |
-| exibe | `arquivo` (0,1) — (0,1) `noticia` | `noticia.imagem_arquivo_id` | sim | sim |
+| ilustra | `arquivo` (0,1) — (0,1) `noticia` | `noticia.imagem_arquivo_id` | sim | sim |
 | exibe | `arquivo` (1,1) — (0,1) `conteudo_institucional_imagem` | `conteudo_institucional_imagem.arquivo_id` | não | sim |
 
 Em **pertence**, o mínimo junto de `papel` passou de 1 para 0 em 2026-12-12: quem se candidata
@@ -87,7 +87,8 @@ pertence a uma pessoa, e nome, CPF, nascimento, contatos, RG e endereço ficam s
 Antes, a pessoa só nascia na aprovação e esses dados se repetiam nas duas tabelas de
 candidatura. A aprovação continua registrada pelo status da candidatura e pelo `papel`, cujo
 `origem_id` aponta para ela.
-Os três **aceita** de submissão e o de doador formam um arco exclusivo: o
+Os relacionamentos de consentimento (**aceita** com a pessoa, **concorda** com as candidaturas e
+**aprova** com a solicitação externa) formam um arco exclusivo: o
 `CHECK (num_nonnulls(...) = 1)` de `consentimento` exige exatamente um dono.
 
 `conteudo_institucional_imagem` não tem FK para `conteudo_institucional`: essa tabela tem uma
@@ -95,8 +96,9 @@ Os três **aceita** de submissão e o de doador formam um arco exclusivo: o
 **contém** — `conteudo_institucional` (1,1) — (0,N) `conteudo_institucional_imagem` —, um dos
 dois relacionamentos do DER sem chave estrangeira. O máximo de 6 imagens ativas é regra da aplicação.
 
-O outro é **executa**: `pessoa` (0,1) — (0,N) `registro_auditoria` e `conta_institucional` (0,1) —
-(0,N) `registro_auditoria` (desde 2026-11-27). O autor da ação fica em `autor_tipo` + `autor_id`,
+O outro par é **executa**, `pessoa` (0,1) — (0,N) `registro_auditoria`, e **efetua**,
+`conta_institucional` (0,1) — (0,N) `registro_auditoria` (desde 2026-11-27; nomes distintos desde
+2026-12-12). O autor da ação fica em `autor_tipo` + `autor_id`,
 e uma FK só apontaria para uma das duas tabelas; ver 6.2.
 
 Referências **sem FK** (podem apontar para tabelas diferentes, indicadas por outra coluna):
@@ -498,7 +500,7 @@ Ponteiro para objeto no Vercel Blob (a Vercel não tem disco persistente).
 | `detalhe` | jsonb | NN | Contexto, nunca com dado pessoal |
 | `ocorrido_em` | timestamptz | NN | Momento da ação |
 
-No DER, o relacionamento **executa** liga esta tabela a `pessoa` (autor doador) e a
+No DER, os relacionamentos **executa** e **efetua** ligam esta tabela a `pessoa` (autor doador) e a
 `conta_institucional` (autor do Painel), (0,1) — (0,N), sem FK: `autor_id` aponta para uma ou
 outra conforme `autor_tipo`, e fica vazio para `sistema` e `anonimo` (Restrição 6). O código
 garante o vínculo: o id vem da sessão validada (`exigirAdmin`, `exigirDoador`), e a tela de

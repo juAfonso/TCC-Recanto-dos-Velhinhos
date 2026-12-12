@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net" agent="SAGE">
   <diagram id="dominio" name="Diagrama de Classes de Domínio">
-    <mxGraphModel dx="2452" dy="1483" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2460" pageHeight="1580" math="0" shadow="0">
+    <mxGraphModel dx="1241" dy="751" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2460" pageHeight="1580" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -141,7 +141,7 @@
             <mxPoint x="-16" y="-10" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e3" edge="1" parent="1" source="consentimento" style="html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;fontSize=11;labelBackgroundColor=#ffffff;endArrow=none;exitX=1;exitY=0.28;exitDx=0;exitDy=0;entryX=0;entryY=0.11;entryDx=0;entryDy=0;" target="candidatura" value="aceita">
+        <mxCell id="e3" edge="1" parent="1" source="consentimento" style="html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;fontSize=11;labelBackgroundColor=#ffffff;endArrow=none;exitX=1;exitY=0.28;exitDx=0;exitDy=0;entryX=0;entryY=0.11;entryDx=0;entryDy=0;" target="candidatura" value="concorda">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e3_s" connectable="0" parent="e3" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=none;" value="0..1" vertex="1">
@@ -154,7 +154,7 @@
             <mxPoint x="-16" y="-10" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e4" edge="1" parent="1" source="consentimento" style="html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;fontSize=11;labelBackgroundColor=#ffffff;endArrow=none;exitX=0.67;exitY=0;exitDx=0;exitDy=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" target="solicitacao" value="aceita">
+        <mxCell id="e4" edge="1" parent="1" source="consentimento" style="html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;fontSize=11;labelBackgroundColor=#ffffff;endArrow=none;exitX=0.67;exitY=0;exitDx=0;exitDy=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" target="solicitacao" value="aprova">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="842" y="216" />
@@ -172,12 +172,13 @@
             <mxPoint x="-28" y="-46" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e5" edge="1" parent="1" source="pessoa" style="html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;fontSize=11;labelBackgroundColor=#ffffff;endArrow=none;exitX=1;exitY=0.84;exitDx=0;exitDy=0;entryX=0;entryY=0.77;entryDx=0;entryDy=0;" target="candidatura" value="submete">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="e5" edge="1" parent="1" source="pessoa_a" style="html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;fontSize=11;labelBackgroundColor=#ffffff;endArrow=none;exitX=1.002;exitY=0.663;exitDx=0;exitDy=0;exitPerimeter=0;" value="submete">
+          <mxGeometry relative="1" x="0.0085" as="geometry">
             <Array as="points">
-              <mxPoint x="551" y="382" />
-              <mxPoint x="551" y="424" />
+              <mxPoint x="477.8" y="382" />
+              <mxPoint x="1071" y="382" />
             </Array>
+            <mxPoint x="1071" y="382" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="e5_s" connectable="0" parent="e5" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=none;" value="1" vertex="1">
@@ -186,7 +187,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="e5_t" connectable="0" parent="e5" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=none;" value="0..*" vertex="1">
-          <mxGeometry relative="1" x="1" as="geometry">
+          <mxGeometry relative="1" x="0.9975" as="geometry">
             <mxPoint x="-18" y="-10" as="offset" />
           </mxGeometry>
         </mxCell>
@@ -250,7 +251,7 @@
             <mxPoint x="-18" y="-10" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e11" edge="1" parent="1" source="solicitacao" style="html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;fontSize=11;labelBackgroundColor=#ffffff;endArrow=none;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="evento" value="decorre">
+        <mxCell id="e11" edge="1" parent="1" source="solicitacao" style="html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;fontSize=11;labelBackgroundColor=#ffffff;endArrow=none;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="evento" value="deriva">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e11_s" connectable="0" parent="e11" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=none;" value="0..1" vertex="1">
@@ -460,7 +461,7 @@
             <mxPoint x="-12" y="-10" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e16" edge="1" parent="1" source="conta_institucional" style="html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;fontSize=11;labelBackgroundColor=#ffffff;endArrow=none;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="registro_auditoria" value="executa">
+        <mxCell id="e16" edge="1" parent="1" source="conta_institucional" style="html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;fontSize=11;labelBackgroundColor=#ffffff;endArrow=none;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="registro_auditoria" value="efetua">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e16_s" connectable="0" parent="e16" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=none;" value="0..1" vertex="1">

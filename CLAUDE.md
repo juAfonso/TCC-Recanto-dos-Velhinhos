@@ -785,7 +785,9 @@ Passo a passo de comandos e validação em
   **contém**: o autor fica em `autor_tipo` + `autor_id`, e o código liga as
   tabelas (o id vem da sessão validada; a tela faz o JOIN conforme o tipo).
   No diagrama de projeto, o mesmo vínculo continua como dependência
-  tracejada, agora com o nome `executa`. **O banco não mudou.** Descartado
+  tracejada, agora com o nome `executa`. **[Atualizado em 2026-12-12]**
+  o lado da conta passou a se chamar **efetua** (ver "Nomes de
+  relacionamento sem repetição"). **O banco não mudou.** Descartado
   trocar o autor por um arco exclusivo, como o do consentimento: o gatilho
   da auditoria recusa o `UPDATE` que converteria as linhas antigas.
 - **Diagramas de classes com os nomes do banco, aprovados pelo orientador
@@ -847,6 +849,15 @@ Passo a passo de comandos e validação em
   migração apaga as colunas antigas: até ela rodar, o site novo dá erro nas
   candidaturas; e quem estiver com código antigo no `npm run dev` contra a
   `dev` já migrada também.
+- **Nomes de relacionamento sem repetição (decidido em 2026-12-12, pedido
+  do orientador).** Cada relacionamento do DER tem nome próprio: o
+  consentimento é **aceita** (pessoa), **concorda** (candidatura) e
+  **aprova** (solicitação externa); a solicitação **decorre** em campanha e
+  **deriva** em evento; a auditoria é **executa** (pessoa) e **efetua**
+  (conta institucional). Os diagramas de classes e o dicionário de dados
+  usam os mesmos nomes; no de projeto, o arquivo da notícia passou de
+  `exibe` para **ilustra**, porque `exibe` também liga a galeria. Nome novo
+  de relacionamento não pode repetir um que já existe.
 - **Formulário de voluntário (decidido em 2026-10-06, fase 6).** Obrigatórios:
   identificação, endereço, contato e tipo de serviço; escolaridade, profissão,
   objetivos e dias/horários são opcionais (a equipe completa na entrevista).

@@ -843,8 +843,8 @@ Passo a passo de comandos e validação em
   para o dbdiagram.io. Os PNGs do DER e das classes foram exportados em
   2026-12-12 (`docs/DER SAGE.png`, `docs/diagrama-classes-dominio.png`,
   `docs/diagrama-classes-projeto.png`; os módulos em
-  `docs/diagramas-modulos/`). **Pendente: o `docs/Sagedb_bachman2.png`**,
-  colando o `.dbml` no dbdiagram.io.
+  `docs/diagramas-modulos/`). O `docs/Sagedb_bachman2.png` e a
+  `docs/lista de tabelas sagedb.png` também (2026-12-12).
   **Depois do merge:** `npm run migrate` na `dev` e
   `npm run migrate -- --producao` na `main` **logo depois do deploy**. A
   migração apaga as colunas antigas: até ela rodar, o site novo dá erro nas
@@ -904,6 +904,11 @@ Passo a passo de comandos e validação em
   que as substitui. Mudou a primeira página? Rode o script e exporte os PNGs
   de novo; não edite a página de módulo à mão, que a próxima geração
   apaga. Caixa nova precisa entrar num módulo, no próprio script.
+  Os PNGs ficam em `docs/diagramas-modulos/`, junto com o **Bachman e a
+  lista de tabelas por módulo**, desenhados a partir do `docs/sagedb.dbml`
+  (o dbdiagram.io não separa por módulo). O Bachman inteiro continua vindo
+  do dbdiagram.io; a lista de tabelas inteira saiu do mesmo desenho dos
+  módulos.
 - **Formulário de voluntário (decidido em 2026-10-06, fase 6).** Obrigatórios:
   identificação, endereço, contato e tipo de serviço; escolaridade, profissão,
   objetivos e dias/horários são opcionais (a equipe completa na entrevista).

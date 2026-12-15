@@ -14,10 +14,10 @@ export const GET = rota(async (request) => {
 
   const linhas = await sql`
     SELECT v.id, v.protocolo, p.nome, p.data_nascimento, v.tipo_servico, v.status, v.origem, v.menor_de_idade,
-           v.autorizacao_status, v.criado_em, v.triado_em, v.anonimizado_em
+           v.autorizacao_status, v.enviado_em, v.triado_em, v.anonimizado_em
     FROM cand_voluntario v JOIN pessoa p ON p.id = v.pessoa_id
     WHERE ${status} = 'todos' OR v.status = ${status}
-    ORDER BY CASE WHEN v.status IN ('pendente', 'entrevista') THEN v.criado_em END ASC, v.criado_em DESC
+    ORDER BY CASE WHEN v.status IN ('pendente', 'entrevista') THEN v.enviado_em END ASC, v.enviado_em DESC
     LIMIT 300`;
 
   const [contagem] = await sql`
@@ -37,7 +37,7 @@ export const GET = rota(async (request) => {
       origem: l.origem,
       menorDeIdade: l.menor_de_idade,
       autorizacaoStatus: l.autorizacao_status,
-      criadoEm: l.criado_em,
+      criadoEm: l.enviado_em,
       triadoEm: l.triado_em,
       anonimizado: Boolean(l.anonimizado_em),
     })),

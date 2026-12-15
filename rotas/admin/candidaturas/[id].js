@@ -36,7 +36,7 @@ export const GET = rota(async (request) => {
     arquivo: c.curriculo_arquivo_id && !c.arquivo_removido ? { nome: c.arquivo_nome, tamanho: c.arquivo_tamanho } : null,
     curriculoAnonimizado: Boolean(c.curriculo_anonimizado_em),
     motivoRejeicao: c.motivo_rejeicao, triadoPor: c.triado_por, triadoEm: c.triado_em,
-    efetivadoEm: c.efetivado_em, criadoEm: c.criado_em, anonimizado: Boolean(c.anonimizado_em),
+    efetivadoEm: c.efetivado_em, criadoEm: c.enviado_em, anonimizado: Boolean(c.anonimizado_em),
     jaVoluntario: Boolean(voluntario),
     consentimento: consentimento ? { avisoVersao: consentimento.aviso_versao, aceitoEm: consentimento.aceito_em, revogadoEm: consentimento.revogado_em } : null,
   });
@@ -64,7 +64,7 @@ export const PUT = rota(async (request) => {
     }
 
     await corrigirCpf(tx, atual.pessoa_id, dados.cpf, { tabela: 'cand_funcionario', id });
-    await corrigirPessoa(tx, atual.pessoa_id, dados, CAMPOS_PESSOA_CANDIDATURA, autor);
+    await corrigirPessoa(tx, atual.pessoa_id, dados, CAMPOS_PESSOA_CANDIDATURA, conta);
 
     await registrarAlteracao({
       entidadeTipo: 'cand_funcionario', entidadeId: id, estadoAnterior: { cargo: atual.cargo, curriculo_texto: atual.curriculo_texto }, autor,

@@ -32,7 +32,7 @@ export async function criarBanco(url, { producao = false } = {}) {
       // Mesma marca do `npm run migrate -- --producao` (incidente de 2026-10-06).
       if (producao) {
         await conexao.query(
-          `INSERT INTO configuracao (chave, valor, atualizado_por) VALUES ('ambiente', 'producao', 'sistema')`);
+          `INSERT INTO configuracao (chave, valor) VALUES ('ambiente', 'producao')`);
       }
       await conexao.query('COMMIT');
     } catch (erro) {
@@ -55,7 +55,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   console.log(`Criando o banco em ${nomeVar}…`);
   criarBanco(url, { producao: nomeVar === 'DATABASE_URL_PRODUCAO' })
-    .then(() => console.log('Banco criado (estado das migrações 001–011).' +
+    .then(() => console.log('Banco criado (estado das migrações 001–012).' +
       (nomeVar === 'DATABASE_URL_PRODUCAO' ? ' Marcado como produção.' : '')))
     .catch((erro) => { console.error(erro.message); process.exit(1); });
 }

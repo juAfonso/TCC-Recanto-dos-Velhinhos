@@ -20,14 +20,14 @@ export const POST = rota(async (request) => {
   const avisoVersao = await validarAceite(corpo.consentimento);
 
   const cadastro = await transacao(async (tx) => {
-    const pessoa = await pessoaDaCandidatura(tx, dados, 'publico');
+    const pessoa = await pessoaDaCandidatura(tx, dados);
     // Vale a data de nascimento da pessoa (a digitada só preenche se estiver vazia).
     const [{ data_nascimento: nascimento }] = await tx.query('SELECT data_nascimento FROM pessoa WHERE id = $1', [pessoa.id]);
     const menor = nascimento ? ehMenorDeIdade(dataTexto(nascimento)) : dados.menor_de_idade;
     const autorizacaoStatus = menor ? 'pendente' : 'nao_se_aplica';
 
-    const colunas = ['pessoa_id', ...CAMPOS_CADASTRO, 'protocolo', 'origem', 'menor_de_idade', 'autorizacao_status', 'criado_por'];
-    const valores = [pessoa.id, ...CAMPOS_CADASTRO.map((c) => dados[c]), gerarProtocolo('VOL'), 'portal', menor, autorizacaoStatus, 'publico'];
+    const colunas = ['pessoa_id', ...CAMPOS_CADASTRO, 'protocolo', 'origem', 'menor_de_idade', 'autorizacao_status'];
+    const valores = [pessoa.id, ...CAMPOS_CADASTRO.map((c) => dados[c]), gerarProtocolo('VOL'), 'portal', menor, autorizacaoStatus];
     const [novo] = await tx.query(
       `INSERT INTO cand_voluntario (${colunas.join(', ')})
        VALUES (${colunas.map((_, i) => `$${i + 1}`).join(', ')}) RETURNING id, protocolo, status`,

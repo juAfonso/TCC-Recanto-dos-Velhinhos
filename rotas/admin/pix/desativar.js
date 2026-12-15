@@ -11,7 +11,7 @@ import { json, falhar, rota } from '../../_lib/http.js';
 export const POST = rota(async (request) => {
   const { conta } = await exigirAdmin(request);
   const desativadas = await sql`
-    UPDATE chave_pix_institucional SET ativa = false, atualizado_por = ${conta.identificador}, atualizado_em = now()
+    UPDATE chave_pix_institucional SET ativa = false
     WHERE ativa RETURNING id`;
   if (!desativadas.length) falhar(409, 'SEM_CHAVE_ATIVA', 'Não há chave ativa: a doação pelo site já está desligada.');
   await registrarAuditoria({

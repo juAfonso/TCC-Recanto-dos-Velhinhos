@@ -20,7 +20,7 @@ export const GET = rota(async () => {
            to_char(c.periodo_inicio, 'YYYY-MM-DD') AS periodo_inicio,
            to_char(c.periodo_fim, 'YYYY-MM-DD') AS periodo_fim,
            c.meta_valor, c.arrecadado_valor,
-           COALESCE(json_agg(json_build_object('tipo', r.tipo, 'descricao', r.descricao) ORDER BY r.criado_em)
+           COALESCE(json_agg(json_build_object('tipo', r.tipo, 'descricao', r.descricao) ORDER BY r.tipo, r.descricao)
                     FILTER (WHERE r.id IS NOT NULL), '[]') AS recursos
     FROM campanha c
     LEFT JOIN recurso r ON r.campanha_id = c.id AND r.ativo

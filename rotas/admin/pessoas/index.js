@@ -53,7 +53,6 @@ export const GET = rota(async (request) => {
 export const POST = rota(async (request) => {
   const { conta } = await exigirAdmin(request);
   const corpo = await lerJson(request);
-  const autor = conta.identificador;
   const perfil = corpo.perfil;
   if (!['funcionario', 'voluntario'].includes(perfil)) {
     falhar(400, 'DADOS_INVALIDOS', 'Escolha se o cadastro é de funcionário ou de voluntário.', ['perfil']);
@@ -70,7 +69,7 @@ export const POST = rota(async (request) => {
 
     // CPF novo: não há cadastro em triagem (desde 2026-12-12, quem se candidata já é pessoa).
     if (perfil === 'voluntario') {
-      const r = await cadastrarVoluntarioPainel(tx, dados, autor);
+      const r = await cadastrarVoluntarioPainel(tx, dados, conta);
       await registrarAuditoria({
         autorTipo: 'conta_institucional', autorId: conta.id, acao: 'voluntario.cadastrar_painel',
         entidadeTipo: 'cand_voluntario', entidadeId: r.cadastroVoluntarioId,
@@ -82,11 +81,11 @@ export const POST = rota(async (request) => {
     let pessoa;
     try {
       [pessoa] = await tx.query(
-        `INSERT INTO pessoa (cpf, nome, email, telefone, data_nascimento, criado_por)
-         VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-        [dados.cpf, dados.nome, dados.email, dados.telefone, dados.data_nascimento, autor]);
+        `INSERT INTO pessoa (cpf, nome, email, telefone, data_nascimento)
+         VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+        [dados.cpf, dados.nome, dados.email, dados.telefone, dados.data_nascimento]);
     } catch (e) { traduzirEmailEmUso(e); }
-    await tx.query(`INSERT INTO papel (pessoa_id, tipo, criado_por) VALUES ($1, 'funcionario', $2)`, [pessoa.id, autor]);
+    await tx.query(`INSERT INTO papel (pessoa_id, tipo) VALUES ($1, 'funcionario')`, [pessoa.id]);
     await registrarAuditoria({
       autorTipo: 'conta_institucional', autorId: conta.id, acao: 'pessoa.cadastrar',
       entidadeTipo: 'pessoa', entidadeId: pessoa.id, detalhe: { papel: 'funcionario' },

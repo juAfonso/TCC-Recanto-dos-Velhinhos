@@ -13,6 +13,7 @@ import { soDigitos } from './validacao.js';
 import { gerarToken, hashToken } from './senha.js';
 import { enviarEmail } from './email.js';
 import { adicionarPapel } from './papeis.js';
+import { registrarAuditoria } from './auditoria.js';
 
 export const MENSAGEM_NEUTRA =
   'Se você já é associado, entre no autoatendimento para doar. Se não, faça a doação espontânea.';
@@ -43,11 +44,16 @@ export async function prepararDoador(tx, { nome, cpf, email, telefone }, pessoaE
   let pessoaId = pessoaExistenteId;
   if (!pessoaId) {
     const [nova] = await tx.query(
-      `INSERT INTO pessoa (cpf, nome, email, telefone, criado_por) VALUES ($1, $2, $3, $4, 'publico') RETURNING id`,
+      `INSERT INTO pessoa (cpf, nome, email, telefone) VALUES ($1, $2, $3, $4) RETURNING id`,
       [soDigitos(cpf), String(nome).trim(), String(email).trim().toLowerCase(), soDigitos(telefone)]);
     pessoaId = nova.id;
   }
-  await adicionarPapel(tx, pessoaId, 'doador_associado', null, 'publico');
+  await adicionarPapel(tx, pessoaId, 'doador_associado', null);
+  // Quem criou ou alterou a pessoa fica no log (2026-12-12), não em colunas da tabela.
+  await registrarAuditoria({
+    autorTipo: 'anonimo', acao: pessoaExistenteId ? 'pessoa.adicionar_papel' : 'pessoa.cadastrar',
+    entidadeTipo: 'pessoa', entidadeId: pessoaId, detalhe: { papel: 'doador_associado' },
+  }, tx);
   return pessoaId;
 }
 

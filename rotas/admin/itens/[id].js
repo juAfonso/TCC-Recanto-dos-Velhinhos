@@ -25,10 +25,9 @@ export const PUT = rota(async (request) => {
     await tx.query(
       `UPDATE item_necessario
        SET nome = $2, quantidade = $3, unidade = $4, prioridade = $5,
-           quantidade_atualizada_em = CASE WHEN $6 THEN now() ELSE quantidade_atualizada_em END,
-           atualizado_por = $7, atualizado_em = now()
+           quantidade_atualizada_em = CASE WHEN $6 THEN now() ELSE quantidade_atualizada_em END
        WHERE id = $1`,
-      [id, item.nome, item.quantidade, item.unidade, item.prioridade, quantidadeMudou, conta.identificador]);
+      [id, item.nome, item.quantidade, item.unidade, item.prioridade, quantidadeMudou]);
     await registrarAuditoria({
       autorTipo: 'conta_institucional', autorId: conta.id,
       acao: 'item.editar', entidadeTipo: 'item_necessario', entidadeId: id,

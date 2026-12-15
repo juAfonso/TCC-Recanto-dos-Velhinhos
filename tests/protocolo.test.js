@@ -55,11 +55,11 @@ const consultar = (protocolo, ip) =>
 test('consulta mostra só tipo, status e data — nenhum dado pessoal (FR-044)', async () => {
   const protocolo = gerarProtocolo('CAN');
   const [pessoa] = await sql`
-    INSERT INTO pessoa (cpf, nome, data_nascimento, telefone, email, criado_por)
-    VALUES ('39053344705', 'Pessoa Sigilosa', '1990-01-01', '24999998888', 'sigilo@exemplo.invalid', 'teste') RETURNING id`;
+    INSERT INTO pessoa (cpf, nome, data_nascimento, telefone, email)
+    VALUES ('39053344705', 'Pessoa Sigilosa', '1990-01-01', '24999998888', 'sigilo@exemplo.invalid') RETURNING id`;
   await sql`
-    INSERT INTO cand_funcionario (protocolo, pessoa_id, cargo, curriculo_texto, status, criado_por)
-    VALUES (${protocolo}, ${pessoa.id}, 'cozinha', 'Experiência.', 'entrevista', 'teste')`;
+    INSERT INTO cand_funcionario (protocolo, pessoa_id, cargo, curriculo_texto, status)
+    VALUES (${protocolo}, ${pessoa.id}, 'cozinha', 'Experiência.', 'entrevista')`;
   const r = await consultar(protocolo.toLowerCase(), '198.51.100.1');
   assert.equal(r.status, 200);
   assert.deepEqual(Object.keys(r.corpo).sort(), ['data', 'rotuloStatus', 'status', 'tipo']);

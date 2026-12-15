@@ -91,9 +91,9 @@ export async function conferirConflito(executor, data, { excetoId = null, confir
 export async function criarEvento(tx, evento, { conta, origemId = null, confirmarAviso = false }) {
   const conflitos = await conferirConflito(tx, evento.data, { confirmarAviso });
   const [novo] = await tx.query(
-    `INSERT INTO evento (nome, objetivo, recursos_necessarios, data, solicitacao_origem_id, criado_por)
-     VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-    [evento.nome, evento.objetivo, evento.recursos || null, evento.data, origemId, conta.identificador]);
+    `INSERT INTO evento (nome, objetivo, recursos_necessarios, data, solicitacao_origem_id)
+     VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+    [evento.nome, evento.objetivo, evento.recursos || null, evento.data, origemId]);
   await registrarAuditoria({
     autorTipo: 'conta_institucional', autorId: conta.id, acao: 'evento.criar', entidadeTipo: 'evento', entidadeId: novo.id,
     detalhe: { conflitoConfirmado: conflitos.length > 0, deSolicitacao: Boolean(origemId) },
@@ -102,14 +102,13 @@ export async function criarEvento(tx, evento, { conta, origemId = null, confirma
 }
 
 export async function criarCampanha(tx, campanha, { conta, origemId = null }) {
-  const autor = conta.identificador;
   const [nova] = await tx.query(
-    `INSERT INTO campanha (nome, objetivo, periodo_inicio, periodo_fim, meta_valor, solicitacao_origem_id, criado_por)
-     VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
-    [campanha.nome, campanha.objetivo, campanha.periodoInicio, campanha.periodoFim, campanha.meta, origemId, autor]);
+    `INSERT INTO campanha (nome, objetivo, periodo_inicio, periodo_fim, meta_valor, solicitacao_origem_id)
+     VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+    [campanha.nome, campanha.objetivo, campanha.periodoInicio, campanha.periodoFim, campanha.meta, origemId]);
   for (const r of campanha.recursos) {
-    await tx.query(`INSERT INTO recurso (campanha_id, tipo, descricao, criado_por) VALUES ($1, $2, $3, $4)`,
-      [nova.id, r.tipo, r.descricao, autor]);
+    await tx.query(`INSERT INTO recurso (campanha_id, tipo, descricao) VALUES ($1, $2, $3)`,
+      [nova.id, r.tipo, r.descricao]);
   }
   await registrarAuditoria({
     autorTipo: 'conta_institucional', autorId: conta.id, acao: 'campanha.criar', entidadeTipo: 'campanha', entidadeId: nova.id,

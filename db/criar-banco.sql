@@ -1,14 +1,14 @@
 -- =============================================================================================
 -- SAGE — Script de criação do banco de dados (PostgreSQL / Neon)
 --
--- Cria o banco inteiro, já no estado final das migrações 001 a 011, num arquivo só.
+-- Cria o banco inteiro, já no estado final das migrações 001 a 012, num arquivo só.
 --
 --   * Fonte da verdade continua sendo db/migrations/: banco que já existe é atualizado por
 --     `npm run migrate`, nunca por este arquivo. Este script serve para criar um banco novo e
 --     vazio de uma vez (`npm run criar-banco`) e para documentar a estrutura no TCC.
 --   * O teste tests/criar-banco.test.js confere que este arquivo e as migrações produzem o mesmo
 --     banco (colunas, restrições, índices e gatilhos). Migração nova → atualizar este arquivo.
---   * Ao final, registra as migrações 001–011 em schema_migrations, para que `npm run migrate`
+--   * Ao final, registra as migrações 001–012 em schema_migrations, para que `npm run migrate`
 --     aplique só as que vierem depois.
 --   * Nos bancos main e dev, a regra de anonimizacao.entidade_tipo também aceita os nomes antigos
 --     (cadastro_voluntario, candidatura), por causa das linhas gravadas antes de 2026-10-28; num
@@ -47,11 +47,7 @@ CREATE TABLE pessoa (
   ativo             boolean NOT NULL DEFAULT true,
   senha_hash        text,
   senha_definida_em timestamptz,
-  anonimizado_em    timestamptz,
-  criado_por        text NOT NULL,
-  criado_em         timestamptz NOT NULL DEFAULT now(),
-  atualizado_por    text,
-  atualizado_em     timestamptz NOT NULL DEFAULT now()
+  anonimizado_em    timestamptz
 );
 
 -- CPF e e-mail únicos só entre não anonimizados (FR-055).
@@ -66,10 +62,7 @@ CREATE TABLE papel (
   status       text NOT NULL DEFAULT 'ativo' CHECK (status IN ('ativo', 'inativo', 'encerrado')),
   origem_id    uuid,          -- cand_voluntario ou cand_funcionario de origem (sem FK: polimórfica)
   inicio_em    timestamptz NOT NULL DEFAULT now(),
-  fim_em       timestamptz,
-  criado_por   text NOT NULL,
-  alterado_por text,
-  alterado_em  timestamptz
+  fim_em       timestamptz
 );
 
 CREATE INDEX papel_pessoa ON papel (pessoa_id);
@@ -83,11 +76,7 @@ CREATE TABLE conta_institucional (
   id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   identificador  text NOT NULL UNIQUE,
   senha_hash     text NOT NULL,
-  ativo          boolean NOT NULL DEFAULT true,
-  criado_por     text NOT NULL,
-  criado_em      timestamptz NOT NULL DEFAULT now(),
-  atualizado_por text,
-  atualizado_em  timestamptz
+  ativo          boolean NOT NULL DEFAULT true
 );
 
 -- Links de definição (7 dias) e redefinição (1 hora) de senha; só o hash do token é gravado.
@@ -98,8 +87,7 @@ CREATE TABLE token_senha (
   token_hash    text NOT NULL UNIQUE,
   expira_em     timestamptz NOT NULL,
   usado_em      timestamptz,
-  invalidado_em timestamptz,
-  criado_em     timestamptz NOT NULL DEFAULT now()
+  invalidado_em timestamptz
 );
 
 CREATE INDEX token_senha_pessoa ON token_senha (pessoa_id, finalidade);
@@ -121,6 +109,8 @@ CREATE TABLE registro_auditoria (
 );
 
 CREATE INDEX registro_auditoria_recentes ON registro_auditoria (ocorrido_em DESC);
+-- Quem criou e quem alterou cada registro sai daqui (2026-12-12): busca por registro.
+CREATE INDEX registro_auditoria_entidade ON registro_auditoria (entidade_tipo, entidade_id, ocorrido_em);
 
 -- Duas barreiras: a permissão revogada e o gatilho, para o caso de alguém devolver a permissão.
 REVOKE UPDATE, DELETE, TRUNCATE ON registro_auditoria FROM CURRENT_USER;
@@ -169,14 +159,12 @@ CREATE INDEX falha_email_pendentes ON falha_email (falhou_em DESC) WHERE tratada
 -- são inseridos pelo db/seed.js.
 CREATE TABLE configuracao (
   chave          text PRIMARY KEY,
-  valor          text NOT NULL,
-  atualizado_por text NOT NULL,
-  atualizado_em  timestamptz NOT NULL DEFAULT now()
+  valor          text NOT NULL
 );
 
-INSERT INTO configuracao (chave, valor, atualizado_por) VALUES
-  ('item_sem_atualizacao_dias', '30', 'sistema'),
-  ('retencao_meses',            '6',  'sistema');
+INSERT INTO configuracao (chave, valor) VALUES
+  ('item_sem_atualizacao_dias', '30'),
+  ('retencao_meses',            '6');
 
 -- Contador contra tentativas repetidas. Chave = hash, nunca em claro. Única tabela com limpeza
 -- física, feita pelo cron diário.
@@ -235,13 +223,12 @@ CREATE TABLE cand_voluntario (
   triado_em                timestamptz,
   concluido_em             timestamptz,
   anonimizado_em           timestamptz,
-  criado_por               text NOT NULL,
-  criado_em                timestamptz NOT NULL DEFAULT now(),
+  enviado_em               timestamptz NOT NULL DEFAULT now(),
   -- Menor só é aprovado com a autorização em papel recebida na sede (FR-012).
   CHECK (status <> 'aprovado' OR autorizacao_status <> 'pendente')
 );
 
-CREATE INDEX cand_voluntario_fila ON cand_voluntario (status, criado_em);
+CREATE INDEX cand_voluntario_fila ON cand_voluntario (status, enviado_em);
 CREATE INDEX cand_voluntario_pessoa ON cand_voluntario (pessoa_id);
 
 -- Candidatura a vaga (CSU06). Cargos fixos, sem tabela de vagas.
@@ -262,14 +249,13 @@ CREATE TABLE cand_funcionario (
   efetivado_em             timestamptz,
   curriculo_anonimizado_em timestamptz,
   anonimizado_em           timestamptz,
-  criado_por               text NOT NULL,
-  criado_em                timestamptz NOT NULL DEFAULT now(),
+  enviado_em               timestamptz NOT NULL DEFAULT now(),
   -- Currículo em arquivo ou em texto (FR-017); depois da anonimização os dois podem ficar vazios.
   CHECK (curriculo_arquivo_id IS NOT NULL OR curriculo_texto IS NOT NULL
          OR anonimizado_em IS NOT NULL OR curriculo_anonimizado_em IS NOT NULL)
 );
 
-CREATE INDEX cand_funcionario_fila ON cand_funcionario (status, criado_em);
+CREATE INDEX cand_funcionario_fila ON cand_funcionario (status, enviado_em);
 CREATE INDEX cand_funcionario_pessoa ON cand_funcionario (pessoa_id);
 
 -- Solicitação externa de evento ou campanha (CSU08).
@@ -294,12 +280,11 @@ CREATE TABLE solicitacao_externa (
   triado_em          timestamptz,
   concluido_em       timestamptz,
   anonimizado_em     timestamptz,
-  criado_por         text NOT NULL,
-  criado_em          timestamptz NOT NULL DEFAULT now(),
+  enviado_em         timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT solicitacao_itens_so_campanha CHECK (tipo = 'campanha' OR itens_arrecadar IS NULL)
 );
 
-CREATE INDEX solicitacao_externa_fila ON solicitacao_externa (status, criado_em);
+CREATE INDEX solicitacao_externa_fila ON solicitacao_externa (status, enviado_em);
 
 -- Consentimento (FR-051, FR-057). Restrição 4 do DER: exatamente um dono ("aceita").
 CREATE TABLE consentimento (
@@ -354,11 +339,7 @@ CREATE TABLE chave_pix_institucional (
   tipo_chave     text NOT NULL CHECK (tipo_chave IN ('cnpj', 'cpf', 'email', 'telefone', 'aleatoria')),
   nome_recebedor text NOT NULL,
   cidade         text NOT NULL,
-  ativa          boolean NOT NULL DEFAULT true,
-  criado_por     text NOT NULL,
-  criado_em      timestamptz NOT NULL DEFAULT now(),
-  atualizado_por text NOT NULL,
-  atualizado_em  timestamptz NOT NULL DEFAULT now()
+  ativa          boolean NOT NULL DEFAULT true
 );
 
 -- No máximo uma chave ativa.
@@ -375,7 +356,6 @@ CREATE TABLE doacao (
   motivo_nao_localizada text,
   conferido_por         text,
   conferido_em          timestamptz,
-  criado_por            text NOT NULL,
   -- Restrição 3 do DER: só a associativa tem doador.
   CHECK ((tipo = 'espontanea') = (pessoa_id IS NULL))
 );
@@ -396,10 +376,6 @@ CREATE TABLE item_necessario (
   prioridade               text NOT NULL CHECK (prioridade IN ('alta', 'media', 'baixa')),
   status                   text NOT NULL DEFAULT 'ativo' CHECK (status IN ('ativo', 'suprido')),
   quantidade_atualizada_em timestamptz NOT NULL DEFAULT now(),
-  criado_por               text NOT NULL,
-  criado_em                timestamptz NOT NULL DEFAULT now(),
-  atualizado_por           text,
-  atualizado_em            timestamptz,
   baixa_por                text,
   baixa_em                 timestamptz
 );
@@ -417,10 +393,6 @@ CREATE TABLE evento (
   solicitacao_origem_id uuid REFERENCES solicitacao_externa (id)    -- "decorre"
                           CONSTRAINT evento_solicitacao_origem_unica UNIQUE,
   status                text NOT NULL DEFAULT 'ativo' CHECK (status IN ('ativo', 'encerrado')),
-  criado_por            text NOT NULL,
-  criado_em             timestamptz NOT NULL DEFAULT now(),
-  atualizado_por        text,
-  atualizado_em         timestamptz,
   encerrado_por         text,
   encerrado_em          timestamptz
 );
@@ -442,10 +414,6 @@ CREATE TABLE campanha (
   solicitacao_origem_id  uuid REFERENCES solicitacao_externa (id)   -- "decorre"
                            CONSTRAINT campanha_solicitacao_origem_unica UNIQUE,
   status                 text NOT NULL DEFAULT 'ativo' CHECK (status IN ('ativo', 'encerrado')),
-  criado_por             text NOT NULL,
-  criado_em              timestamptz NOT NULL DEFAULT now(),
-  atualizado_por         text,
-  atualizado_em          timestamptz,
   encerrado_por          text,
   encerrado_em           timestamptz,
   CHECK (periodo_fim >= periodo_inicio),
@@ -466,8 +434,6 @@ CREATE TABLE recurso (
   arrecadado_por        text,
   arrecadado_em         timestamptz,
   ativo                 boolean NOT NULL DEFAULT true,
-  criado_por            text NOT NULL,
-  criado_em             timestamptz NOT NULL DEFAULT now(),
   desativado_por        text,
   desativado_em         timestamptz,
   -- Dinheiro é sempre em R$; item com quantidade precisa de unidade.
@@ -488,17 +454,14 @@ CREATE TABLE noticia (
                         CONSTRAINT noticia_imagem_arquivo_unico UNIQUE,
   imagem_alt          text,
   status              text NOT NULL DEFAULT 'publicada' CHECK (status IN ('publicada', 'despublicada')),
-  criado_por          text NOT NULL,
-  criado_em           timestamptz NOT NULL DEFAULT now(),
-  atualizado_por      text,
-  atualizado_em       timestamptz,
+  publicado_em        timestamptz NOT NULL DEFAULT now(),
   status_alterado_por text,
   status_alterado_em  timestamptz,
   -- Toda imagem tem texto alternativo (Princípio II).
   CHECK (imagem_arquivo_id IS NULL OR length(trim(imagem_alt)) > 0)
 );
 
-CREATE INDEX noticia_portal ON noticia (status, criado_em DESC);
+CREATE INDEX noticia_portal ON noticia (status, publicado_em DESC);
 
 -- Página institucional editável (CSU11). Uma única linha.
 CREATE TABLE conteudo_institucional (
@@ -507,12 +470,10 @@ CREATE TABLE conteudo_institucional (
   missao         text NOT NULL DEFAULT '',
   equipe         text NOT NULL DEFAULT '',
   acolhimento    text NOT NULL DEFAULT '',
-  bazar          text NOT NULL DEFAULT '',
-  atualizado_por text NOT NULL,
-  atualizado_em  timestamptz NOT NULL DEFAULT now()
+  bazar          text NOT NULL DEFAULT ''
 );
 
-INSERT INTO conteudo_institucional (id, atualizado_por) VALUES (1, 'sistema');
+INSERT INTO conteudo_institucional (id) VALUES (1);
 
 -- Galeria da página institucional ("contém": sem FK, porque a página é uma linha só).
 -- Tirar uma imagem é desativar; no máximo 6 ativas (regra da API).
@@ -523,8 +484,6 @@ CREATE TABLE conteudo_institucional_imagem (
   texto_alternativo text NOT NULL CHECK (length(trim(texto_alternativo)) > 0),
   ordem             integer NOT NULL DEFAULT 0,
   ativo             boolean NOT NULL DEFAULT true,
-  criado_por        text NOT NULL,
-  criado_em         timestamptz NOT NULL DEFAULT now(),
   desativado_por    text,
   desativado_em     timestamptz
 );
@@ -533,7 +492,7 @@ CREATE TABLE conteudo_institucional_imagem (
 -- 6. Controle de migrações
 -- ---------------------------------------------------------------------------------------------
 
--- Mesma tabela que o db/migrate.js cria. Registrar 001–011 faz o `npm run migrate` aplicar só as
+-- Mesma tabela que o db/migrate.js cria. Registrar 001–012 faz o `npm run migrate` aplicar só as
 -- migrações posteriores a este script.
 CREATE TABLE IF NOT EXISTS schema_migrations (
   nome        text PRIMARY KEY,
@@ -551,4 +510,5 @@ INSERT INTO schema_migrations (nome) VALUES
   ('008_solicitacao_vinculo_unico.sql'),
   ('009_campanha_objetivo_arrecadacao.sql'),
   ('010_arquivo_vinculo_unico.sql'),
-  ('011_candidatura_pessoa.sql');
+  ('011_candidatura_pessoa.sql'),
+  ('012_log_na_auditoria.sql');

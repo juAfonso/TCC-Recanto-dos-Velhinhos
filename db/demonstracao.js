@@ -172,16 +172,21 @@ async function publico(caminho) {
 const institucional = await publico('/api/public/institucional');
 const aviso = await publico('/api/public/aviso-privacidade');
 
-await sql`INSERT INTO configuracao (chave, valor, atualizado_por) VALUES ('ambiente', 'demo', 'sistema')
+await sql`INSERT INTO configuracao (chave, valor) VALUES ('ambiente', 'demo')
           ON CONFLICT (chave) DO UPDATE SET valor = 'demo'`;
-await sql`INSERT INTO configuracao (chave, valor, atualizado_por) VALUES ('contato_instituicao', ${aviso.contato || CONTATO_INICIAL}, 'sistema')
+await sql`INSERT INTO configuracao (chave, valor) VALUES ('contato_instituicao', ${aviso.contato || CONTATO_INICIAL})
           ON CONFLICT (chave) DO UPDATE SET valor = EXCLUDED.valor`;
 await sql`INSERT INTO aviso_privacidade (versao, texto, publicado_por, publicado_em)
           VALUES (${aviso.versao}, ${aviso.texto}, 'sistema', ${aviso.publicadoEm})`;
 await sql`UPDATE conteudo_institucional
           SET historia = ${institucional.historia}, missao = ${institucional.missao}, equipe = ${institucional.equipe},
-              acolhimento = ${institucional.acolhimento}, bazar = ${institucional.bazar}, atualizado_por = 'sistema'
+              acolhimento = ${institucional.acolhimento}, bazar = ${institucional.bazar}
           WHERE id = 1`;
+// Quem criou o que foi copiado fica no log, como "sistema" (2026-12-12).
+const logSistema = (acao, entidadeTipo = null, entidadeId = null) => sql`
+  INSERT INTO registro_auditoria (autor_tipo, acao, entidade_tipo, entidade_id, detalhe)
+  VALUES ('sistema', ${acao}, ${entidadeTipo}, ${entidadeId}, '{"origem": "demonstracao"}')`;
+await logSistema('institucional.editar');
 // As fotos continuam no Blob público do Recanto: aqui só o registro que aponta para elas.
 for (const [ordem, imagem] of institucional.imagens.entries()) {
   const url = new URL(imagem.url);
@@ -191,18 +196,21 @@ for (const [ordem, imagem] of institucional.imagens.entries()) {
     VALUES (${imagem.url}, ${url.pathname.slice(1)}, 'publico', 'imagem_institucional', ${url.pathname.split('/').pop()},
             ${cabeca.headers.get('content-type') || 'image/jpeg'}, ${Number(cabeca.headers.get('content-length')) || 1}, 'sistema')
     RETURNING id`;
-  await sql`INSERT INTO conteudo_institucional_imagem (arquivo_id, texto_alternativo, ordem, criado_por)
-            VALUES (${arquivo.id}, ${imagem.alt}, ${ordem + 1}, 'sistema')`;
+  const [linha] = await sql`INSERT INTO conteudo_institucional_imagem (arquivo_id, texto_alternativo, ordem)
+            VALUES (${arquivo.id}, ${imagem.alt}, ${ordem + 1}) RETURNING id`;
+  await logSistema('institucional.imagem_incluir', 'conteudo_institucional_imagem', linha.id);
 }
-await sql`INSERT INTO chave_pix_institucional (chave, tipo_chave, nome_recebedor, cidade, criado_por, atualizado_por)
-          VALUES ('pix-de-demonstracao@exemplo.invalid', 'email', 'Recanto dos Velhinhos', 'Pinheiral', 'sistema', 'sistema')`;
+const [chavePix] = await sql`INSERT INTO chave_pix_institucional (chave, tipo_chave, nome_recebedor, cidade)
+          VALUES ('pix-de-demonstracao@exemplo.invalid', 'email', 'Recanto dos Velhinhos', 'Pinheiral') RETURNING id`;
+await logSistema('pix.atualizar', 'chave_pix_institucional', chavePix.id);
 console.log(`Conteúdo público do Recanto copiado (${institucional.imagens.length} fotos, aviso ${aviso.versao}).`);
 
 // ---------- 3. Conta do Painel ----------
 const senhaPainel = escolhidaPainel ?? gerarSenhaAleatoria();
 const [conta] = await sql`
-  INSERT INTO conta_institucional (identificador, senha_hash, criado_por)
-  VALUES (${usuarioPainel}, ${await gerarHash(senhaPainel)}, 'sistema') RETURNING id`;
+  INSERT INTO conta_institucional (identificador, senha_hash)
+  VALUES (${usuarioPainel}, ${await gerarHash(senhaPainel)}) RETURNING id`;
+await logSistema('conta.criar', 'conta_institucional', conta.id);
 const painel = criarCookie({ ctx: 'admin', id: conta.id }).split(';')[0];
 const admin = (caminho, corpo = {}, metodo = 'POST') => chamar(caminho, { metodo, corpo, cookie: painel });
 const consentimento = { avisoVersao: aviso.versao, aceito: true };
@@ -256,15 +264,15 @@ const musica = idDe(await criar({
 }));
 
 // Os passados: datas ajustadas no banco (a tela não aceita criar no passado) e encerrados pela API.
-await sql`UPDATE campanha SET periodo_inicio = ${dia(-75)}, periodo_fim = ${dia(-15)}, criado_em = now() - interval '80 days'
-          WHERE id = ${fraldas}`;
-await sql`UPDATE campanha SET periodo_inicio = ${dia(-10)}, criado_em = now() - interval '12 days' WHERE id = ${natalSolidario}`;
-await sql`UPDATE evento SET data = ${dia(-20)}, criado_em = now() - interval '40 days' WHERE id = ${musica}`;
+// A data de criação fica no log, que não aceita alteração: mostra o dia em que a demonstração foi montada.
+await sql`UPDATE campanha SET periodo_inicio = ${dia(-75)}, periodo_fim = ${dia(-15)} WHERE id = ${fraldas}`;
+await sql`UPDATE campanha SET periodo_inicio = ${dia(-10)} WHERE id = ${natalSolidario}`;
+await sql`UPDATE evento SET data = ${dia(-20)} WHERE id = ${musica}`;
 await admin(`/api/admin/eventos-campanhas/${fraldas}/encerrar`);
 await admin(`/api/admin/eventos-campanhas/${musica}/encerrar`);
 
 // Arrecadação registrada à mão, como a equipe faz.
-const recursosDe = async (id) => sql`SELECT id, tipo FROM recurso WHERE campanha_id = ${id} ORDER BY criado_em, id`;
+const recursosDe = async (id) => sql`SELECT id, tipo FROM recurso WHERE campanha_id = ${id} ORDER BY tipo, descricao, id`;
 const [rf1, rf2] = await recursosDe(fraldas);
 await admin(`/api/admin/campanhas/${fraldas}/arrecadado`, {
   recursos: [{ id: rf1.id, quantidade: '84', unidade: 'pacotes' }, { id: rf2.id, quantidade: '57', unidade: 'pacotes' }],
@@ -399,11 +407,13 @@ for (const [nome, email, comSenha] of [
   ['Sônia Almeida', 'sonia.demo@exemplo.invalid', false],
 ]) {
   const [p] = await sql`
-    INSERT INTO pessoa (cpf, nome, email, telefone, senha_hash, senha_definida_em, criado_por)
+    INSERT INTO pessoa (cpf, nome, email, telefone, senha_hash, senha_definida_em)
     VALUES (${cpf()}, ${nome}, ${email}, ${telefone()}, ${comSenha ? await gerarHash(senhaDoadora) : null},
-            ${comSenha ? new Date() : null}, 'publico')
+            ${comSenha ? new Date() : null})
     RETURNING id`;
-  await sql`INSERT INTO papel (pessoa_id, tipo, criado_por) VALUES (${p.id}, 'doador_associado', 'publico')`;
+  await sql`INSERT INTO registro_auditoria (autor_tipo, acao, entidade_tipo, entidade_id, detalhe)
+            VALUES ('anonimo', 'pessoa.cadastrar', 'pessoa', ${p.id}, '{"origem": "demonstracao"}')`;
+  await sql`INSERT INTO papel (pessoa_id, tipo) VALUES (${p.id}, 'doador_associado')`;
   await sql`INSERT INTO consentimento (pessoa_id, aviso_versao, finalidade) VALUES (${p.id}, ${aviso.versao}, 'doacao_associativa')`;
   doadores.push({ id: p.id, email, comSenha });
 }
@@ -423,13 +433,12 @@ for (let i = 0; i < 34; i += 1) {
 doacoes.push({ tipo: 'espontanea', valor: 50, pessoa: null, quando: 0, status: 'pendente' });
 for (const d of doacoes) {
   await sql`
-    INSERT INTO doacao (tipo, valor, pessoa_id, status, declarada_em, motivo_nao_localizada, conferido_por, conferido_em, criado_por)
+    INSERT INTO doacao (tipo, valor, pessoa_id, status, declarada_em, motivo_nao_localizada, conferido_por, conferido_em)
     VALUES (${d.tipo}, ${d.valor}, ${d.pessoa}, ${d.status},
             now() - make_interval(days => ${d.quando}, hours => ${randomInt(0, 10)}),
             ${d.status === 'nao_localizada' ? 'Entrada no extrato foi depósito/TED, não Pix.' : null},
             ${d.status === 'pendente' ? null : usuarioPainel},
-            ${d.status === 'pendente' ? null : new Date(Date.now() - Math.max(d.quando - 2, 0) * 86400e3)},
-            ${d.pessoa ? 'doador' : 'publico'})`;
+            ${d.status === 'pendente' ? null : new Date(Date.now() - Math.max(d.quando - 2, 0) * 86400e3)})`;
 }
 const resumo = doacoes.reduce((a, d) => ({ ...a, [d.status]: (a[d.status] ?? 0) + 1 }), {});
 console.log(`3 doadores associados e ${doacoes.length} doações (${Object.entries(resumo).map(([k, n]) => `${n} ${k}`).join(', ')}).`);

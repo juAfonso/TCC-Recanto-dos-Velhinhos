@@ -34,7 +34,7 @@ export const POST = rota(async (request) => {
     }
 
     try {
-      await reativarPapel(tx, id, corpo.papel, conta.identificador);
+      await reativarPapel(tx, id, corpo.papel);
     } catch (e) {
       if (e.code === '23505' && String(e.constraint ?? e.message).includes('papel_exclusivo_ativo')) {
         falhar(422, 'FUNCIONARIO_NAO_PODE_SER_VOLUNTARIO',

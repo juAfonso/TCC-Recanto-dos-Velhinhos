@@ -15,7 +15,7 @@ before(async () => {
 
 async function novaDoacao(valor = 25) {
   const [d] = await sql`
-    INSERT INTO doacao (tipo, valor, criado_por) VALUES ('espontanea', ${valor}, 'publico') RETURNING id`;
+    INSERT INTO doacao (tipo, valor) VALUES ('espontanea', ${valor}) RETURNING id`;
   return d.id;
 }
 

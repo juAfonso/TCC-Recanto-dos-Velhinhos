@@ -11,6 +11,7 @@ import { registrarAlteracao } from '../../_lib/historico.js';
 import { validarArquivo, salvarArquivo, removerArquivo } from '../../_lib/blob.js';
 import { validarNoticia, validarAlt, campoTexto, campoArquivo } from '../../_lib/conteudo.js';
 import { paraTela } from './index.js';
+import { autoriaDe } from '../../_lib/log.js';
 import { json, lerFormulario, falhar, idDaRota, rota } from '../../_lib/http.js';
 
 export const GET = rota(async (request) => {
@@ -24,7 +25,7 @@ export const GET = rota(async (request) => {
   const historico = await sql`
     SELECT alterado_por, alterado_em FROM historico_alteracao
     WHERE entidade_tipo = 'noticia' AND entidade_id = ${id} ORDER BY alterado_em DESC`;
-  return json({ ...paraTela(n), historico: historico.map((h) => ({ alteradoPor: h.alterado_por, alteradoEm: h.alterado_em })) });
+  return json({ ...paraTela(n, await autoriaDe('noticia', id)), historico: historico.map((h) => ({ alteradoPor: h.alterado_por, alteradoEm: h.alterado_em })) });
 });
 
 export const PUT = rota(async (request) => {
@@ -51,10 +52,9 @@ export const PUT = rota(async (request) => {
     await registrarAlteracao({ entidadeTipo: 'noticia', entidadeId: id, estadoAnterior: anterior, autor: conta.identificador }, tx);
     const imagemId = imagem ? imagem.id : remover ? null : anterior.imagem_arquivo_id;
     await tx.query(
-      `UPDATE noticia SET titulo = $2, corpo = $3, imagem_arquivo_id = $4, imagem_alt = $5,
-              atualizado_por = $6, atualizado_em = now()
+      `UPDATE noticia SET titulo = $2, corpo = $3, imagem_arquivo_id = $4, imagem_alt = $5
        WHERE id = $1`,
-      [id, dados.titulo, dados.corpo, imagemId, imagemId ? alt : null, conta.identificador]);
+      [id, dados.titulo, dados.corpo, imagemId, imagemId ? alt : null]);
     await registrarAuditoria({
       autorTipo: 'conta_institucional', autorId: conta.id, acao: 'noticia.editar', entidadeTipo: 'noticia', entidadeId: id,
       detalhe: { imagem: imagem ? 'trocada' : remover && anterior.imagem_arquivo_id ? 'retirada' : 'mantida' },

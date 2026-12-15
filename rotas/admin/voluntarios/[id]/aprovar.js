@@ -8,19 +8,24 @@
 import { exigirAdmin } from '../../../_lib/acesso.js';
 import { decidir } from '../../../_lib/triagem.js';
 import { adicionarPapel } from '../../../_lib/papeis.js';
+import { registrarAuditoria } from '../../../_lib/auditoria.js';
 import { json, idDaRota, rota } from '../../../_lib/http.js';
 
 export const POST = rota(async (request) => {
   const { conta } = await exigirAdmin(request);
   const id = idDaRota(request);
-  const autor = conta.identificador;
 
   const resultado = await decidir({
     tabela: 'cand_voluntario', id, para: 'aprovado', conta,
     efeito: async (tx, cadastro) => {
       const [jaVoluntario] = await tx.query(
         `SELECT id FROM papel WHERE pessoa_id = $1 AND tipo = 'voluntario' AND status = 'ativo'`, [cadastro.pessoa_id]);
-      if (!jaVoluntario) await adicionarPapel(tx, cadastro.pessoa_id, 'voluntario', id, autor);
+      if (jaVoluntario) return;
+      await adicionarPapel(tx, cadastro.pessoa_id, 'voluntario', id);
+      await registrarAuditoria({
+        autorTipo: 'conta_institucional', autorId: conta.id, acao: 'pessoa.adicionar_papel',
+        entidadeTipo: 'pessoa', entidadeId: cadastro.pessoa_id, detalhe: { papel: 'voluntario' },
+      }, tx);
     },
   });
   return json(resultado);

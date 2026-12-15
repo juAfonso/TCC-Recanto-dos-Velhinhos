@@ -1,5 +1,6 @@
 // SAGE — esquema do banco para o dbdiagram.io (diagrama Bachman, docs/Sagedb_bachman2.png).
-// Gerado a partir do db/criar-banco.sql (migrações 001–011). Cole em dbdiagram.io e exporte o PNG.
+// Gerado a partir do db/criar-banco.sql (migrações 001–012). Cole em dbdiagram.io e exporte o PNG.
+// Dois grupos, como pediu o orientador: as tabelas do DER (negócio do Recanto) e as só de sistema.
 
 Table anonimizacao {
   id uuid [pk, not null]
@@ -20,7 +21,7 @@ Table arquivo {
   categoria text [not null]
   nome_original text [not null]
   mime_type text [not null]
-  tamanho_bytes integer [not null]
+  tamanho_bytes int4 [not null]
   enviado_por text [not null]
   enviado_em timestamptz [not null]
   removido_em timestamptz
@@ -45,10 +46,6 @@ Table campanha {
   arrecadado_em timestamptz
   solicitacao_origem_id uuid
   status text [not null]
-  criado_por text [not null]
-  criado_em timestamptz [not null]
-  atualizado_por text
-  atualizado_em timestamptz
   encerrado_por text
   encerrado_em timestamptz
 }
@@ -68,8 +65,7 @@ Table cand_funcionario {
   efetivado_em timestamptz
   curriculo_anonimizado_em timestamptz
   anonimizado_em timestamptz
-  criado_por text [not null]
-  criado_em timestamptz [not null]
+  enviado_em timestamptz [not null]
 }
 
 Table cand_voluntario {
@@ -80,7 +76,7 @@ Table cand_voluntario {
   tipo_servico text
   objetivos text
   condicoes text
-  menor_de_idade boolean [not null]
+  menor_de_idade bool [not null]
   autorizacao_status text [not null]
   autorizacao_recebida_por text
   autorizacao_recebida_em timestamptz
@@ -90,8 +86,7 @@ Table cand_voluntario {
   triado_em timestamptz
   concluido_em timestamptz
   anonimizado_em timestamptz
-  criado_por text [not null]
-  criado_em timestamptz [not null]
+  enviado_em timestamptz [not null]
 }
 
 Table chave_pix_institucional {
@@ -100,18 +95,12 @@ Table chave_pix_institucional {
   tipo_chave text [not null]
   nome_recebedor text [not null]
   cidade text [not null]
-  ativa boolean [not null]
-  criado_por text [not null]
-  criado_em timestamptz [not null]
-  atualizado_por text [not null]
-  atualizado_em timestamptz [not null]
+  ativa bool [not null]
 }
 
 Table configuracao {
   chave text [pk, not null]
   valor text [not null]
-  atualizado_por text [not null]
-  atualizado_em timestamptz [not null]
 }
 
 Table consentimento {
@@ -131,32 +120,24 @@ Table conta_institucional {
   id uuid [pk, not null]
   identificador text [not null]
   senha_hash text [not null]
-  ativo boolean [not null]
-  criado_por text [not null]
-  criado_em timestamptz [not null]
-  atualizado_por text
-  atualizado_em timestamptz
+  ativo bool [not null]
 }
 
 Table conteudo_institucional {
-  id integer [pk, not null]
+  id int4 [pk, not null]
   historia text [not null]
   missao text [not null]
   equipe text [not null]
   acolhimento text [not null]
   bazar text [not null]
-  atualizado_por text [not null]
-  atualizado_em timestamptz [not null]
 }
 
 Table conteudo_institucional_imagem {
   id uuid [pk, not null]
   arquivo_id uuid [not null]
   texto_alternativo text [not null]
-  ordem integer [not null]
-  ativo boolean [not null]
-  criado_por text [not null]
-  criado_em timestamptz [not null]
+  ordem int4 [not null]
+  ativo bool [not null]
   desativado_por text
   desativado_em timestamptz
 }
@@ -171,7 +152,6 @@ Table doacao {
   motivo_nao_localizada text
   conferido_por text
   conferido_em timestamptz
-  criado_por text [not null]
 }
 
 Table evento {
@@ -182,10 +162,6 @@ Table evento {
   data date [not null]
   solicitacao_origem_id uuid
   status text [not null]
-  criado_por text [not null]
-  criado_em timestamptz [not null]
-  atualizado_por text
-  atualizado_em timestamptz
   encerrado_por text
   encerrado_em timestamptz
 }
@@ -222,10 +198,6 @@ Table item_necessario {
   prioridade text [not null]
   status text [not null]
   quantidade_atualizada_em timestamptz [not null]
-  criado_por text [not null]
-  criado_em timestamptz [not null]
-  atualizado_por text
-  atualizado_em timestamptz
   baixa_por text
   baixa_em timestamptz
 }
@@ -233,7 +205,7 @@ Table item_necessario {
 Table limite_tentativa {
   chave text [pk, not null]
   janela_inicio timestamptz [pk, not null]
-  contagem integer [not null]
+  contagem int4 [not null]
 }
 
 Table noticia {
@@ -243,10 +215,7 @@ Table noticia {
   imagem_arquivo_id uuid
   imagem_alt text
   status text [not null]
-  criado_por text [not null]
-  criado_em timestamptz [not null]
-  atualizado_por text
-  atualizado_em timestamptz
+  publicado_em timestamptz [not null]
   status_alterado_por text
   status_alterado_em timestamptz
 }
@@ -259,9 +228,6 @@ Table papel {
   origem_id uuid
   inicio_em timestamptz [not null]
   fim_em timestamptz
-  criado_por text [not null]
-  alterado_por text
-  alterado_em timestamptz
 }
 
 Table pessoa {
@@ -279,14 +245,10 @@ Table pessoa {
   cep text
   cidade text
   uf text
-  ativo boolean [not null]
+  ativo bool [not null]
   senha_hash text
   senha_definida_em timestamptz
   anonimizado_em timestamptz
-  criado_por text [not null]
-  criado_em timestamptz [not null]
-  atualizado_por text
-  atualizado_em timestamptz [not null]
 }
 
 Table recurso {
@@ -298,15 +260,13 @@ Table recurso {
   unidade text
   arrecadado_por text
   arrecadado_em timestamptz
-  ativo boolean [not null]
-  criado_por text [not null]
-  criado_em timestamptz [not null]
+  ativo bool [not null]
   desativado_por text
   desativado_em timestamptz
 }
 
 Table registro_auditoria {
-  id bigserial [pk, not null]
+  id int8 [pk, not null]
   autor_tipo text [not null]
   autor_id uuid
   acao text [not null]
@@ -341,8 +301,7 @@ Table solicitacao_externa {
   triado_em timestamptz
   concluido_em timestamptz
   anonimizado_em timestamptz
-  criado_por text [not null]
-  criado_em timestamptz [not null]
+  enviado_em timestamptz [not null]
 }
 
 Table token_senha {
@@ -353,7 +312,6 @@ Table token_senha {
   expira_em timestamptz [not null]
   usado_em timestamptz
   invalidado_em timestamptz
-  criado_em timestamptz [not null]
 }
 
 Ref: anonimizacao.origem_id > anonimizacao.id
@@ -373,3 +331,35 @@ Ref: noticia.imagem_arquivo_id - arquivo.id
 Ref: papel.pessoa_id > pessoa.id
 Ref: recurso.campanha_id > campanha.id
 Ref: token_senha.pessoa_id > pessoa.id
+
+TableGroup DER {
+  anonimizacao
+  aviso_privacidade
+  campanha
+  cand_funcionario
+  cand_voluntario
+  chave_pix_institucional
+  consentimento
+  conta_institucional
+  conteudo_institucional
+  conteudo_institucional_imagem
+  doacao
+  evento
+  item_necessario
+  noticia
+  papel
+  pessoa
+  recurso
+  registro_auditoria
+  solicitacao_externa
+}
+
+TableGroup Sistema {
+  arquivo
+  configuracao
+  falha_email
+  historico_alteracao
+  limite_tentativa
+  schema_migrations
+  token_senha
+}

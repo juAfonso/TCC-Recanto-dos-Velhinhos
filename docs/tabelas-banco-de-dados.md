@@ -1,6 +1,6 @@
 # SAGE — Tabelas do Banco de Dados
 
-> Banco: **Neon (PostgreSQL)**. Fonte: migrações `db/migrations/001` a `011`
+> Banco: **Neon (PostgreSQL)**. Fonte: migrações `db/migrations/001` a `012`
 > (estado de 12/12/2026). Dicionário de dados conferido contra o SQL, não só contra o
 > `data-model.md`. São **26 tabelas**: 25 do sistema e a `schema_migrations`, tabela de
 > controle da ferramenta de migração (seção 6.7), que aparece no Bachman e na lista de tabelas
@@ -16,8 +16,14 @@
 - **Nenhuma tabela de negócio é excluída fisicamente** (Princípio III). Remover é mudar
   `status` ou desativar (`ativo = false`). Dado pessoal só desaparece por anonimização:
   os campos viram `[anonimizado]` e `anonimizado_em` é preenchido (FR-055).
-- Colunas `*_por` guardam o autor da ação: a conta institucional, o doador, `publico`
-  (submissão do Portal) ou `sistema` — nunca o funcionário individual (FR-035).
+- Colunas `*_por` guardam o autor de um **ato de negócio** (conferir a doação, triar,
+  encerrar, dar baixa): a conta institucional, o doador, `publico` (submissão do Portal) ou
+  `sistema` — nunca o funcionário individual (FR-035).
+- **Quem criou e quem alterou cada registro fica no log**, a `registro_auditoria` (seção 6.2),
+  e não em colunas `criado_por`/`criado_em`/`atualizado_por`/`atualizado_em` de cada tabela
+  (orientação do professor, migração 012, 2026-12-12). O log guarda todas as ações, não só a
+  última. Ficam na tabela só as datas que são do negócio: `enviado_em` das submissões,
+  `publicado_em` da notícia, `declarada_em` da doação.
 
 ---
 
@@ -129,8 +135,6 @@ cadastrada **não** dá acesso: só o doador associado tem login.
 | `senha_hash` | text | | Hash `scrypt`; só doador associado |
 | `senha_definida_em` | timestamptz | | Nulo até usar o link de definição |
 | `anonimizado_em` | timestamptz | | Data da anonimização (FR-055) |
-| `criado_por`, `criado_em` | text, timestamptz | NN | Autoria da criação |
-| `atualizado_por`, `atualizado_em` | text, timestamptz | | Última alteração |
 
 Índices: `pessoa_cpf_unico (cpf)` e `pessoa_email_unico (lower(email))`, ambos únicos e
 parciais (`WHERE anonimizado_em IS NULL`).
@@ -154,8 +158,6 @@ Um papel por linha; implementa as especializações do DER.
 | `origem_id` | uuid | | Cadastro de voluntário ou candidatura que originou o papel |
 | `inicio_em` | timestamptz | NN | Início do papel |
 | `fim_em` | timestamptz | | Fim (nulo enquanto ativo) |
-| `criado_por` | text | NN | Autor da criação |
-| `alterado_por`, `alterado_em` | text, timestamptz | | Última mudança de status |
 
 Índice único parcial `papel_exclusivo_ativo (pessoa_id) WHERE tipo IN ('funcionario','voluntario') AND status = 'ativo'`:
 funcionário e voluntário ativos são **exclusivos** na mesma pessoa (FR-048).
@@ -171,8 +173,6 @@ Login compartilhado do Painel. Não é pessoa e não tem nível de permissão.
 | `identificador` | text | NN, UQ | Login (o Gmail institucional) |
 | `senha_hash` | text | NN | Hash da senha própria do Painel |
 | `ativo` | boolean | NN, padrão `true` | Conta habilitada |
-| `criado_por`, `criado_em` | text, timestamptz | NN | Autoria da criação |
-| `atualizado_por`, `atualizado_em` | text, timestamptz | | Última alteração |
 
 ### 1.4 `token_senha`
 
@@ -187,7 +187,6 @@ Links de definição (válidos por 7 dias) e redefinição (1 hora) de senha, de
 | `expira_em` | timestamptz | NN | Validade |
 | `usado_em` | timestamptz | | Quando foi usado |
 | `invalidado_em` | timestamptz | | Invalidado por um link mais novo |
-| `criado_em` | timestamptz | NN | Emissão |
 
 ---
 
@@ -205,7 +204,7 @@ só mudam por ação humana no Painel (Princípio VIII). Colunas comuns às trê
 | `triado_por`, `triado_em` | text, timestamptz | | Última decisão de triagem |
 | `concluido_em` | timestamptz | | Rejeição ou encerramento; início do prazo de retenção de 6 meses (FR-056) |
 | `anonimizado_em` | timestamptz | | Data da anonimização |
-| `criado_por`, `criado_em` | text, timestamptz | NN | Autoria do envio |
+| `enviado_em` | timestamptz | NN | Data e hora do envio (desde a migração 012; antes `criado_em`) |
 
 ### 2.1 `cand_voluntario`
 
@@ -336,8 +335,6 @@ A chave nunca fica no código; é cadastrada pela equipe no Painel.
 | `nome_recebedor` | text | NN | Nome no BR Code |
 | `cidade` | text | NN | Cidade no BR Code |
 | `ativa` | boolean | NN, padrão `true` | Chave em uso |
-| `criado_por`, `criado_em` | text, timestamptz | NN | Criação |
-| `atualizado_por`, `atualizado_em` | text, timestamptz | NN | Última alteração |
 
 Índice único parcial `chave_pix_uma_ativa`: no máximo uma chave ativa.
 
@@ -356,7 +353,6 @@ editável**: declaração errada é marcada como não localizada.
 | `status` | text | NN, `pendente` \| `confirmada` \| `nao_localizada`, padrão `pendente` | Conferência |
 | `motivo_nao_localizada` | text | | Opcional |
 | `conferido_por`, `conferido_em` | text, timestamptz | | Funcionário que conferiu o extrato |
-| `criado_por` | text | NN | Autor da declaração |
 
 CHECK: `tipo = 'espontanea'` se e somente se `pessoa_id` é nulo (Restrição 3 do DER).
 Só a conferência humana leva a `confirmada` (Princípio VII).
@@ -376,8 +372,6 @@ Só a conferência humana leva a `confirmada` (Princípio VII).
 | `prioridade` | text | NN, `alta` \| `media` \| `baixa` | Ordem no Portal |
 | `status` | text | NN, `ativo` \| `suprido` | Baixa do item (FR-027) |
 | `quantidade_atualizada_em` | timestamptz | NN | Base do alerta de 30 dias (FR-028) |
-| `criado_por`, `criado_em` | text, timestamptz | NN | Criação |
-| `atualizado_por`, `atualizado_em` | text, timestamptz | | Última edição |
 | `baixa_por`, `baixa_em` | text, timestamptz | | Baixa |
 
 ### 5.2 `evento`
@@ -390,8 +384,6 @@ Só a conferência humana leva a `confirmada` (Princípio VII).
 | `data` | date | NN | Data do evento |
 | `solicitacao_origem_id` | uuid | FK → `solicitacao_externa`, UNIQUE | Se veio de solicitação externa (vínculo só deste lado, migração 008) |
 | `status` | text | NN, `ativo` \| `encerrado` | Encerrado à mão ou pelo cron diário |
-| `criado_por`, `criado_em` | text, timestamptz | NN | Criação |
-| `atualizado_por`, `atualizado_em` | text, timestamptz | | Última edição |
 | `encerrado_por`, `encerrado_em` | text, timestamptz | | Conta ou `sistema` |
 
 ### 5.3 `campanha`
@@ -406,8 +398,6 @@ Só a conferência humana leva a `confirmada` (Princípio VII).
 | `arrecadado_por`, `arrecadado_em` | text, timestamptz | | Quem informou o arrecadado |
 | `solicitacao_origem_id` | uuid | FK → `solicitacao_externa`, UNIQUE | Se veio de solicitação externa (vínculo só deste lado, migração 008) |
 | `status` | text | NN, `ativo` \| `encerrado` | Situação |
-| `criado_por`, `criado_em` | text, timestamptz | NN | Criação |
-| `atualizado_por`, `atualizado_em` | text, timestamptz | | Última edição |
 | `encerrado_por`, `encerrado_em` | text, timestamptz | | Conta ou `sistema` |
 
 ### 5.4 `recurso`
@@ -424,7 +414,6 @@ O que cada campanha arrecada (relação Arrecada do DER). Tirar um recurso é de
 | `unidade` | text | só item; obrigatória com quantidade | kg, pacotes…; dinheiro é sempre R$ |
 | `arrecadado_por`, `arrecadado_em` | text, timestamptz | | Quem informou a quantidade |
 | `ativo` | boolean | NN, padrão `true` | Recurso em uso |
-| `criado_por`, `criado_em` | text, timestamptz | NN | Criação |
 | `desativado_por`, `desativado_em` | text, timestamptz | | Desativação |
 
 ### 5.5 `noticia`
@@ -438,8 +427,7 @@ O que cada campanha arrecada (relação Arrecada do DER). Tirar um recurso é de
 | `imagem_arquivo_id` | uuid | FK → `arquivo`, UNIQUE | Imagem opcional |
 | `imagem_alt` | text | obrigatório se houver imagem | Texto alternativo (Princípio II) |
 | `status` | text | NN, `publicada` \| `despublicada` | Visibilidade no Portal |
-| `criado_por`, `criado_em` | text, timestamptz | NN | Criação |
-| `atualizado_por`, `atualizado_em` | text, timestamptz | | Última edição |
+| `publicado_em` | timestamptz | NN | Primeira publicação (desde a migração 012; antes `criado_em`) |
 | `status_alterado_por`, `status_alterado_em` | text, timestamptz | | Última publicação ou despublicação |
 
 ### 5.6 `conteudo_institucional`
@@ -451,7 +439,6 @@ Linha única (`id = 1`); versões anteriores ficam em `historico_alteracao`.
 | `id` | integer | PK, sempre 1 | Linha única |
 | `historia`, `missao`, `equipe` | text | NN | Seções da página |
 | `acolhimento`, `bazar` | text | NN | Seções adicionadas na migração 006 |
-| `atualizado_por`, `atualizado_em` | text, timestamptz | NN | Última edição |
 
 ### 5.7 `conteudo_institucional_imagem`
 
@@ -462,7 +449,6 @@ Linha única (`id = 1`); versões anteriores ficam em `historico_alteracao`.
 | `texto_alternativo` | text | NN, não vazio | Descrição para leitor de tela |
 | `ordem` | integer | NN, padrão 0 | Posição na página |
 | `ativo` | boolean | NN, padrão `true` | Tirar da página = desativar |
-| `criado_por`, `criado_em` | text, timestamptz | NN | Criação |
 | `desativado_por`, `desativado_em` | text, timestamptz | | Desativação |
 
 ---
@@ -487,8 +473,14 @@ Ponteiro para objeto no Vercel Blob (a Vercel não tem disco persistente).
 
 ### 6.2 `registro_auditoria`
 
-**Somente inclusão**: `UPDATE`, `DELETE` e `TRUNCATE` revogados e um gatilho
-(`registro_auditoria_somente_inclusao`) que recusa alterações.
+É a **tabela de log** do sistema. **Somente inclusão**: `UPDATE`, `DELETE` e `TRUNCATE`
+revogados e um gatilho (`registro_auditoria_somente_inclusao`) que recusa alterações.
+
+Desde a migração 012 (2026-12-12), é daqui que as telas tiram quem criou e quem alterou um
+registro: a criação é a primeira linha do registro (`entidade_tipo` + `entidade_id`), a última
+alteração é a mais recente. As colunas `criado_por`/`criado_em`/`atualizado_por`/`atualizado_em`
+que existiam nas tabelas foram copiadas para cá (`detalhe = {"origem": "migracao_012"}`) e
+apagadas.
 
 | Coluna | Tipo | Restrições | Descrição |
 |---|---|---|---|
@@ -540,7 +532,6 @@ Valores editáveis pela equipe, nunca constantes no código.
 |---|---|---|---|
 | `chave` | text | PK | Nome do parâmetro |
 | `valor` | text | NN | Valor |
-| `atualizado_por`, `atualizado_em` | text, timestamptz | NN | Última alteração |
 
 Linhas iniciais: `item_sem_atualizacao_dias` = 30, `retencao_meses` = 6 e
 `contato_instituicao` (inserida pelo `db/seed.js`).
@@ -587,20 +578,21 @@ demais existem para desempenho (filas do Painel, listagens do Portal, histórico
 | `chave_pix_uma_ativa` | `chave_pix_institucional ((true))` | único parcial: `WHERE ativa` | No máximo uma chave ativa |
 | `papel_pessoa` | `papel (pessoa_id)` | comum | Papéis de uma pessoa |
 | `token_senha_pessoa` | `token_senha (pessoa_id, finalidade)` | comum | Invalidar links anteriores |
-| `cand_voluntario_fila` | `cand_voluntario (status, criado_em)` | comum | Fila de triagem |
+| `cand_voluntario_fila` | `cand_voluntario (status, enviado_em)` | comum | Fila de triagem |
 | `cand_voluntario_pessoa` | `cand_voluntario (pessoa_id)` | comum | Candidaturas da pessoa |
-| `cand_funcionario_fila` | `cand_funcionario (status, criado_em)` | comum | Fila de triagem |
+| `cand_funcionario_fila` | `cand_funcionario (status, enviado_em)` | comum | Fila de triagem |
 | `cand_funcionario_pessoa` | `cand_funcionario (pessoa_id)` | comum | Candidaturas da pessoa |
-| `solicitacao_externa_fila` | `solicitacao_externa (status, criado_em)` | comum | Fila de triagem |
+| `solicitacao_externa_fila` | `solicitacao_externa (status, enviado_em)` | comum | Fila de triagem |
 | `doacao_conferencia` | `doacao (status, declarada_em)` | comum | Fila de conferência |
 | `doacao_pessoa` | `doacao (pessoa_id)` | parcial: `WHERE pessoa_id IS NOT NULL` | Histórico do doador |
 | `item_necessario_portal` | `item_necessario (status, prioridade, quantidade_atualizada_em)` | comum | Lista do Portal e alerta de 30 dias |
 | `evento_portal` | `evento (status, data)` | comum | Lista do Portal |
 | `campanha_portal` | `campanha (status, periodo_fim)` | comum | Lista do Portal |
 | `recurso_campanha` | `recurso (campanha_id)` | parcial: `WHERE ativo` | Recursos ativos da campanha |
-| `noticia_portal` | `noticia (status, criado_em DESC)` | comum | Lista do Portal |
+| `noticia_portal` | `noticia (status, publicado_em DESC)` | comum | Lista do Portal |
 | `anonimizacao_entidade` | `anonimizacao (entidade_tipo, entidade_id)` | comum | Anonimizações de um registro |
 | `registro_auditoria_recentes` | `registro_auditoria (ocorrido_em DESC)` | comum | Auditoria, da mais recente |
+| `registro_auditoria_entidade` | `registro_auditoria (entidade_tipo, entidade_id, ocorrido_em)` | comum | Quem criou e quem alterou um registro (migração 012) |
 | `historico_alteracao_entidade` | `historico_alteracao (entidade_tipo, entidade_id, alterado_em DESC)` | comum | Versões anteriores de um registro |
 | `falha_email_pendentes` | `falha_email (falhou_em DESC)` | parcial: `WHERE tratada_em IS NULL` | E-mails a tratar |
 

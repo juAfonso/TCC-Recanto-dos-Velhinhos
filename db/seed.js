@@ -79,8 +79,7 @@ async function semear(conexao, { demo }) {
   }
 
   await q(
-    `INSERT INTO configuracao (chave, valor, atualizado_por) VALUES
-       ('ambiente', $1, 'sistema'), ('contato_instituicao', $2, 'sistema')
+    `INSERT INTO configuracao (chave, valor) VALUES ('ambiente', $1), ('contato_instituicao', $2)
      ON CONFLICT (chave) DO NOTHING`, [ambiente, CONTATO_INICIAL]);
 
   await q(
@@ -89,20 +88,22 @@ async function semear(conexao, { demo }) {
 
   // Só preenche se a página ainda estiver vazia: nunca sobrescreve o que a equipe editou.
   const { historia, missao, equipe, acolhimento, bazar } = INSTITUCIONAL_INICIAL;
-  await q(
+  const preenchida = await q(
     `UPDATE conteudo_institucional
-     SET historia = $1, missao = $2, equipe = $3, acolhimento = $4, bazar = $5,
-         atualizado_por = 'sistema', atualizado_em = now()
-     WHERE id = 1 AND historia = '' AND missao = '' AND equipe = '' AND acolhimento = '' AND bazar = ''`,
+     SET historia = $1, missao = $2, equipe = $3, acolhimento = $4, bazar = $5
+     WHERE id = 1 AND historia = '' AND missao = '' AND equipe = '' AND acolhimento = '' AND bazar = ''
+     RETURNING id`,
     [historia, missao, equipe, acolhimento, bazar]);
+  if (preenchida.length) await registrarNoLog(q, 'institucional.editar', null, [null]);
 
   const [contaExistente] = await q('SELECT id FROM conta_institucional WHERE identificador = $1', [CONTA_INSTITUCIONAL]);
   let senhaGerada = null;
   if (!contaExistente) {
     const senha = demo ? DEMO.senhaPainel : gerarSenhaAleatoria();
-    await q(
-      `INSERT INTO conta_institucional (identificador, senha_hash, criado_por) VALUES ($1, $2, 'sistema')`,
+    const [conta] = await q(
+      `INSERT INTO conta_institucional (identificador, senha_hash) VALUES ($1, $2) RETURNING id`,
       [CONTA_INSTITUCIONAL, await gerarHash(senha)]);
+    await registrarNoLog(q, 'conta.criar', 'conta_institucional', [conta.id]);
     if (!demo) senhaGerada = senha;
   }
 
@@ -110,55 +111,71 @@ async function semear(conexao, { demo }) {
   return { contaCriada: !contaExistente, senhaGerada };
 }
 
+// Quem criou cada registro fica no log (2026-12-12): o seed registra o que cria como "sistema".
+async function registrarNoLog(q, acao, entidadeTipo, ids) {
+  for (const id of ids) {
+    await q(
+      `INSERT INTO registro_auditoria (autor_tipo, acao, entidade_tipo, entidade_id, detalhe)
+       VALUES ('sistema', $1, $2, $3, '{"origem": "seed"}')`, [acao, entidadeTipo, id]);
+  }
+}
+const ids = (linhas) => linhas.map((l) => l.id);
+
 async function semearDemo(q) {
   const [{ total }] = await q('SELECT count(*)::int AS total FROM item_necessario');
   if (total > 0) return; // já semeado
 
-  await q(
-    `INSERT INTO item_necessario (nome, quantidade, unidade, prioridade, criado_por) VALUES
-       ('Fraldas geriátricas G', 40, 'pacotes', 'alta', 'sistema'),
-       ('Leite integral', 60, 'litros', 'media', 'sistema'),
-       ('Sabonete neutro', 30, 'unidades', 'baixa', 'sistema')`);
+  await registrarNoLog(q, 'item.criar', 'item_necessario', ids(await q(
+    `INSERT INTO item_necessario (nome, quantidade, unidade, prioridade) VALUES
+       ('Fraldas geriátricas G', 40, 'pacotes', 'alta'),
+       ('Leite integral', 60, 'litros', 'media'),
+       ('Sabonete neutro', 30, 'unidades', 'baixa')
+     RETURNING id`)));
 
-  await q(
-    `INSERT INTO evento (nome, objetivo, recursos_necessarios, data, criado_por) VALUES
+  await registrarNoLog(q, 'evento.criar', 'evento', ids(await q(
+    `INSERT INTO evento (nome, objetivo, recursos_necessarios, data) VALUES
        ('Tarde de música', 'Apresentação de um coral da cidade para os residentes.', 'Cadeiras extras e lanche',
-        (now() AT TIME ZONE 'America/Sao_Paulo')::date + 15, 'sistema')`);
+        (now() AT TIME ZONE 'America/Sao_Paulo')::date + 15)
+     RETURNING id`)));
 
   const [campanha] = await q(
-    `INSERT INTO campanha (nome, objetivo, periodo_inicio, periodo_fim, meta_valor, arrecadado_valor, criado_por) VALUES
+    `INSERT INTO campanha (nome, objetivo, periodo_inicio, periodo_fim, meta_valor, arrecadado_valor) VALUES
        ('Campanha do agasalho', 'Arrecadação de cobertores e agasalhos para o inverno.',
         (now() AT TIME ZONE 'America/Sao_Paulo')::date, (now() AT TIME ZONE 'America/Sao_Paulo')::date + 30,
-        2000, 450, 'sistema')
+        2000, 450)
      RETURNING id`);
+  await registrarNoLog(q, 'campanha.criar', 'campanha', [campanha.id]);
   await q(
-    `INSERT INTO recurso (campanha_id, tipo, descricao, criado_por) VALUES
-       ($1, 'item', 'Cobertores de casal', 'sistema'), ($1, 'dinheiro', 'Doações em dinheiro via Pix', 'sistema')`,
+    `INSERT INTO recurso (campanha_id, tipo, descricao) VALUES
+       ($1, 'item', 'Cobertores de casal'), ($1, 'dinheiro', 'Doações em dinheiro via Pix')`,
     [campanha.id]);
 
-  await q(
-    `INSERT INTO noticia (titulo, corpo, criado_por) VALUES
-       ('Notícia de demonstração', 'Texto fictício para testar a página de notícias.', 'sistema')`);
+  await registrarNoLog(q, 'noticia.publicar', 'noticia', ids(await q(
+    `INSERT INTO noticia (titulo, corpo) VALUES
+       ('Notícia de demonstração', 'Texto fictício para testar a página de notícias.')
+     RETURNING id`)));
 
   // Chave FICTÍCIA: o domínio .invalid não existe, o app do banco diz "chave não encontrada".
-  await q(
-    `INSERT INTO chave_pix_institucional (chave, tipo_chave, nome_recebedor, cidade, criado_por, atualizado_por) VALUES
-       ('pix-de-teste@exemplo.invalid', 'email', 'Recanto dos Velhinhos', 'Pinheiral', 'sistema', 'sistema')`);
+  await registrarNoLog(q, 'pix.atualizar', 'chave_pix_institucional', ids(await q(
+    `INSERT INTO chave_pix_institucional (chave, tipo_chave, nome_recebedor, cidade) VALUES
+       ('pix-de-teste@exemplo.invalid', 'email', 'Recanto dos Velhinhos', 'Pinheiral')
+     RETURNING id`)));
 
   const { doadora } = DEMO;
   const [pessoa] = await q(
-    `INSERT INTO pessoa (cpf, nome, email, senha_hash, senha_definida_em, criado_por)
-     VALUES ($1, $2, $3, $4, now(), 'sistema') RETURNING id`,
+    `INSERT INTO pessoa (cpf, nome, email, senha_hash, senha_definida_em)
+     VALUES ($1, $2, $3, $4, now()) RETURNING id`,
     [doadora.cpf, doadora.nome, doadora.email, await gerarHash(doadora.senha)]);
-  await q(`INSERT INTO papel (pessoa_id, tipo, criado_por) VALUES ($1, 'doador_associado', 'sistema')`, [pessoa.id]);
+  await registrarNoLog(q, 'pessoa.cadastrar', 'pessoa', [pessoa.id]);
+  await q(`INSERT INTO papel (pessoa_id, tipo) VALUES ($1, 'doador_associado')`, [pessoa.id]);
   await q(
     `INSERT INTO consentimento (pessoa_id, aviso_versao, finalidade) VALUES ($1, $2, 'doacao_associativa')`,
     [pessoa.id, AVISO_VERSAO_INICIAL]);
   await q(
-    `INSERT INTO doacao (tipo, valor, pessoa_id, status, conferido_por, conferido_em, criado_por) VALUES
-       ('associativa', 50, $1, 'confirmada', 'sistema', now(), 'doador'),
-       ('associativa', 30, $1, 'pendente', NULL, NULL, 'doador'),
-       ('espontanea', 20, NULL, 'pendente', NULL, NULL, 'publico')`, [pessoa.id]);
+    `INSERT INTO doacao (tipo, valor, pessoa_id, status, conferido_por, conferido_em) VALUES
+       ('associativa', 50, $1, 'confirmada', 'sistema', now()),
+       ('associativa', 30, $1, 'pendente', NULL, NULL),
+       ('espontanea', 20, NULL, 'pendente', NULL, NULL)`, [pessoa.id]);
 }
 
 export async function rodarSeed(url, { demo = false } = {}) {

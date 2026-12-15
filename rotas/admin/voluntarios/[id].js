@@ -47,7 +47,7 @@ export function paraTela(c, consentimento) {
     motivoRejeicao: c.motivo_rejeicao,
     triadoPor: c.triado_por,
     triadoEm: c.triado_em,
-    criadoEm: c.criado_em,
+    criadoEm: c.enviado_em,
     anonimizado: Boolean(c.anonimizado_em),
     consentimento: consentimento ? { avisoVersao: consentimento.aviso_versao, aceitoEm: consentimento.aceito_em, revogadoEm: consentimento.revogado_em } : null,
   };
@@ -80,7 +80,7 @@ export const PUT = rota(async (request) => {
     }
 
     await corrigirCpf(tx, atual.pessoa_id, dados.cpf, { tabela: 'cand_voluntario', id });
-    await corrigirPessoa(tx, atual.pessoa_id, dados, CAMPOS_PESSOA, autor);
+    await corrigirPessoa(tx, atual.pessoa_id, dados, CAMPOS_PESSOA, conta);
 
     // Data de nascimento corrigida enquanto em triagem: refaz a regra do menor (FR-012).
     let autorizacao = atual.autorizacao_status;

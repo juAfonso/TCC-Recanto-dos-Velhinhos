@@ -116,8 +116,8 @@ test('inativar o papel de doador tira o login, não apaga nada, e reativar devol
 test('inativar com submissão em triagem avisa e só segue com confirmação (FR-023a)', async () => {
   const [p] = await sql`SELECT id FROM pessoa WHERE cpf = '39053344705'`;
   await sql`
-    INSERT INTO cand_funcionario (protocolo, pessoa_id, cargo, curriculo_texto, criado_por)
-    VALUES ('CAN-TESTE00001', ${p.id}, 'cozinha', 'Experiência em cozinha.', 'teste')`;
+    INSERT INTO cand_funcionario (protocolo, pessoa_id, cargo, curriculo_texto)
+    VALUES ('CAN-TESTE00001', ${p.id}, 'cozinha', 'Experiência em cozinha.')`;
   const aviso = await post(`/api/admin/pessoas/${p.id}/inativar`, { papel: 'funcionario' });
   assert.equal(aviso.status, 409);
   assert.equal(aviso.corpo.erro.confirmarAviso, true);

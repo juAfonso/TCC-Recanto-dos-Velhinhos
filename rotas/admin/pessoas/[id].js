@@ -8,6 +8,7 @@ import { registrarAuditoria } from '../../_lib/auditoria.js';
 import { registrarAlteracao } from '../../_lib/historico.js';
 import { validarPessoa, traduzirEmailEmUso } from '../../_lib/pessoas.js';
 import { dataTexto } from '../../_lib/datas.js';
+import { autoriaDe } from '../../_lib/log.js';
 import { json, lerJson, falhar, idDaRota, rota } from '../../_lib/http.js';
 
 export const GET = rota(async (request) => {
@@ -17,11 +18,11 @@ export const GET = rota(async (request) => {
   if (!p) falhar(404, 'NAO_ENCONTRADO', 'Pessoa não encontrada.');
 
   const [papeis, voluntarios, candidaturas, consentimentos, [doacoes], historico] = await Promise.all([
-    sql`SELECT tipo, status, inicio_em, fim_em, alterado_por, alterado_em FROM papel WHERE pessoa_id = ${id} ORDER BY inicio_em`,
-    sql`SELECT id, protocolo, origem, status, autorizacao_status, menor_de_idade, criado_em FROM cand_voluntario
-        WHERE pessoa_id = ${id} ORDER BY criado_em DESC`,
-    sql`SELECT id, protocolo, cargo, status, criado_em FROM cand_funcionario
-        WHERE pessoa_id = ${id} ORDER BY criado_em DESC`,
+    sql`SELECT tipo, status, inicio_em, fim_em FROM papel WHERE pessoa_id = ${id} ORDER BY inicio_em`,
+    sql`SELECT id, protocolo, origem, status, autorizacao_status, menor_de_idade, enviado_em FROM cand_voluntario
+        WHERE pessoa_id = ${id} ORDER BY enviado_em DESC`,
+    sql`SELECT id, protocolo, cargo, status, enviado_em FROM cand_funcionario
+        WHERE pessoa_id = ${id} ORDER BY enviado_em DESC`,
     sql`SELECT c.id, c.aviso_versao, c.finalidade, c.aceito_em, c.revogado_em
         FROM consentimento c
         LEFT JOIN cand_voluntario v ON v.id = c.cand_voluntario_id
@@ -53,18 +54,15 @@ export const GET = rota(async (request) => {
     ativo: p.ativo && papeis.some((x) => x.status === 'ativo'),
     anonimizado: Boolean(p.anonimizado_em),
     contaDoador: p.senha_definida_em ? 'senha definida' : null,
-    criadoPor: p.criado_por,
-    criadoEm: p.criado_em,
-    atualizadoPor: p.atualizado_por,
-    atualizadoEm: p.atualizado_em,
+    ...await autoriaDe('pessoa', id),
     papeis: papeis.map((x) => ({
-      tipo: x.tipo, status: x.status, inicioEm: x.inicio_em, fimEm: x.fim_em, alteradoPor: x.alterado_por, alteradoEm: x.alterado_em,
+      tipo: x.tipo, status: x.status, inicioEm: x.inicio_em, fimEm: x.fim_em,
     })),
     cadastrosVoluntario: voluntarios.map((c) => ({
       id: c.id, protocolo: c.protocolo, origem: c.origem, status: c.status,
-      menorDeIdade: c.menor_de_idade, autorizacaoStatus: c.autorizacao_status, criadoEm: c.criado_em,
+      menorDeIdade: c.menor_de_idade, autorizacaoStatus: c.autorizacao_status, criadoEm: c.enviado_em,
     })),
-    candidaturas: candidaturas.map((c) => ({ id: c.id, protocolo: c.protocolo, cargo: c.cargo, status: c.status, criadoEm: c.criado_em })),
+    candidaturas: candidaturas.map((c) => ({ id: c.id, protocolo: c.protocolo, cargo: c.cargo, status: c.status, criadoEm: c.enviado_em })),
     consentimentos: consentimentos.map((c) => ({
       id: c.id, avisoVersao: c.aviso_versao, finalidade: c.finalidade, aceitoEm: c.aceito_em, revogadoEm: c.revogado_em,
     })),
@@ -99,10 +97,8 @@ export const PUT = rota(async (request) => {
     await registrarAlteracao({ entidadeTipo: 'pessoa', entidadeId: id, estadoAnterior: anterior, autor }, tx);
     try {
       await tx.query(
-        `UPDATE pessoa SET nome = $2, data_nascimento = $3, email = $4, telefone = $5,
-                atualizado_por = $6, atualizado_em = now()
-         WHERE id = $1`,
-        [id, dados.nome, dados.data_nascimento, dados.email, dados.telefone, autor]);
+        `UPDATE pessoa SET nome = $2, data_nascimento = $3, email = $4, telefone = $5 WHERE id = $1`,
+        [id, dados.nome, dados.data_nascimento, dados.email, dados.telefone]);
     } catch (e) { traduzirEmailEmUso(e); }
     await registrarAuditoria({
       autorTipo: 'conta_institucional', autorId: conta.id, acao: 'pessoa.corrigir', entidadeTipo: 'pessoa', entidadeId: id,

@@ -840,10 +840,11 @@ Passo a passo de comandos e validação em
   pedido do próprio orientador. Os fontes já estão atualizados
   (`docs/der-sage.drawio`, os dois `.drawio` de classes, o dicionário de
   dados e o `db/criar-banco.sql`), e o `docs/sagedb.dbml` traz o esquema
-  para o dbdiagram.io. **Pendente: exportar os PNGs** (`docs/DER SAGE.png`,
-  `docs/diagrama-classes-dominio.png`, `docs/diagrama-classes-projeto.png`
-  pelo draw.io, e o `docs/Sagedb_bachman2.png` colando o `.dbml` no
-  dbdiagram.io).
+  para o dbdiagram.io. Os PNGs do DER e das classes foram exportados em
+  2026-12-12 (`docs/DER SAGE.png`, `docs/diagrama-classes-dominio.png`,
+  `docs/diagrama-classes-projeto.png`; os módulos em
+  `docs/diagramas-modulos/`). O `docs/Sagedb_bachman2.png` e a
+  `docs/lista de tabelas sagedb.png` também (2026-12-12).
   **Depois do merge:** `npm run migrate` na `dev` e
   `npm run migrate -- --producao` na `main` **logo depois do deploy**. A
   migração apaga as colunas antigas: até ela rodar, o site novo dá erro nas
@@ -858,6 +859,56 @@ Passo a passo de comandos e validação em
   usam os mesmos nomes; no de projeto, o arquivo da notícia passou de
   `exibe` para **ilustra**, porque `exibe` também liga a galeria. Nome novo
   de relacionamento não pode repetir um que já existe.
+- **Quem criou e quem alterou fica no log, não em colunas (decidido em
+  2026-12-12, orientação do professor, migração 012).** Anotado na lista de
+  tabelas do TCC ("log, não guarda histórico aqui") e explicado em áudio:
+  essas informações saem de todas as tabelas e vão para a tabela de log, que
+  é o `registro_auditoria`. Saíram `criado_por`, `criado_em`,
+  `atualizado_por`, `atualizado_em` (e o `alterado_*` de `papel`) de todas
+  as tabelas; a migração copia o que estava nelas para o log
+  (`detalhe = {"origem": "migracao_012"}`) antes de apagar. As telas leem do
+  log por `rotas/_lib/log.js` (`autoria`, `autoriaDe`, `ultimaAcao`): a
+  criação é a primeira linha do registro, a alteração a última. Regras que
+  evitam redebater:
+  1. **Data e autor de ato de negócio continuam na tabela**: `triado_*`,
+     `conferido_*`, `encerrado_*`, `baixa_*`, `status_alterado_*`,
+     `arrecadado_*`, `desativado_*`, `revogado_*`, `tratada_*`,
+     `declarada_em`, `inicio_em`/`fim_em`. Fazem parte do que o registro diz.
+  2. **Data de envio virou nome de negócio**: `criado_em` virou `enviado_em`
+     nas três submissões (vai para o protocolo e para a fila) e
+     `publicado_em` na notícia.
+  3. **`historico_alteracao` e `anonimizacao` mantêm o autor** (`alterado_*`,
+     `executado_*`): já são tabelas de registro, como o log.
+  4. **Inclusão ou alteração nova tem de gravar no log**, senão a tela fica
+     sem autor. Toda rota que cria ou altera chama `registrarAuditoria` com
+     `entidadeTipo` e `entidadeId`.
+  5. **Tabela de sistema não entra no DER** (o orientador separou "DER" e
+     "Sistema"): `arquivo`, `configuracao`, `falha_email`,
+     `historico_alteracao`, `limite_tentativa`, `token_senha` e
+     `schema_migrations`. O `docs/sagedb.dbml` traz os dois grupos.
+  Exigiu a **constituição 3.1.0** (regra "Persistência"), proposta no mesmo
+  PR. **Depois do merge:** `npm run migrate` na `dev` e
+  `npm run migrate -- --producao` na `main` logo depois do deploy; até lá, o
+  site novo dá erro onde lê as colunas renomeadas. Na `main` ela roda depois
+  da 011.
+- **Diagramas ampliados por módulo (decidido em 2026-12-12, orientador:
+  "separar por módulos").** O DER e os dois diagramas de classes inteiros
+  ficam ilegíveis na largura da folha. Cada `.drawio` ganhou páginas "Módulo
+  N", que são as versões ampliadas no documento: 1 Pessoas e acesso, 2
+  Candidaturas e triagem, 3 Doação, 4 Privacidade (LGPD), 5 Solicitações,
+  eventos e campanhas, 6 Divulgação e, só no de projeto, 7 Sistema (o DER
+  não tem tabelas de sistema). Entidade de outro módulo aparece numa caixa
+  cinza tracejada, só para mostrar a ligação, com "(ver módulo N)"; cada
+  página de classes traz as enumerações que usa. **A primeira página é a
+  fonte:** as de módulo são geradas por `python scripts/modulos-diagramas.py`,
+  que as substitui. Mudou a primeira página? Rode o script e exporte os PNGs
+  de novo; não edite a página de módulo à mão, que a próxima geração
+  apaga. Caixa nova precisa entrar num módulo, no próprio script.
+  Os PNGs ficam em `docs/diagramas-modulos/`, junto com o **Bachman e a
+  lista de tabelas por módulo**, desenhados a partir do `docs/sagedb.dbml`
+  (o dbdiagram.io não separa por módulo). O Bachman inteiro continua vindo
+  do dbdiagram.io; a lista de tabelas inteira saiu do mesmo desenho dos
+  módulos.
 - **Formulário de voluntário (decidido em 2026-10-06, fase 6).** Obrigatórios:
   identificação, endereço, contato e tipo de serviço; escolaridade, profissão,
   objetivos e dias/horários são opcionais (a equipe completa na entrevista).
@@ -1100,8 +1151,10 @@ Passo a passo de comandos e validação em
      conferido contra o extrato é prova da conferência. Declaração errada é
      marcada como não localizada. Os dados das três submissões com triagem
      passaram a ser corrigíveis no Painel.
-  4. Ajustes técnicos sem decisão nova: toda tabela ganhou autor e data na
-     própria linha (constituição, "Persistência"); recurso de campanha e
+  4. Ajustes técnicos sem decisão nova: ~~toda tabela ganhou autor e data na
+     própria linha (constituição, "Persistência")~~ (**[Reversão] desde
+     2026-12-12 autor e data ficam no log**, ver "Quem criou e quem alterou
+     fica no log"); recurso de campanha e
      imagem da página institucional são **desativados**, nunca apagados;
      respostas da API sem cache (SC-002); inativos visíveis na busca de
      usuários; ajuda contextual nas três triagens. `tasks.md` renumerado

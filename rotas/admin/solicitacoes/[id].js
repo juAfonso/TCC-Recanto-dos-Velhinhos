@@ -33,7 +33,7 @@ export const GET = rota(async (request) => {
     dataPretendida: dia(s.data_pretendida), periodoInicio: dia(s.periodo_inicio), periodoFim: dia(s.periodo_fim),
     recursosEsperados: s.recursos_esperados, itensArrecadar: s.itens_arrecadar ?? [],
     motivoRejeicao: s.motivo_rejeicao, triadoPor: s.triado_por, triadoEm: s.triado_em,
-    criadoEm: s.criado_em, anonimizado: Boolean(s.anonimizado_em),
+    criadoEm: s.enviado_em, anonimizado: Boolean(s.anonimizado_em),
     conflitos: conflitos.map((c) => c.nome),
     criado: criado ? { id: criado.id, nome: criado.nome, status: criado.status } : null,
     consentimento: consentimento ? { avisoVersao: consentimento.aviso_versao, aceitoEm: consentimento.aceito_em, revogadoEm: consentimento.revogado_em } : null,

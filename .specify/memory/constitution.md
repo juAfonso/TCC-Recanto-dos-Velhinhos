@@ -1,6 +1,31 @@
 <!--
 Sync Impact Report
 ==================
+Mudança de versão: 3.0.1 → 3.1.0
+Data: 2026-12-12
+Tipo de bump: MINOR (regra de "Persistência" reescrita; a exigência de registrar autor e data
+continua, muda onde o registro fica)
+
+STATUS DESTA EMENDA: PROPOSTA no PR "Remover colunas de log". Ratifica-se com a aprovação do
+PR pelo grupo, conforme a Governança. Origem: orientação do professor na revisão do TCC
+("tem que ter uma tabela de log [...] essas informações saem de todos os lugares e vão para
+essa tabela"; "log, não guarda histórico aqui" anotado ao lado de criado_por/criado_em).
+
+Regra alterada (Restrições Adicionais, "Persistência"):
+  Antes: "modelagem DEVE prever campos de status e de auditoria (autor e data da ação) desde
+  a primeira versão de cada entidade".
+  Depois: campos de status continuam em cada entidade; autor e data de inclusão e alteração
+  ficam na tabela de log (registro_auditoria), não em colunas criado_por/atualizado_em.
+  Datas e autores de ato de negócio (conferência, triagem, encerramento, baixa) continuam na
+  própria tabela, porque fazem parte do que o registro diz.
+
+Impacto sobre trabalho já realizado: migração 012 copia para o log o que estava nas colunas
+e as apaga; as telas passam a ler do log quem criou e quem alterou.
+
+Princípios inalterados: I a VIII.
+
+Emenda anterior (3.0.1, ratificada em 2026-10-06) — registro mantido abaixo
+==========================================================================
 Mudança de versão: 3.0.0 → 3.0.1
 Data: 2026-10-06
 Tipo de bump: PATCH (esclarecimentos de redação nos Princípios VII e VIII, sem mudança de regra)
@@ -304,8 +329,12 @@ essa decisão é humana e indelegável.
   (gestão desses conteúdos e triagem de cadastros).
 - **Conformidade legal**: LGPD é requisito vinculante. Dados de menores exigem autorização
   registrada e acesso restrito a perfis autorizados.
-- **Persistência**: modelagem DEVE prever campos de status e de auditoria (autor e data da
-  ação) desde a primeira versão de cada entidade, em coerência com o Princípio III.
+- **Persistência**: modelagem DEVE prever campos de status desde a primeira versão de cada
+  entidade, e toda inclusão, alteração e mudança de status DEVE ficar registrada com autor e
+  data na tabela de log (`registro_auditoria`), em coerência com o Princípio III. Quem criou e
+  quem alterou um registro **não** se guarda em colunas da própria tabela
+  (`criado_por`/`atualizado_em`): sai do log. Ficam na tabela só as datas e os autores que são
+  do negócio (quem conferiu a doação, quem triou a candidatura, quem encerrou o evento).
 - **Segurança mínima**: autenticação no Painel Administrativo, autorização verificada no
   servidor, senhas nunca armazenadas em texto claro.
 - **Idioma**: toda interface de usuário DEVE estar em português do Brasil.
@@ -354,4 +383,4 @@ princípios. Violações identificadas DEVEM ser corrigidas antes da integraçã
 formalmente como exceção aprovada, com prazo de correção. Complexidade não justificada é
 motivo suficiente para reprovar uma entrega.
 
-**Version**: 3.0.1 | **Ratified**: 2026-08-12 | **Last Amended**: 2026-10-06
+**Version**: 3.1.0 | **Ratified**: 2026-08-12 | **Last Amended**: 2026-12-12

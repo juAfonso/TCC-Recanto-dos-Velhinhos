@@ -15,13 +15,13 @@ export const GET = rota(async (request) => {
   if (!['evento', 'campanha', 'todos'].includes(tipo)) falhar(400, 'TIPO_INVALIDO', 'Filtro de tipo inválido.');
 
   const linhas = await sql`
-    SELECT id, protocolo, tipo, nome_contato, nome_iniciativa, status, criado_em, anonimizado_em,
+    SELECT id, protocolo, tipo, nome_contato, nome_iniciativa, status, enviado_em, anonimizado_em,
            to_char(COALESCE(data_pretendida, periodo_inicio), 'YYYY-MM-DD') AS data_inicio,
            to_char(periodo_fim, 'YYYY-MM-DD') AS data_fim
     FROM solicitacao_externa
     WHERE (${status} = 'todas' OR status = ${status})
       AND (${tipo} = 'todos' OR tipo = ${tipo})
-    ORDER BY CASE WHEN status IN ('em_analise', 'aguardando_contato') THEN criado_em END ASC, criado_em DESC
+    ORDER BY CASE WHEN status IN ('em_analise', 'aguardando_contato') THEN enviado_em END ASC, enviado_em DESC
     LIMIT 300`;
   const [contagem] = await sql`
     SELECT count(*) FILTER (WHERE status = 'em_analise')::int AS em_analise,
@@ -32,7 +32,7 @@ export const GET = rota(async (request) => {
     contagem,
     solicitacoes: linhas.map((l) => ({
       id: l.id, protocolo: l.protocolo, tipo: l.tipo, nomeContato: l.nome_contato, nomeIniciativa: l.nome_iniciativa,
-      dataInicio: l.data_inicio, dataFim: l.data_fim, status: l.status, criadoEm: l.criado_em,
+      dataInicio: l.data_inicio, dataFim: l.data_fim, status: l.status, criadoEm: l.enviado_em,
       anonimizado: Boolean(l.anonimizado_em),
     })),
   });
